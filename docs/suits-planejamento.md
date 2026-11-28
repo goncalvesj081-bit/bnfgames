@@ -119,6 +119,104 @@ na distribuição que a própria visão sugere:
 
 ---
 
+## Diversão: o quarto pilar (vale para todas as etapas)
+
+O jogo precisa ser **real, intuitivo, educativo e divertido**. As três primeiras
+qualidades estão bem cobertas por este plano. A quarta não estava. Sem ela, o
+Suits vira um simulado com enfeite. **Regra:** quando "realista" e "divertido"
+brigarem, o jogo comprime ou simplifica, mas nunca ensina errado. O tempo já é
+comprimido (meses em vez de anos), e isso é aceitável. Uma regra jurídica
+errada não é.
+
+### O que hoje é chato (diagnóstico honesto da v1.1.2)
+
+1. **Espera vazia.** Entre um ato e outro, o jogador aperta "Avançar ▸▸" e não
+   acontece nada por semanas de jogo.
+2. **Formulário atrás de formulário.** Estratégia, réplica, rol, recurso e
+   cumprimento são a mesma tela: rádio, rádio, "Decidir".
+3. **Muito texto.** Histórias, despachos e feedbacks longos. No celular, cansa.
+4. **Recompensa abstrata.** Ganhar um caso mexe em barrinhas. Falta algo para
+   mostrar, colecionar ou desbloquear.
+5. **O erro pune mas não convida a tentar de novo.** Perdeu o caso, acabou.
+6. **Tutorial em forma de aula.** Duas telas de explicação antes de jogar.
+
+### Princípios de diversão (viram critério de aceite)
+
+1. **Algo interessante a cada minuto.** Uma sessão de jogo é "um dia de
+   trabalho" (de 5 a 10 minutos reais). Esperas entre atos processuais são
+   preenchidas por eventos de rotina, recados e mini-decisões (motor de eventos
+   da 0.7). O "Avançar" para quando há algo para fazer, e nunca passa por
+   semanas vazias sem mostrar um resumo do que aconteceu.
+2. **Decidir antes, aprender depois.** A explicação e o artigo vêm **depois** da
+   escolha, em duas linhas, com "saiba mais" opcional. Nada de aula antes da ação.
+3. **No máximo 3 linhas antes de uma escolha.** O resto vai para "ler mais".
+   Falas viram balões curtos com o rosto do personagem.
+4. **Cada tipo de ato processual tem a sua mecânica.** Não pode ser sempre o
+   mesmo formulário. Mini-jogos curtos, cada um ensinando uma habilidade real:
+
+   | Ato | Mecânica | Habilidade que ensina |
+   | --- | --- | --- |
+   | Contar prazo | Tocar no dia do vencimento no calendário (a do tutorial vira recorrente nas intimações importantes, valendo bônus) | Contagem em dias úteis e corridos |
+   | Peça | Montador por blocos (já existe) | Estrutura da peça |
+   | Instrução | **Interrogatório com relógio:** perguntas aparecem e somem; pergunta indutiva é indeferida na hora | Técnica de inquirição (art. 459) |
+   | Contradita | **"Objeção!"**: botão que só funciona no momento certo, antes do compromisso | Preclusão e timing |
+   | Depoimento | **Achar a contradição:** grifar o trecho que contradiz um documento | Valoração da prova |
+   | Sentença | **Caçar o vício:** grifar a omissão, a contradição ou a obscuridade | Embargos de declaração |
+   | Acordo | **Negociação em rodadas,** com uma barra de "até onde o outro lado vai" que o jogador vai descobrindo | Conciliação e risco |
+   | Atendimento | Já é bom (pergunta certa sorteada). Ganha **reação visível** do cliente (rosto e confiança) | Escuta ativa |
+
+5. **Tensão visível.** O prazo que vence amanhã pisca na tela inteira; a
+   audiência tem relógio; a sentença tem a revelação com carimbo (já existe).
+   Todo caso tem um **momento-assinatura**, uma cena única que o jogador vai
+   lembrar (a contradita da cunhada, a liminar da cirurgia).
+6. **Recompensa que dá para ver e colecionar:**
+   - **conquistas** com nome jurídico ("Primeira contradita", "Pegou a Súmula
+     385 no atendimento", "Nenhum prazo perdido em um ano");
+   - o **Vade Mecum como álbum** ("68/105 artigos": completar um código dá um
+     selo);
+   - **sala que muda com a carreira** (mesa, diplomas, quadros, estagiário);
+   - **placar contra cada rival**, com falas que mudam conforme o histórico.
+7. **Errar ensina e convida a tentar de novo:**
+   - **três modos** na nova carreira: *Estudo* (refaz decisões, com explicação
+     completa e sem game over), *Carreira* (o padrão atual) e *Sócio* (prazos
+     mais curtos, juízes mais rigorosos e sem dicas);
+   - depois de uma derrota, uma tela "**O que você faria diferente?**" mostra a
+     decisão que virou o caso e o artigo. No modo *Estudo*, dá para rejogar
+     dali.
+8. **Aprender jogando, não lendo.** O tutorial vira o primeiro caso, guiado pela
+   Dra. Marta em balões curtos. Os sistemas aparecem aos poucos: o primeiro caso
+   não tem rival nem estresse visível; a agenda de prazos aparece no segundo; os
+   dilemas, no terceiro.
+9. **Personagens com voz e humor leve.** A Dra. Marta, os rivais, o juiz
+   impaciente e o cliente que manda áudio de 4 minutos. O humor nunca zomba do
+   cliente nem da lei.
+10. **Fim de dia com resumo** (de 3 a 5 linhas): o que foi feito, o que vence
+    amanhã e uma frase de algum personagem. Isso dá vontade de jogar "só mais um
+    dia".
+
+### Como medir se ficou divertido
+
+- **Teste com pessoas,** a cada versão: 3 jogadores (de preferência
+  estudantes de Direito) jogam 20 minutos sem ajuda. Perguntas: em que momento
+  ficou chato? Você entendeu por que perdeu? Jogaria amanhã?
+- **Métricas no `bnf-analytics.js`** (sem dados pessoais): onde o jogador fecha o
+  jogo, quanto tempo dura a sessão, quantos dias de jogo por sessão e quantos
+  voltam no dia seguinte.
+- **Robô de testes:** além de não quebrar, conta os "minutos sem decisão". Se um
+  dia de jogo passa sem nenhuma escolha, é ritmo ruim.
+
+### Onde isso entra nas etapas
+
+| Versão | Diversão |
+| --- | --- |
+| 1.2.0 | Resumo de fim de dia; "Avançar" com resumo; conquistas (estrutura); tutorial jogável no primeiro caso; sistemas liberados aos poucos |
+| 1.3.0 | Negociação em rodadas; "caçar o vício" na sentença; modos Estudo, Carreira e Sócio; tela "O que você faria diferente?" |
+| 1.4.0 | Interrogatório com relógio; "Objeção!"; contar prazo como mecânica recorrente |
+| 1.5.0 | "Achar a contradição" no depoimento; momentos-assinatura nos casos especiais |
+| 2.0.0 | Sala que muda com a carreira; Vade como álbum com selos |
+
+---
+
 ## Cenário brasileiro atual (pesquisa de novembro de 2026)
 
 O que mudou na advocacia e no Judiciário e ainda não está no jogo, com o lugar
@@ -634,6 +732,10 @@ audiências dela. **Atualizar o robô faz parte do aceite.**
 
 ## Aceite de cada funcionalidade de experiência (visão, seção 14)
 
+- [ ] **É divertida:** tem decisão em menos de 1 minuto, no máximo 3 linhas antes
+      de escolher, e a explicação vem depois da escolha.
+- [ ] Usa uma mecânica própria quando é um ato processual novo, e não o
+      formulário genérico.
 - [ ] Fortalece pelo menos um pilar (Advocacia, Carreira ou Gestão).
 - [ ] O jogador entende o que está acontecendo e por que decide.
 - [ ] Custo de tempo e dinheiro visível antes da escolha.
