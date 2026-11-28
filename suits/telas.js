@@ -320,7 +320,10 @@ function act(a,v,el){const G=S&&S.g,c=S&&S.phase==='car'?curCase():(S&&S.phase==
   case 'unhl':S.vm.hl[v]=[];save();render();break;
   }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.classList.contains('ov')&&e.target!==b)return;act(b.dataset.a,b.dataset.v,b)});
+/* erro visível: se algo falhar, o jogador vê a mensagem e pode reportar */
+function showErr(where,err){try{const m=(err&&(err.message||err))+'';console.error(where,err);let d=document.getElementById('suits-err');if(!d){d=document.createElement('div');d.id='suits-err';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:200;background:#B42318;color:#fff;padding:10px 12px;border-radius:4px;font:13px/1.4 system-ui,sans-serif';document.body.appendChild(d)}d.innerHTML='<b>Algo deu errado.</b> Mande um print desta mensagem: <br><code style="font-size:11px;word-break:break-word">'+esc(where+': '+m+' · v'+VERSION)+'</code><br><button style="margin-top:6px;background:#fff;color:#B42318;border:0;padding:4px 10px;border-radius:3px;font-weight:600" onclick="this.parentNode.remove()">Fechar</button>'}catch(x){}}
+window.addEventListener('error',e=>showErr('erro',e.error||e.message));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.classList.contains('ov')&&e.target!==b)return;try{act(b.dataset.a,b.dataset.v,b)}catch(err){showErr('ação '+b.dataset.a,err)}});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;if(k==='nome')UI.setup.nome=t.value;else if(k==='vq'){UI.vq=t.value;render()}else if(k==='txt')UI.txt=t.value;else if(k==='txt2')UI.txt2=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ch==='uf')UI.setup.uf=t.value});
 document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),tg=e.target&&e.target.tagName;if(S&&UI.screen==='game'&&!/INPUT|TEXTAREA|SELECT/.test(tg)){
