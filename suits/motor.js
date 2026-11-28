@@ -17,7 +17,7 @@ const ADV={
 };
 const advOf=c=>ADV[c&&c.adv]||ADV.prado;
 const advT=c=>{const a=advOf(c);return (a.f?'Dra. ':'Dr. ')+a.n};
-const advLn=c=>pick(advOf(c).ln).replace('doutor(a)',DOUT());
+const advLn=c=>{const l=advOf(c).ln;return l[hashS(c.id+'ln')%l.length].replace('doutor(a)',DOUT())};
 const FASE={atend:'Atendimento',aceite:'Aceitar o caso?',estrat:'Estratégia e contrato',inicial:'Petição inicial',contest:'Contestação',emenda:'Emenda da inicial',aguarda:'Aguardando o juízo',conc:'Audiência de conciliação',aij:'Audiência de instrução',alg:'Alegações finais',replica:'Réplica',saneamento:'Rol de testemunhas',agravo:'Agravo de instrumento',pos:'Sentença publicada',cumpr:'Cumprimento de sentença',contrarraz:'Contrarrazões',fim:'Encerrado'};
 const ACT=['atend','aceite','estrat','inicial','contest','emenda','replica','saneamento','agravo','pos','cumpr','alg','contrarraz'];
 const hoursDay=()=>{const st=S.g.ind.st;return 8-(st>=70?1:0)-(st>=85?1:0)};
@@ -28,11 +28,20 @@ const partes=c=>TPL[c.t].partes(c);
    contagem: só 'uteis' por enquanto. A contagem corrida do processo penal
    (CPP, art. 798) é ⚠ não conferida e só entra depois da conferência. */
 const RITO={
-  comum:{nome:'Procedimento comum',juizado:false,contagem:'uteis',orgao:c=>`${c.v.vara||RI(1,9)}ª Vara Cível de ${CITY()}`,concTxt:'Designo audiência de conciliação',
-    rec:{n:15,lbl:'Apelação',a:'CPC-1003',ementa:'Apelação cível'}},
-  jec:{nome:'Juizado Especial Cível',juizado:true,contagem:'uteis',orgao:c=>`Juizado Especial Cível de ${CITY()}`,concTxt:'Designo sessão de conciliação',
-    rec:{n:10,lbl:'Recurso inominado',a:'L9099-42',ementa:'Recurso inominado'}}
+  comum:{nome:'Procedimento comum',juizado:false,contagem:'uteis',area:'civel',orgao:c=>`${c.v.vara||RI(1,9)}ª Vara Cível de ${CITY()}`,concTxt:'Designo audiência de conciliação',
+    tribunal:()=>'Câmara Cível do '+TJ(),tribCurto:()=>TJ(),sucumbencia:true,cumprHonor:true,ausenciaAutor:'multa',
+    rec:{n:15,lbl:'Apelação',op:'Apelação, em 15 dias úteis',a:'CPC-1003',arts:['CPC-1009','CPC-1003'],art2:'CPC-1009',ementa:'Apelação cível',contra:{n:15,a:'CPC-1010'},prep:'CPC-1007'},
+    /* depois da conciliação sem acordo */
+    noDeal(c){if(c.lado==='reu'){const early=['atend','estrat'].includes(c.fase);pz(c,'contest',15,'Contestação',['CPC-335']);if(!early)c.fase='contest';dje(c,'Conciliação infrutífera',`Não houve acordo. O prazo de contestação começa a correr da audiência (CPC, art. 335, I): 15 dias úteis.${early?' Termine o atendimento e assine o contrato e a procuração para contestar.':''}`,['CPC-335'])}else waitEv(c,'contestRe',RI(12,15))},
+    on:{}},
+  jec:{nome:'Juizado Especial Cível',juizado:true,contagem:'uteis',area:'civel',orgao:c=>`Juizado Especial Cível de ${CITY()}`,concTxt:'Designo sessão de conciliação',
+    tribunal:()=>'Turma Recursal',tribCurto:()=>'Turma Recursal',sucumbencia:false,cumprHonor:false,ausenciaAutor:'extincao',
+    rec:{n:10,lbl:'Recurso inominado',op:'Recurso inominado, em 10 dias, para a Turma Recursal',a:'L9099-42',arts:['L9099-41','L9099-42'],art2:'L9099-41',ementa:'Recurso inominado',contra:{n:10,a:'L9099-42'},prep:'L9099-42'},
+    noDeal(c){audAt(c,'aij',RI(14,22))},
+    on:{}}
 };
+/* evento do tribunal: o rito pode sobrescrever (RITO.x.on.evento); senão vale o padrão do COURT */
+const courtEv=(ev,c)=>((RT(c).on||{})[ev]||COURT[ev])(c);
 const RT=c=>RITO[c.rito]||RITO.comum;
 const vara=c=>RT(c).orgao(c);
 const casesOpen=()=>S.g.cases.filter(c=>!c.done);
@@ -74,9 +83,10 @@ function newCase(t){const G=S.g,T=TPL[t],m=T.make(),jf=chance(.5);
   if(V.neta){let k=0;while(U.has(V.neta)&&k++<25)V.neta=pick(FN_F);U.add(V.neta)}
   if(V.testA){const ban=new Set(surn(m.cli.n).concat(surn(V.aut||'')));let fn=first(V.testA),k=0;while(U.has(fn)&&k++<25)fn=pick(FN_F);U.add(fn);let sn,j=0;do{sn=pick(SN)}while(ban.has(sn)&&j++<20);V.testA=fn+' '+sn}
   G.usedF=[...U].slice(-44);
-  const c=Object.assign({id:'c'+Date.now().toString(36)+RI(100,999),t,num:'',lado:T.lado,fase:'atend',autos:[],asked:[],rev:{},sc:{peca:.5,prova:.5,alg:.5,pen:0},sat:66,start:G.date,juiz:{n:(jf?'Dra. ':'Dr. ')+pname(jf),f:jf,rig:R(.86,1.18)},fa:{},prazo:null,wait:null,aud:null,fb:null,done:false,rol:null},m);
+  const c=Object.assign({id:SEED?'c'+(G.tplN+1)+'x'+RI(100,999):'c'+Date.now().toString(36)+RI(100,999),t,num:'',lado:T.lado,fase:'atend',autos:[],asked:[],rev:{},sc:{peca:.5,prova:.5,alg:.5,pen:0},sat:66,start:G.date,juiz:{n:(jf?'Dra. ':'Dr. ')+pname(jf),f:jf,rig:R(.86,1.18)},fa:{},prazo:null,wait:null,aud:null,fb:null,done:false,rol:null},m);
   {const ban=new Set([c.cli.n,c.v.aut,c.v.testA,c.v.testR,c.v.ped].filter(Boolean).flatMap(surn));let k=0;while(surn(c.juiz.n.replace(/^Dra?\. /,'')).some(x=>ban.has(x))&&k++<20)c.juiz.n=(c.juiz.f?'Dra. ':'Dr. ')+pname(c.juiz.f)}
   c.adv=pickAdv();c.rivalT=advT(c);c.num=cnj();buildAtq(c);c.perfil=pick(Object.keys(PERFIS));
+  if(G.cases.length===1)msg(MENTOR.t,`Dois processos ao mesmo tempo: a partir de agora, de olho na aba Prazos. E no seu estresse, que agora aparece lá em cima.`);
   if(G.indica){c.indicado=G.indica;c.sat=clamp(c.sat+10,0,100);G.indica=null}
   if(G.volta){const o=byId(G.volta);G.volta=null;if(o&&o.cli.f===c.cli.f){c.cli.n=o.cli.n;c.cli.idade=o.cli.idade+1;c.volta=o.id;c.sat=clamp(o.sat,40,100);c.perfil=o.perfil||c.perfil}}
   if(c.lado==='reu'){auto(c,`Distribuída a ação de indenização movida por ${c.v.aut}. Patrono do autor: ${advT(c)}.`);auto(c,`Citação de ${c.cli.n}.`);c.aud={tp:'conc',d:addUteis(G.date,RI(22,27))};auto(c,`Designada audiência de conciliação para ${fmtD(c.aud.d)}.`)}
@@ -97,7 +107,7 @@ function endDay(){const G=S.g;if(!G.ffAcc)G.dia=[];if(!G.ffAcc)G.dia=[];
   G.h=hoursDay();
   if(G.ind.st>=95){bump('st',-40);G.h=2;G.pop.push({k:'info',tit:'Você apagou',sub:'Estresse',txt:`<p>Na quarta xícara de café, a mão tremeu. Você acordou no sofá do escritório com a ${MENTOR.t} te cobrindo com o paletó dela.</p><p>"Hoje você trabalha meio período e vai pra casa. Prazo de processo a gente cumpre. Prazo do corpo, também." Você só tem 2 horas hoje.</p>`});}
   casesOpen().forEach(c=>{syncFase(c);
-    if(c.wait&&c.wait.d<=G.date){const ev=c.wait.ev;c.wait=null;COURT[ev](c)}
+    if(c.wait&&c.wait.d<=G.date){const ev=c.wait.ev;c.wait=null;courtEv(ev,c)}
     if(c.prazo&&c.prazo.ate<G.date)missPrazo(c);
     if(c.aud&&c.aud.d===G.date&&!c.aud.ok){if(!['atend','estrat'].includes(c.fase))c.fase=c.aud.tp;G.pop.push({k:'info',tit:`Hoje: ${c.aud.tp==='conc'?'audiência de conciliação':'audiência de instrução'}`,sub:c.num,txt:`<p>${esc(vara(c))}. Cliente: ${esc(c.cli.n)}. Do outro lado, ${advT(c)}.</p><p>Abra o processo para entrar na sala. Faltar tem consequência.</p>`,c:c.id});snd('alert')}
     if(['atend','aceite','estrat','inicial'].includes(c.fase)&&uteisAte(c.start,G.date)>8&&chance(.25*((PERFIS[c.perfil]||PERFIS.pratico).pac))){c.sat=clamp(c.sat-4,0,100);bump('cli',-1);if(chance(.5)){msg(c.cli.n,TPL[c.t].msgs.wait(c,c.waitN||0),c.id);c.waitN=(c.waitN||0)+1}}
@@ -105,7 +115,7 @@ function endDay(){const G=S.g;if(!G.ffAcc)G.dia=[];if(!G.ffAcc)G.dia=[];
   });
   (G.ecos||[]).filter(e=>e.d<=G.date).forEach(e=>{G.ecos=G.ecos.filter(x=>x!==e);eco(e)});
   if(G.nextCase&&G.date>=G.nextCase)spawnCase();
-  if(G.nextEv&&G.date>=G.nextEv)spawnEv();
+  if(G.nextEv&&G.date>=G.nextEv&&G.cases.length>=3)spawnEv();
   checkTED();save();
 }
 function eco(e){const G=S.g,c=byId(e.c);if(!c)return;
@@ -135,7 +145,7 @@ function missPrazo(c){const G=S.g,P=c.prazo;c.prazo=null;if(P.tp!=='embargos')G.
   const r=rep(c,P.tp==='cumpr'?.05:.3);
   G.pop.push({k:'miss',c:c.id,lbl:P.lbl,ate:P.ate,t,a,ch,rep:r});snd('lose');setTimeout(shake,80)}
 function missAud(c){const G=S.g,tp=c.aud.tp,dAud=c.aud.d;c.aud.ok=true;let t,a;const ch=fx([['jz',-5],['cli',-10],['rep',-2]]);c.sat=clamp(c.sat-25,0,100);
-  if(RT(c).juizado&&c.lado==='autor'){t='Você não compareceu. No Juizado, a ausência do autor extingue o processo.';a=['L9099-51'];closeCase(c,'ext')}
+  if(RT(c).ausenciaAutor==='extincao'&&c.lado==='autor'){t='Você não compareceu. No Juizado, a ausência do autor extingue o processo.';a=['L9099-51'];closeCase(c,'ext')}
   else if(tp==='conc'){const v=Math.max(50,Math.round(TPL[c.t].val(c)*.02));t=`Ausência injustificada à audiência de conciliação: seu cliente foi multado em ${money(v)} (até 2%), por ato atentatório à dignidade da justiça. A multa é da parte, e ${esc(first(c.cli.n))} está furios${c.cli.f?'a':'o'} com você.`;a=['CPC-334'];c.sat=clamp(c.sat-15,0,100);noDeal(c)}
   else{t='Você faltou à instrução. As provas do seu cliente não foram produzidas.';a=['CPC-364'];c.sc.prova=.12;c.sc.alg=.2;waitEv(c,'sentenca',RI(8,14))}
   G.pop.push({k:'miss',aud:1,c:c.id,lbl:tp==='conc'?'Audiência de conciliação':'Audiência de instrução',ate:dAud,t,a,ch});snd('lose')}
@@ -193,21 +203,18 @@ const COURT={
     auto(c,`Sentença: ${{proc:'procedente',parc:'parcialmente procedente',improc:'improcedente'}[c.sent.res]}.`);S.g.pop.push({k:'sent',c:c.id})},
   embRes(c){if(c.omDm){c.sent.res='proc';c.sent.dm=c.omDm;c.sent.val=c.omDm;c.omDm=0}c.sent.omis=null;c.fase='pos';conq('embargos');const w=winOf(c);if(w<1)pz(c,'recurso',RT(c).rec.n,RT(c).rec.lbl,[RT(c).rec.a]);else c.prazo=null;c.embDone=1;
     dje(c,'Embargos de declaração ACOLHIDOS',`Acolho os embargos para suprir a omissão: condeno a ré a pagar ${money(c.sent.dm)} a título de danos morais. ${w<1?'Reabre-se o prazo recursal.':''}`,['CPC-1022','CPC-1026']);snd('win')},
-  recRival(c){if(chance(advOf(c).rec)){c.recBy='rival';const jec=RT(c).juizado;pz(c,'contrarraz',jec?10:15,'Contrarrazões',[jec?'L9099-42':'CPC-1010']);c.fase='contrarraz';dje(c,'A parte contrária recorreu: apresente contrarrazões',`${advT(c)} interpôs ${jec?'recurso inominado':'apelação'} pedindo a reforma da sentença. Intime-se a parte recorrida para contrarrazões em ${jec?'10':'15'} dias.`,[jec?'L9099-42':'CPC-1010'])}else{auto(c,'Certificado o trânsito em julgado.');afterFinal(c)}},
+  recRival(c){if(chance(advOf(c).rec)){c.recBy='rival';const jec=RT(c).juizado;pz(c,'contrarraz',RT(c).rec.contra.n,'Contrarrazões',[RT(c).rec.contra.a]);c.fase='contrarraz';dje(c,'A parte contrária recorreu: apresente contrarrazões',`${advT(c)} interpôs ${jec?'recurso inominado':'apelação'} pedindo a reforma da sentença. Intime-se a parte recorrida para contrarrazões em ${jec?'10':'15'} dias.`,[jec?'L9099-42':'CPC-1010'])}else{auto(c,'Certificado o trânsito em julgado.');afterFinal(c)}},
   acordao(c){const s=strength(c),before=c.sent.res;let txt;
     if(c.recBy==='me'){const ok=chance(clamp(s-.2+(c.recQ||0)*.15,.08,.65));if(ok){c.sent.res=c.lado==='autor'?(c.sent.res==='improc'?'parc':'proc'):(c.sent.res==='proc'?'parc':'improc');if(TPL[c.t].reforma)TPL[c.t].reforma(c);c.sent.val=c.lado==='autor'?c.sent.dm:c.sent.val;txt='O recurso foi PROVIDO. A decisão melhorou para o seu cliente.';snd('win')}else{txt='O recurso foi DESPROVIDO. A sentença foi mantida.';snd('lose')}}
     else{const keep=chance(clamp(.55+.3*s+((c.crQ==null?.6:c.crQ)-.6)*.4,.25,.95));if(keep){txt='O recurso da parte contrária foi DESPROVIDO. Vitória mantida.';snd('win')}else{c.sent.res='parc';if(c.lado==='autor'){c.sent.dm=Math.round((c.sent.dm||0)*.5/500)*500;c.sent.val=c.sent.dm}else c.sent.val=Math.round(c.v.dmat/2/100)*100;txt='O tribunal deu parcial provimento ao recurso da parte contrária.';snd('lose')}}
     const jr=pick(['Des. ','Desa. '])+pname(chance(.5)),rk={proc:'procedente',parc:'parcialmente procedente',improc:'improcedente'},mudou=before!==c.sent.res,quem=c.recBy==='me'?(c.lado==='autor'?'autora':'ré'):(c.lado==='autor'?'ré':'autora');
     const tese=c.recBy==='me'?(c.recTese||''):(c.crQ>=.8?'As contrarrazões demonstraram que a sentença examinou corretamente a prova.':c.crQ===0?'Não foram apresentadas contrarrazões.':'');
-    txt=`<b>${RT(c).juizado?'Turma Recursal':'Câmara Cível do '+TJ()} · Relator${jr.startsWith('Desa')?'a':''}: ${esc(jr)}</b><br><i>Ementa:</i> ${RT(c).rec.ementa}. ${esc(TPL[c.t].nome)}. ${mudou?'Reforma parcial da sentença.':'Sentença mantida.'}<br><i>Dispositivo:</i> ${mudou?'DERAM provimento':'NEGARAM provimento'} ao recurso da parte ${quem}. A decisão passa a ser: pedido ${rk[c.sent.res]}${c.sent.res!=='improc'&&(c.sent.dm||c.sent.val)?`, com condenação de ${money(c.sent.val||c.sent.dm)}`:''}.${tese?' '+esc(tese):''} ${txt}`;
-    dje(c,(RT(c).juizado?'Turma Recursal':TJ())+': acórdão publicado',txt,[RT(c).juizado?'L9099-41':'CPC-1009']);afterFinal(c)},
+    txt=`<b>${RT(c).tribunal()} · Relator${jr.startsWith('Desa')?'a':''}: ${esc(jr)}</b><br><i>Ementa:</i> ${RT(c).rec.ementa}. ${esc(TPL[c.t].nome)}. ${mudou?'Reforma parcial da sentença.':'Sentença mantida.'}<br><i>Dispositivo:</i> ${mudou?'DERAM provimento':'NEGARAM provimento'} ao recurso da parte ${quem}. A decisão passa a ser: pedido ${rk[c.sent.res]}${c.sent.res!=='improc'&&(c.sent.dm||c.sent.val)?`, com condenação de ${money(c.sent.val||c.sent.dm)}`:''}.${tese?' '+esc(tese):''} ${txt}`;
+    dje(c,RT(c).tribCurto()+': acórdão publicado',txt,[RT(c).rec.art2]);afterFinal(c)},
   pagto(c){const amt=c.sent.val||c.sent.dm||0;if(c.cumprOK&&chance(.7)){c.paid=amt;dje(c,'Pagamento realizado',`A ré depositou ${money(amt)} no prazo. ${TPL[c.t].menor?'O valor fica em conta judicial em nome do menor.':'Expeça-se alvará.'}`,['CPC-523']);closeCase(c,'final')}
-    else{const jec=RT(c).juizado;c.paid=Math.round(amt*(jec?1.1:1.2));dje(c,'Sem pagamento: multa e penhora online',`Não houve pagamento voluntário. Acrescento multa de 10%${jec?' (no Juizado, sem honorários no 1º grau: Lei 9.099, art. 55)':' e honorários de 10%'}. Deferida a penhora online: bloqueados ${money(c.paid)}${TPL[c.t].menor?', a serem depositados em conta judicial em nome do menor':''}.`,['CPC-523'].concat(jec?['L9099-55']:[]));closeCase(c,'final')}}
+    else{const jec=!RT(c).cumprHonor;c.paid=Math.round(amt*(jec?1.1:1.2));dje(c,'Sem pagamento: multa e penhora online',`Não houve pagamento voluntário. Acrescento multa de 10%${jec?' (no Juizado, sem honorários no 1º grau: Lei 9.099, art. 55)':' e honorários de 10%'}. Deferida a penhora online: bloqueados ${money(c.paid)}${TPL[c.t].menor?', a serem depositados em conta judicial em nome do menor':''}.`,['CPC-523'].concat(jec?['L9099-55']:[]));closeCase(c,'final')}}
 };
-function noDeal(c){c.aud=null;
-  if(RT(c).juizado){audAt(c,'aij',RI(14,22))}
-  else if(c.lado==='reu'){const early=['atend','estrat'].includes(c.fase);pz(c,'contest',15,'Contestação',['CPC-335']);if(!early)c.fase='contest';dje(c,'Conciliação infrutífera',`Não houve acordo. O prazo de contestação começa a correr da audiência (CPC, art. 335, I): 15 dias úteis.${early?' Termine o atendimento e assine o contrato e a procuração para contestar.':''}`,['CPC-335'])}
-  else{waitEv(c,'contestRe',RI(12,15))}}
+function noDeal(c){c.aud=null;RT(c).noDeal(c)}
 function afterFinal(c,late){const w=winOf(c);const amt=c.sent?(c.sent.val||c.sent.dm||0):0;
   if(c.lado==='autor'&&w>0&&amt>0&&!late){c.prazo=null;c.fase='cumpr';pz(c,'cumpr',30,'Pedir o cumprimento de sentença',['CPC-523']);auto(c,'Trânsito em julgado. Possível pedir o cumprimento de sentença.')}
   else closeCase(c,'final')}
@@ -218,8 +225,8 @@ function proveito(c,how,info){if(c.lado!=='autor')return 0;let p=0;
 function feeOf(c,how,info){const hon=c.hon||{pct:0,fixo:0};let fee=0;if(['indef','ext'].includes(how))return 0;
   if(c.lado==='autor'){const base=hon.base==='dm'?(how==='acordo'?((info&&info.amt)||0):((c.sent&&c.sent.dm)||0)):proveito(c,how,info);fee+=hon.pct*base;
     const sb=TPL[c.t].sucBase?TPL[c.t].sucBase(c):TPL[c.t].val(c);
-    if(how!=='acordo'&&!RT(c).juizado&&c.sent)fee+=(c.sent.res==='proc'?.1:c.sent.res==='parc'?.05:0)*sb}
-  else if(how!=='acordo'&&!RT(c).juizado&&c.sent)fee+=(c.sent.res==='improc'?.1:c.sent.res==='parc'?.05:0)*TPL[c.t].val(c);
+    if(how!=='acordo'&&RT(c).sucumbencia&&c.sent)fee+=(c.sent.res==='proc'?.1:c.sent.res==='parc'?.05:0)*sb}
+  else if(how!=='acordo'&&RT(c).sucumbencia&&c.sent)fee+=(c.sent.res==='improc'?.1:c.sent.res==='parc'?.05:0)*TPL[c.t].val(c);
   return fee}
 function closeCase(c,how,info){const G=S.g;if(c.done)return;c.done=true;c.fase='fim';c.prazo=null;c.wait=null;c.aud=null;c.how=how;
   if(how==='recusa'){c.win=0;c.fee=0;c.share=0;G.stats.recusa=(G.stats.recusa||0)+1;const certo=c.recusaCerta;const ch=fx(certo?[['rep',2],['et',1]]:[['rep',-2],['cli',-3]]);
@@ -234,6 +241,7 @@ function closeCase(c,how,info){const G=S.g;if(c.done)return;c.done=true;c.fase='
   if(how==='acordo'){}else if(w>=1){G.stats.won++;AR.w++;if(isP)G.rival.w++;ch.push(...fx([['rep',5],['cli',5],['st',-6]]))}
   else if(w>0){G.stats.part++;ch.push(...fx([['rep',2],['cli',1]]))}
   else{G.stats.lost++;AR.l++;if(isP)G.rival.l++;ch.push(...fx([['rep',-2],['cli',-4],['st',4]]))}
+  {const ar=TPL[c.t].areaK||RT(c).area||'civel';G.repA=G.repA||{};G.repA[ar]=clamp((G.repA[ar]||0)+(how==='acordo'?2:w>=1?5:w>0?2:-2),0,100)}
   G.stats.closed++;c.sat=clamp(c.sat+(w>=1?25:w>0?5:-15),0,100);
   G.pop.push({k:'epi',c:c.id,ch});
   hist(`Encerrou o caso de ${c.cli.n}: ${how==='acordo'?'acordo':w>=1?'vitória':w>0?'vitória parcial':['indef','ext'].includes(how)?'extinto':'derrota'}.`,c);
@@ -275,13 +283,11 @@ function formDef(c){const T=TPL[c.t],jec=RT(c).juizado;
       {l:'Não há omissão, contradição ou obscuridade: não embargar',ok:1,a:['CPC-1022']},
       {l:'Embargar mesmo assim, para ganhar prazo',ok:0,fb:'Embargos manifestamente protelatórios geram multa de até 2% do valor da causa.',a:['CPC-1026'],fx:[['jz',-4],['cx',-150]]}]});
     if(w<1||st.omis){const RI_=recInfo(c),noOk=RI_.strong?.3:1,noFb=RI_.strong?'Havia tese para recurso: '+RI_.tese:'Boa orientação. '+RI_.tese,yesOk=RI_.strong?1:.4,yesFb=RI_.strong?'Tese do recurso: '+RI_.tese:'O recurso cabe, mas a tese é fraca. '+RI_.tese;
-      G.push({id:'rec',l:'Recorrer?',opts:jec?[
-      {l:'Recurso inominado, em 10 dias, para a Turma Recursal',ok:yesOk,fb:yesFb,a:['L9099-41','L9099-42'].concat(RI_.a),set:c=>{c.recT='ok'}},
-      {l:'Apelação, em 15 dias úteis',ok:0,fb:'No Juizado não cabe apelação: cabe recurso inominado, em 10 dias. É o erro clássico.',a:['L9099-41','L9099-42'],set:c=>{c.recT='bad'}},
-      {l:'Não recorrer e orientar o cliente',kind:'no',ok:noOk,fb:noFb,a:RI_.a,set:c=>{c.recT='no'}}]:[
-      {l:'Apelação, em 15 dias úteis',ok:yesOk,fb:yesFb,a:['CPC-1009','CPC-1003'].concat(RI_.a),set:c=>{c.recT='ok'}},
-      {l:'Recurso inominado, em 10 dias',ok:0,fb:'Recurso inominado é do Juizado. Na Vara Cível, contra sentença, cabe apelação.',a:['CPC-1009','L9099-41'],set:c=>{c.recT='bad'}},
-      {l:'Agravo de instrumento',ok:0,fb:'Agravo é contra decisão interlocutória do rol do art. 1.015. Contra sentença, apelação.',a:['CPC-1015','CPC-1009'],set:c=>{c.recT='bad'}},
+      const own=RT(c),others=Object.values(RITO).filter(r=>r!==own&&r.rec.lbl!==own.rec.lbl);
+      G.push({id:'rec',l:'Recorrer?',opts:[
+      {l:own.rec.op,ok:yesOk,fb:yesFb,a:own.rec.arts.concat(RI_.a),set:c=>{c.recT='ok'}},
+      ...others.map(r=>({l:r.rec.op,ok:0,fb:`${r.rec.lbl} é o recurso do ${r.nome.toLowerCase().replace('juizado especial cível','Juizado Especial Cível')}. Aqui (${own.nome}), contra sentença, cabe ${own.rec.lbl.toLowerCase()}, em ${own.rec.n} dias.${own.juizado?' É o erro clássico.':''}`,a:own.rec.arts.concat([r.rec.art2]),set:c=>{c.recT='bad'}})),
+      ...(own.juizado?[]:[{l:'Agravo de instrumento',ok:0,fb:'Agravo é contra decisão interlocutória do rol do art. 1.015. Contra sentença, apelação.',a:['CPC-1015','CPC-1009'],set:c=>{c.recT='bad'}}]),
       {l:'Não recorrer e orientar o cliente',kind:'no',ok:noOk,fb:noFb,a:RI_.a,set:c=>{c.recT='no'}}]});
       const recSel=c.fa&&c.fa.rec!=null?G[G.length-1].opts[c.fa.rec]:null;
       if(recSel&&recSel.kind!=='no')G.push({id:'prep',l:jec?'Preparo (Juizado: em até 48 horas após a interposição)':'Preparo',opts:[
