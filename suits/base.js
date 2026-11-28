@@ -14,8 +14,9 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-BR');
 const SM=1600; /* salário mínimo de referência do jogo */
 
-const VERSION='1.2.0',SCHEMA=1,KEY='suits_v1';
+const VERSION='1.2.1',SCHEMA=1,KEY='suits_v1';
 const CHANGELOG=[
+  {v:'1.2.1',d:'28/11/2026',t:'Fim da 1.2',i:['Reputação por área do Direito no Escritório','Os sistemas aparecem aos poucos: estresse e agenda de prazos a partir do segundo caso, dilemas a partir do terceiro','Bastidores: o tribunal decide pelo rito (conciliação sem acordo, ausência, recursos, contrarrazões, sucumbência) e o teste com semente fixa garante resultados reproduzíveis']},
   {v:'1.2.0',d:'28/11/2026',t:'A carreira ganha vida',i:['Aceitar ou recusar o caso depois do atendimento','Clientes com perfil (ansioso, desconfiado, prático, emotivo), que muda a paciência e o tom','Consequências dias depois: indicação de novos clientes, reclamação no bairro e cliente que volta','Histórico de carreira e 12 conquistas','Eventos de rotina com ganhos e custos: a Marta passa um caso delicado, um colega pede ajuda, uma proposta da concorrência, o cliente que perde a paciência','Resumo do que aconteceu desde a última vez no Painel','Dicas da Dra. Marta no primeiro caso','Bastidores: motor de ritos e regras de cada caso nos próprios arquivos']},
   {v:'1.1.3',d:'28/11/2026',t:'Conferência',i:['Informações jurídicas ainda não confirmadas saíram dos textos do jogo ou ganharam o aviso "a conferir"']},
   {v:'1.1.2',d:'28/11/2026',t:'Bastidores',i:['Código separado em arquivos (dados, motor e telas), para atualizações mais rápidas. Nada muda no jogo nem no save.']},
@@ -71,7 +72,11 @@ const store={mem:{},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=
 let S=null;
 const UI={screen:'cover',tab:'painel',open:null,setup:{nome:'',sx:'f',uf:'MG'},vm:null,vq:'',vc:'',vf:false,toast:null,txt:'',txt2:'',modal:null,mute:store.get('suits_mute')==='1',sel:''};
 function save(){if(S)store.set(KEY,JSON.stringify(S))}
-const SAVE_VERSION=4;
+/* modo de teste: suits.html#dev&seed=N deixa todo sorteio reproduzível */
+const SEED=(location.hash.match(/seed=(\d+)/)||[])[1];
+const DEV=/dev/.test(location.hash);
+if(SEED)Math.random=rngS('seed'+SEED);
+const SAVE_VERSION=5;
 /* Migração ADITIVA: só acrescenta campos novos com valor padrão.
    Nunca apaga, renomeia ou troca IDs. A chave do localStorage é a mesma. */
 function migrate(s){
@@ -105,6 +110,7 @@ function migrate(s){
     });
     s.saveVersion=3}
   if(s.saveVersion<4&&s.g){const G=s.g;if(!G.hist)G.hist=[];if(!G.ecos)G.ecos=[];if(!G.achv)G.achv={};(G.cases||[]).forEach(c=>{if(!c.perfil)c.perfil='pratico'});s.saveVersion=4}
+  if(s.saveVersion<5&&s.g){const G=s.g;if(!G.repA){G.repA={civel:0};(G.cases||[]).filter(c=>c.done&&c.how!=='recusa').forEach(c=>{G.repA.civel=Math.max(0,Math.min(100,G.repA.civel+(c.how==='acordo'?2:(c.win||0)>=1?5:(c.win||0)>0?2:-2)))})}s.saveVersion=5}
   return s;
 }
 /* acertos que precisam do jogo carregado (rodam uma vez por campo) */

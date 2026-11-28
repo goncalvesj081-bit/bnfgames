@@ -32,7 +32,7 @@ configurável); o helper de rolagem se chama `toTop()`.
 | `suits/dados/casos/*.js` | Um template de caso por arquivo (`TPL.neg`, `TPL.acid`, `TPL.saude`) |
 | `suits/dados/eventos.js` | `EVT`: dilemas éticos |
 | `suits/dados/carreira.js` | Perfis de cliente (`PERFIS`), conquistas (`CONQ`, `conq()`), histórico (`hist()`), dicas da Dra. Marta (`DICA`) e eventos de rotina (acrescentados ao `EVT`, com `cat`, `cond`, `custoH`, `eff` e `ok:null` para escolha sem resposta única) |
-| `suits/motor.js` | Ritos (`RITO`, `RT(c)`), advogados adversários (`ADV`), criação de casos, `endDay`, prazos (`setPrazo`, `missPrazo`, `PZF`, `syncFase`), `COURT` (eventos do tribunal), sentença (`computeSent`, `sentText`), honorários (`proveito`, `feeOf`, `closeCase`), formulários de decisão (`formDef`), atendimento, Montador (`gradeBlock`, `protocol`), conciliação, AIJ e texto livre (`gradeAlg`, `gradeQ`, `factCheck`) |
+| `suits/motor.js` | Ritos (`RITO`, `RT(c)`, `courtEv`: o rito decide conciliação sem acordo, ausência, recursos, contrarrazões e sucumbência), advogados adversários (`ADV`), criação de casos, `endDay`, prazos (`setPrazo`, `missPrazo`, `PZF`, `syncFase`), `COURT` (eventos do tribunal), sentença (`computeSent`, `sentText`), honorários (`proveito`, `feeOf`, `closeCase`), formulários de decisão (`formDef`), atendimento, Montador (`gradeBlock`, `protocol`), conciliação, AIJ e texto livre (`gradeAlg`, `gradeQ`, `factCheck`) |
 | `suits/telas.js` | Todas as telas (`v*`), `render()`, `act()` (todas as ações por `data-a`) e a inicialização |
 
 **Ao mudar a versão:** atualize `VERSION` em `base.js`, a entrada do
@@ -85,7 +85,13 @@ exceção são as migrações de save em `base.js`.
 node tests/vade-refs.js            # citações x VADE
 node tests/jogar.js [pasta]        # robô (Playwright) joga uma carreira inteira; pasta para screenshots
 node tests/migracao.js <ref-git>   # save gerado na versão <ref> carregado na atual e jogado até o fim
+node tests/regressao.js [semente]  # robô que joga para ganhar, duas vezes com a mesma semente: tem de dar o mesmo resultado
 ```
+Com `#dev&seed=N` na URL, todo sorteio fica reproduzível. **Não use sorteio
+(`pick`, `chance`, `RI`, `Math.random`) dentro de funções de tela ou de texto
+chamadas no `render()`**: use `hashS(c.id+…)`. Senão o teste de semente quebra.
+No modo `#dev`, as opções certas ganham `data-ok` e existe
+`__suits.solveMont()`, que preenche o Montador corretamente.
 O jogo expõe `window.__suits` quando aberto com `#dev` na URL. O robô leva
 alguns minutos; rode em segundo plano. Uma linha de console sobre
 `ERR_TUNNEL_CONNECTION_FAILED` é o analytics sem rede, não é erro do jogo.
