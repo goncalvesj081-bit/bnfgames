@@ -77,3 +77,29 @@ TPL.saude={
   epi(c,w){return w?`<p>Na véspera da alta, ${esc(first(c.cli.n))} manda um desenho por foto. Um boneco de jaleco, outro de terno e gravata, e um menino no meio, de mãos dadas com os dois.</p><p>Embaixo, em letra de criança: <b>"obrigado doutor do papel"</b>.</p>`:`<p>A cirurgia foi feita: a liminar garantiu. Mas a sentença negou o resto, e ${esc(first(c.cli.n))} vai ter que lidar com a cobrança do hospital.</p><p>Ela agradece mesmo assim. "Ele tá vivo, ${DOUT()}. O resto a gente vê."</p>`},
   msgs:{wait:(c,n)=>[`${DRF()}, desculpa a hora. O ${c.v.filho} teve falta de ar hoje de novo. Sai a liminar?`,`${DRF()}, a cirurgia é dia ${fmtDs(cirD(c))}. Já entraram com o pedido?`,`${DRF()}, pelo amor de Deus. Ele não pode esperar. Me liga.`][Math.min(n||0,2)],aud:c=>'O hospital ligou perguntando da autorização. O que eu falo?'}
 };
+
+/* ---------- ganchos do motor (regras próprias deste caso) ---------- */
+Object.assign(TPL.saude,{
+  partes:c=>({a:`${c.v.filho} ${c.cli.n.split(' ').slice(1).join(' ')}, representado por sua mãe, ${c.cli.n}`,r:c.v.plano}),
+  onDay(c,G){if(!c.tut&&!c.cirLate&&G.date>cirD(c)){c.cirLate=1;c.sat=clamp(c.sat-15,0,100);bump('cli',-4);msg(c.cli.n,`${DRF()}, a data da cirurgia passou e nada de autorização. O médico remarcou e disse que agora o risco é maior.`,c.id)}},
+  sent(c,{res,lv,ped,F}){let dm=0,val=0;if(res==='proc')dm=Math.round(c.v.dm*R(.6,1)*(c.cirLate?1.3:1)/500)*500;if(res==='proc'&&!ped.dm)res='parc',F.push({sg:-1,t:'Você não pediu dano moral.'});val=dm
+    return {res,dm,val}},
+  contRe:c=>`A ré contestou: alega doença preexistente e falta de cobertura contratual. Intime-se a parte autora para réplica em 15 dias.`,
+  reforma(c){if(c.sent.res==='proc')c.sent.dm=Math.round(c.v.dm*.6/500)*500},
+  menor:true,
+  sucBase:c=>c.v.cir+((c.sent&&c.sent.dm)||0),
+  replica(c){return {tit:'Réplica',intro:`O plano alegou doença preexistente: é fato impeditivo do direito do autor. Você tem 15 dias para responder.`,a:['CPC-350','CPC-351'],hrs:3,groups:[
+    {id:'pre',l:'Como responder à preexistência?',opts:[
+      {l:'O plano não exigiu exame prévio nem provou má-fé: a recusa por preexistência é ilícita, e o ônus de provar fato impeditivo é da ré',ok:1,a:['SUM-STJ609','CPC-373'],eff:c=>{c.sc.prova+=.15}},
+      {l:'Admitir que pode haver preexistência, mas pedir compaixão',ok:0,fb:'Admitir fato controvertido contra o próprio cliente entrega o caso.',eff:c=>{c.sc.prova-=.15}},
+      {l:'Não precisa responder: o juiz já sabe',ok:0,fb:'A réplica existe para isso. Sem ela, a alegação fica sem resposta.',a:['CPC-350']}]},
+    {id:'prv',l:'Provas',opts:[
+      {l:'Pedir o julgamento antecipado: a prova é documental e suficiente',ok:1,a:['CPC-355'],eff:c=>{c.sc.prova+=.05}},
+      {l:'Pedir perícia médica',ok:.6,fb:'Possível, mas atrasa. Com laudo e negativa por escrito, a prova documental basta.'},
+      {l:'Pedir depoimento de vizinhos',ok:0,fb:'Prova inútil: vizinhos não sabem nada da cobertura.',fx:[['jz',-2]]}]}],done:c=>{waitEv(c,'sentenca',RI(12,20));auto(c,'Réplica protocolada pelo autor.');}}},
+  recTese(c,r,s){if(r==='improc')return {strong:true,tese:'O laudo atesta a urgência e o plano não provou a preexistência, que é fato impeditivo e ônus da ré (art. 373, II).',a:['CPC-373','CPC-300']};
+  return {strong:true,tese:'A recusa indevida de cobertura urgente gera dano moral: a sentença negou esse pedido e cabe recurso para obtê-lo.',a:['CC-186','CDC-14']}},
+  aposInicial:'tutela',
+  valorLbl:c=>['Custo do procedimento',c.v.cir],
+  jornal:c=>'é verdade que sua cliente escondeu uma doença do plano de saúde'
+});

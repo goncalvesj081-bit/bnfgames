@@ -85,6 +85,21 @@ correções da 1.1.1):
 
 ---
 
+## Andamento da 1.2.0
+
+| Item | Situação |
+| --- | --- |
+| 0.3 Templates declaram tudo (ganchos) | ✅ Feito: zero `c.t==='…'` no motor e nas telas |
+| 0.1 Registro de ritos | ✅ Parcial: `RITO.comum` e `RITO.jec` (órgão, recurso, prazos). Contagem corrida: só depois de conferir o CPP (⚠) |
+| 0.4 `COURT` como despachante por rito | ⏳ Falta |
+| 0.5 Reputação por área | ⏳ Falta (entra com a primeira área nova) |
+| 0.6 Teste com semente fixa e robô que joga para ganhar | ⏳ Falta |
+| 0.7 Aceitar ou recusar o caso | ✅ Feito (o gancho `recusavel` fica pronto para a cobrança prescrita) |
+| 0.7 Ficha do cliente | ✅ Parcial: perfil (paciência e tom); confiança ainda é a satisfação |
+| 0.7 Ecos, histórico e motor de eventos | ✅ Feito: indicação, reclamação, cliente que volta; 4 eventos de rotina com ganhos e custos |
+| Diversão: resumo do dia, conquistas, dicas da Marta no 1º caso | ✅ Feito |
+| Diversão: sistemas liberados aos poucos e tutorial 100% jogável | ⏳ Falta |
+
 ## Como este plano se junta à visão de produto
 
 O `docs/suits-visao.md` define **três pilares**: Advocacia (processos), Carreira

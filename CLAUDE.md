@@ -31,7 +31,8 @@ configurável); o helper de rolagem se chama `toTop()`.
 | `suits/dados/casos/_comum.js` | Listas compartilhadas (`QUAL`, `VEHS`, `WREL`, `PROCS`…), `TPL={}` e `TPL_ORDER` |
 | `suits/dados/casos/*.js` | Um template de caso por arquivo (`TPL.neg`, `TPL.acid`, `TPL.saude`) |
 | `suits/dados/eventos.js` | `EVT`: dilemas éticos |
-| `suits/motor.js` | Advogados adversários (`ADV`), criação de casos, `endDay`, prazos (`setPrazo`, `missPrazo`, `PZF`, `syncFase`), `COURT` (eventos do tribunal), sentença (`computeSent`, `sentText`), honorários (`proveito`, `feeOf`, `closeCase`), formulários de decisão (`formDef`), atendimento, Montador (`gradeBlock`, `protocol`), conciliação, AIJ e texto livre (`gradeAlg`, `gradeQ`, `factCheck`) |
+| `suits/dados/carreira.js` | Perfis de cliente (`PERFIS`), conquistas (`CONQ`, `conq()`), histórico (`hist()`), dicas da Dra. Marta (`DICA`) e eventos de rotina (acrescentados ao `EVT`, com `cat`, `cond`, `custoH`, `eff` e `ok:null` para escolha sem resposta única) |
+| `suits/motor.js` | Ritos (`RITO`, `RT(c)`), advogados adversários (`ADV`), criação de casos, `endDay`, prazos (`setPrazo`, `missPrazo`, `PZF`, `syncFase`), `COURT` (eventos do tribunal), sentença (`computeSent`, `sentText`), honorários (`proveito`, `feeOf`, `closeCase`), formulários de decisão (`formDef`), atendimento, Montador (`gradeBlock`, `protocol`), conciliação, AIJ e texto livre (`gradeAlg`, `gradeQ`, `factCheck`) |
 | `suits/telas.js` | Todas as telas (`v*`), `render()`, `act()` (todas as ações por `data-a`) e a inicialização |
 
 **Ao mudar a versão:** atualize `VERSION` em `base.js`, a entrada do
@@ -47,8 +48,13 @@ revele ou não), `estrat(c)` (grupos de decisão), `mont(c)` (blocos do Montador
 `end`, `qual`, `fatos`, `fund`, `ped`, `valor`, `prov`, `prelim`, `imp`),
 `base(c)` (força da tese), `val(c)`, `conc(c)`, `aij(c)`, `alg(c)` (palavras-chave e
 pergunta do juiz), `dispo(c,r)`, `epi(c,w)` e `msgs`.
-Ainda existem regras com `c.t==='…'` no motor; a Etapa 0 do planejamento move
-essas regras para os templates.
+**Ganchos** (no fim de cada arquivo de caso, em `Object.assign`): `partes`,
+`valorLbl`, `sent` (regras próprias da sentença), `recTese`, `factCheck`,
+`algCheck`, `despacho`, `contRe`, `replica`, `reforma`, `proveitoExtra`, `sucBase`,
+`onDay`, `concEmJogo`, `jornal`, `aposInicial`, `menor` e `recusavel` (quando
+recusar o caso é a resposta certa). **O motor não pode ter `c.t==='…'` nem
+`rito==='…'`**: regra de caso vai num gancho; regra de rito vai em `RITO`. A única
+exceção são as migrações de save em `base.js`.
 
 ### Regras que não podem quebrar
 

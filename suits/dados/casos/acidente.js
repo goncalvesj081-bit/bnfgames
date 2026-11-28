@@ -103,3 +103,16 @@ TPL.acid={
   epi(c,w){return w?`<p>${esc(first(c.cli.n))} manda um áudio de 40 segundos. Dá para ouvir o barulho do trânsito e o motor ligado.</p><p>"${DRF()}, eu tô na rua trabalhando. Minha mulher chorou quando eu contei. Obrigado por acreditar em mim."</p>`:`<p>${esc(first(c.cli.n))} vende ${VEH(c).a} ${VEH(c).n} para pagar a condenação. Manda uma mensagem curta: "Fiz o que deu."</p><p>Duas semanas depois, você o vê no ponto de ônibus, de uniforme, indo trabalhar de outro jeito.</p>`},
   msgs:{wait:(c,n)=>[`${DRF()}, o cara do carro passou aqui na rua de novo e ficou me encarando. Vai dar certo, né?`,`${DRF()}, ninguém me ligou ainda. O prazo não tá correndo?`,`${DRF()}, minha mulher tá achando que a gente vai perder ${VEH(c).a} ${VEH(c).n}. Preciso de uma resposta.`][Math.min(n||0,2)],aud:c=>'Tô nervoso pra audiência. Vou de camisa social, pode ser?'}
 };
+
+/* ---------- ganchos do motor (regras próprias deste caso) ---------- */
+Object.assign(TPL.acid,{
+  partes:c=>({a:c.v.aut,r:c.cli.n}),
+  sent(c,{res,lv,ped,F}){let dm=0,val=0;if(res==='proc')val=c.v.dmat+(chance(.3)?Math.round(c.v.dmor*.4/500)*500:0);else if(res==='parc')val=Math.round(c.v.dmat/2/100)*100;
+    if(res==='parc'&&!(ped['945']))res='proc',val=c.v.dmat,F.push({sg:-1,t:'Você não pediu, nem subsidiariamente, o reconhecimento da culpa concorrente.',a:['CC-945'],j:'não houve pedido subsidiário de redução da indenização pela culpa concorrente'});
+    return {res,dm,val}},
+  reforma(c){c.sent.val=c.sent.res==='parc'?Math.round(c.v.dmat/2/100)*100:0},
+  recTese(c,r,s){if(r==='proc')return {strong:s>=.38,tese:'Cabia ao autor provar a culpa do réu (art. 373, I); a mudança de faixa sem seta e o uso do celular indicam culpa exclusiva do autor ou, no mínimo, culpa concorrente (art. 945).',a:['CPC-373','CC-945']};
+    return {strong:!!(c.hid.cam&&c.rev.cam),tese:c.hid.cam&&c.rev.cam?'O vídeo da câmera mostra a mudança de faixa sem seta: dá para pedir o reconhecimento da culpa exclusiva do autor e afastar a condenação.':'Sem vídeo nem testemunha forte, afastar a culpa concorrente é difícil. A metade do dano já é um resultado razoável.',a:['CC-945','CPC-373']}},
+  valorLbl:c=>['Valor cobrado do cliente',c.v.dmat+c.v.dmor],
+  jornal:c=>'é verdade que seu cliente estava bêbado no dia do acidente'
+});

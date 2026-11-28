@@ -94,7 +94,55 @@ TPL.neg={
     q:c.hid.outra?{q:'E a anotação anterior da autora, doutor(a)? A Súmula 385 não afasta o dano moral?',kw:['cancelamento','exclus*','inexist*','declara*','limpar','retirada','baixa'],neg:['nao existe','e falsa','nunca teve','nao se aplica'],fact:'s385'}:pickQ(c,[
       (c.aiQ||[]).some(k=>k==='grav'||k==='doc')?{q:'A preposta disse que não há gravação nem contrato assinado. Então, quem tinha que provar a contratação, doutor(a)?',kw:['onus','inversao','re','ré','fornecedor','prova*','373','6'],neg:['a autora tinha que provar','ela devia provar']}:{q:'A ré juntou a tela do sistema com o contrato. Isso não prova a contratação, doutor(a)?',kw:['tela','unilateral','propria re','sistema','assinatura','gravac*','onus','inversao','prova'],neg:['prova sim','realmente prova','contratou']},
       {q:'Qual é o dano moral aqui, doutor(a)? A autora provou o abalo?',kw:['in re ipsa','presumid*','negativa*','cadastro','constrang*','credito','loja','publico','caixa'],neg:['nao houve abalo','nao sofreu']}])}},
-  dispo(c,r){const L=[];if(r.decl)L.push(`declarar inexistente o débito de ${money(c.v.div)} e determinar a exclusão definitiva do nome da autora dos cadastros de inadimplentes`);if(r.dm)L.push(`condenar a ré a pagar à autora ${money(r.dm)} a título de danos morais, com correção e juros`);return L},
+  dispo(c,r){const L=[];if(r.res!=='improc')L.push(`declarar inexistente o débito de ${money(c.v.div)} e determinar a exclusão definitiva do nome da autora dos cadastros de inadimplentes`);if(r.dm)L.push(`condenar a ré a pagar à autora ${money(r.dm)} a título de danos morais, com correção e juros`);return L},
   epi(c,w){return w?`<p>Três semanas depois, chega uma foto no seu celular. ${esc(ITEM(c)).replace(/^./,x=>x.toUpperCase())} novinh${ITEM(c).startsWith('uma')?'a':'o'}, ainda com o plástico, e ${QUEM[c.v.quem||0][1]} ${esc(c.v.neta)} fazendo careta na frente.</p><p>"Obrigada, ${DOUT()}. Hoje eu dormi a noite inteira."</p>`:`<p>${esc(first(c.cli.n))} escuta a explicação em silêncio. Agradece, educada, e vai embora devagar.</p><p>Na semana seguinte, você passa em frente à ${esc(c.v.loja)}. ${esc(ITEM(c)).replace(/^./,x=>x.toUpperCase()).replace(/^Uma? /,m=>m==='Uma '?'A ':'O ')} ainda está na vitrine.</p>`},
   msgs:{wait:(c,n)=>[`Bom dia, ${DOUT()}. Desculpa incomodar. Tem alguma novidade? Minha ${QUEM[c.v.quem||0][0]} perguntou d${ITEM(c).startsWith('uma')?'a':'o'} ${esc(ITEMN(c))} de novo.`,`${DRF()}, já faz tempo. A loja disse que sem limpar o nome não tem crediário. A gente vai entrar com a ação quando?`,`${DRF()}, eu tô ficando preocupada. Liguei três vezes. Se não for dar, me fala, que eu procuro outro advogado.`][Math.min(n||0,2)],aud:c=>`Comprei uma blusa nova pra audiência. Precisa levar alguma coisa?`}
 };
+
+/* ---------- ganchos do motor (regras próprias deste caso) ---------- */
+Object.assign(TPL.neg,{
+  partes:c=>({a:c.cli.n,r:c.v.emp}),
+  sent(c,{res,lv,ped,F}){let dm=0,val=0;const askDm=!!ped.dm;
+    if(c.hid.outra){F.push({sg:-1,t:c.rev.outra?'A inscrição anterior legítima afastou o dano moral (Súmula 385).':'Você foi surpreendido pela inscrição anterior da cliente: não perguntou no atendimento. Sem dano moral (Súmula 385).',a:['SUM-STJ385'],j:'há inscrição anterior legítima em nome da autora, o que afasta a indenização por dano moral (Súmula 385 do STJ), ressalvado o direito ao cancelamento'});if(res==='proc'&&askDm)res='parc'}
+    if(res!=='improc'&&askDm&&!c.hid.outra)dm=Math.round(c.v.dm*(res==='proc'?R(.7,1):R(.45,.6))/500)*500;
+    if(res==='parc'&&!c.hid.outra&&askDm&&lv===1)dm=Math.round(c.v.dm*.5/500)*500;
+    if(res==='proc'&&!askDm&&!c.hid.outra)F.push({sg:-1,t:'Você não pediu dano moral, que era cabível.'});
+    val=dm;
+    return {res,dm,val}},
+  despacho(c){if(!(c.mres&&c.mres.ped&&c.mres.ped.tut&&c.tut==null))return false;const ok=chance(clamp(.5+.3*c.sc.peca+(c.rev.ext?.1:0)-(c.hid.outra?.35:0),.08,.92));c.tut=ok;audAt(c,'conc',RI(18,24));
+      dje(c,ok?'Decisão: tutela de urgência DEFERIDA':'Decisão: tutela de urgência INDEFERIDA',ok?`Presentes a probabilidade do direito (a autora nega a contratação e a ré não juntou contrato) e o perigo de dano (restrição de crédito), DEFIRO a tutela para determinar a exclusão do nome da autora dos cadastros de inadimplentes em 5 dias. Cite-se. Designo sessão de conciliação para ${fmtD(c.aud.d)}.`:`${c.hid.outra?'Há outra inscrição em nome da autora, o que afasta o perigo de dano decorrente desta. ':'Não vislumbro, neste momento, a probabilidade do direito. '}INDEFIRO a tutela. Cite-se. Designo sessão de conciliação para ${fmtD(c.aud.d)}.`,['CPC-300']);
+      if(ok){c.sat=clamp(c.sat+12,0,100);msg(c.cli.n,`${DRF()}, tiraram meu nome! Fui na loja e o crediário passou. Nem acredito.`,c.id)}else{c.sat=clamp(c.sat-6,0,100);msg(c.cli.n,`${DRF()}, o juiz não tirou meu nome ainda? O que isso quer dizer?`,c.id)}
+    return true},
+  contRe:c=>`A ré contestou: diz que a linha foi contratada por telefone e junta uma tela do sistema${c.hid.outra?`, além de extrato com inscrição anterior da autora, da ${c.v.loja2}`:''}. Intime-se a parte autora para réplica em 15 dias.`,
+  reforma(c){if(c.sent.res!=='improc'&&!c.hid.outra&&!c.sent.dm)c.sent.dm=Math.round(c.v.dm*.6/500)*500},
+  proveitoExtra:c=>c.v.div,
+  replica(c){return {tit:'Réplica',intro:'A operadora diz que a linha foi contratada por telefone e junta uma tela do próprio sistema. Você tem 15 dias para responder.',a:['CPC-350','CPC-351'],hrs:3,groups:[
+    {id:'tela',l:'Como responder à tela do sistema?',opts:[
+      {l:'Impugnar: é prova unilateral, sem assinatura nem gravação; com o ônus invertido, cabia à ré provar a contratação',ok:1,a:['CDC-6','CPC-373'],eff:c=>{c.sc.prova+=.18}},
+      {l:'Dizer que a tela pode ser verdadeira, mas pedir a compreensão do juiz',ok:0,fb:'Admitir a versão da ré contra a própria cliente entrega o caso.',eff:c=>{c.sc.prova-=.15}},
+      {l:'Não responder: o juiz percebe sozinho',ok:0,fb:'Documento novo sem impugnação fica de pé. A réplica existe para isso.',a:['CPC-350']}]},
+    ...(c.hid.outra?[{id:'s385',l:'E a inscrição anterior que a ré juntou?',opts:[
+      {l:'Reconhecer que ela era legítima e concentrar o pedido no cancelamento e na declaração de inexistência',ok:1,a:['SUM-STJ385']},
+      {l:'Dizer que a inscrição anterior também é falsa',ok:0,fb:'A cliente devia aquela prestação. Negar fato verdadeiro é alterar a verdade dos fatos.',a:['CPC-80'],fx:[['jz',-4],['et',-2]]},
+      {l:'Insistir que o dano moral é devido mesmo assim',ok:.2,fb:'A Súmula 385 afasta o dano moral quando há inscrição legítima anterior. Insistir só gasta crédito com o juiz.',a:['SUM-STJ385']}]}]:[]),
+    {id:'prv',l:'Provas',opts:[
+      {l:'Pedir o julgamento antecipado: a prova é documental e o ônus é da ré',ok:1,a:['CPC-355'],eff:c=>{c.sc.prova+=.05}},
+      {l:'Pedir perícia grafotécnica',ok:0,fb:'Não há assinatura a periciar: a cliente nunca assinou nada.',fx:[['jz',-2]]}]}],done:c=>{waitEv(c,'sentenca',RI(12,20));auto(c,'Réplica protocolada pela autora.');}}},
+  recTese(c,r,s){if(c.hid.outra&&r!=='proc')return {strong:false,tese:'A anotação anterior da cliente era legítima e a sentença afastou o dano moral pela Súmula 385. Recorrer só para insistir nele é apostar contra a jurisprudência do STJ.',a:['SUM-STJ385']};
+    if(r==='improc')return {strong:s>=.38,tese:'A ré não provou a contratação (ônus invertido) e a tela de sistema é prova unilateral; a negativação indevida gera dano moral.',a:['CDC-6','CDC-14','CC-186']};
+    return {strong:true,tese:'O dano moral foi fixado abaixo do pedido: dá para pedir a majoração, já que a negativação indevida, com constrangimento público, é grave.',a:['CC-186','CC-927']}},
+  algCheck(c,txt,r){if(c.hid.outra&&c.rev.outra&&/dano moral/.test(norm(txt))&&!/385/.test(norm(txt))){r.s=Math.max(0,r.s-15);r.fb.push([0,'Você sabia da inscrição anterior legítima e pediu dano moral sem enfrentar a Súmula 385.'])}},
+  factCheck(t,c,fact){const n=norm(t);if(fact==='s385'&&c.hid.outra){
+    /* cada termo passa pela checagem de negação: "não cabe dano moral" é admissão, não insistência */
+    const hit=(ns,t)=>findTerm(ns,t).some(m=>!negated(ns,m.i));let insists=false,admits=false;
+    sentences(t).forEach(se=>{const ns=norm(se);
+      if(/nao se aplica|nao incide|afast\w* a sumula|superar a sumula/.test(ns))insists=true;
+      if(['cabe dano moral','dano moral e devido','dano moral devido','merece indeniza*','direito ao dano moral','mantem o dano moral','faz jus ao dano moral'].some(x=>hit(ns,x)))insists=true;
+      if(['reconhec*','admit*','de fato','realmente','aplica-se','se aplica','incide','legitim*','afasta*','procede'].some(x=>hit(ns,x))||/nao (cabe|ha|e devido|tem direito ao) dano moral|sem dano moral/.test(ns))admits=true});
+    if(insists||!admits)return {cap:40,msg:'A anotação anterior da cliente era legítima: a Súmula 385 se aplica e afasta o dano moral. A resposta honesta reconhece isso e defende o cancelamento e a declaração de inexistência do débito.',a:['SUM-STJ385']}}
+  return null
+  return null},
+  concEmJogo:c=>`Em jogo: a declaração de inexistência do débito de ${money(c.v.div)}${c.mres&&c.mres.ped&&c.mres.ped.dm?' e o dano moral pedido':''}.`,
+  valorLbl:c=>['Dívida contestada',c.v.div],
+  jornal:c=>'é verdade que sua cliente devia mesmo para a telefônica'
+});
