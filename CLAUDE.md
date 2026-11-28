@@ -28,12 +28,15 @@ configurável); o helper de rolagem se chama `toTop()`.
 | `suits/base.js` | `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY`, `migrate`), som, calendário (dias úteis, feriados fixos e móveis, recesso), nomes, UFs, rostos SVG e indicadores (`bump`, `fx`, `chipsH`) |
 | `suits/dados/vade.js` | `VADE` (leis, com o texto), `refL`, `lei()`, `leis()` |
 | `suits/dados/oab.js` | `QB` (1ª fase), `D2` (2ª fase), `DISC`, `DIST` |
-| `suits/dados/casos/_comum.js` | Listas compartilhadas (`QUAL`, `VEHS`, `WREL`, `PROCS`…), `TPL={}` e `TPL_ORDER` |
+| `suits/dados/casos/comum.js` | Listas compartilhadas (`QUAL`, `VEHS`, `WREL`, `PROCS`…), `TPL={}` e `TPL_ORDER` |
 | `suits/dados/casos/*.js` | Um template de caso por arquivo (`TPL.neg`, `TPL.acid`, `TPL.saude`) |
 | `suits/dados/eventos.js` | `EVT`: dilemas éticos |
 | `suits/dados/carreira.js` | Perfis de cliente (`PERFIS`), conquistas (`CONQ`, `conq()`), histórico (`hist()`), dicas da Dra. Marta (`DICA`) e eventos de rotina (acrescentados ao `EVT`, com `cat`, `cond`, `custoH`, `eff` e `ok:null` para escolha sem resposta única) |
 | `suits/motor.js` | Ritos (`RITO`, `RT(c)`, `courtEv`: o rito decide conciliação sem acordo, ausência, recursos, contrarrazões e sucumbência), advogados adversários (`ADV`), criação de casos, `endDay`, prazos (`setPrazo`, `missPrazo`, `PZF`, `syncFase`), `COURT` (eventos do tribunal), sentença (`computeSent`, `sentText`), honorários (`proveito`, `feeOf`, `closeCase`), formulários de decisão (`formDef`), atendimento, Montador (`gradeBlock`, `protocol`), conciliação, AIJ e texto livre (`gradeAlg`, `gradeQ`, `factCheck`) |
 | `suits/telas.js` | Todas as telas (`v*`), `render()`, `act()` (todas as ações por `data-a`) e a inicialização |
+
+**Nomes de arquivo:** nunca comece com `_` nem `.`. O GitHub Pages (Jekyll)
+não publica esses arquivos, e o jogo quebra só no site, não no teste local.
 
 **Ao mudar a versão:** atualize `VERSION` em `base.js`, a entrada do
 `CHANGELOG` **e** o `?v=` dos `<script>` no `suits.html`, para furar o cache do
