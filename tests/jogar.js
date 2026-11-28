@@ -28,7 +28,7 @@ for(let it=0;it<1500;it++){
    if(await tryc('[data-a=evC]:not([disabled])'))continue;
    if(await tryc('[data-a=popOk]'))continue;
    if(await tryc('[data-a=popOpen]'))continue; }
- const cid=await p.evaluate(()=>{const S=__suits.S;const c=S.g.cases.find(c=>!c.done&&(c.fb||c.ai||['atend','estrat','inicial','contest','emenda','replica','saneamento','agravo','pos','cumpr','alg'].includes(c.fase)||(c.aud&&c.aud.d===S.g.date&&!c.aud.ok)));return c?c.id:null});
+ const cid=await p.evaluate(()=>{const S=__suits.S;const c=S.g.cases.find(c=>!c.done&&(c.fb||c.ai||['atend','aceite','estrat','inicial','contest','emenda','replica','saneamento','agravo','pos','cumpr','alg'].includes(c.fase)||(c.aud&&c.aud.d===S.g.date&&!c.aud.ok)));return c?c.id:null});
  let did=false;
  const sig=await p.evaluate(()=>{const S=__suits.S;return S.g.date+S.g.h+JSON.stringify(S.g.cases.map(c=>c.fase+(c.m?c.m.i:'')+(c.fb?1:0)+c.asked.length+(c.ai?c.ai.i+''+c.ai.pk.length+c.ai.shown:'')+(c.algR?1:0)))});
  if(sig===globalThis.lastSig){globalThis.same=(globalThis.same||0)+1;if(globalThis.same>3){await p.evaluate(()=>__suits.act('end'));globalThis.same=0;continue}}else globalThis.same=0;globalThis.lastSig=sig;
@@ -36,7 +36,7 @@ for(let it=0;it<1500;it++){
    did=true;
    if(await tryc('[data-a=fbOk]'))continue;
    if(await tryc('[data-a=ask]'))continue;
-   if(await tryc('[data-a=endAt]'))continue;
+   if(await tryc('[data-a=endAt]'))continue;if(await tryc('[data-a=aceitar]'))continue;
    if(await p.$('[data-a=fSel]')){const groups={};for(let r=0;r<6;r++){const vs=await p.$$eval('[data-a=fSel]',a=>a.map(x=>x.dataset.v));const nx=vs.find(v=>!groups[v.split(':')[0]]);if(!nx)break;groups[nx.split(':')[0]]=1;await ck(`[data-a=fSel][data-v="${nx}"]`)}await ck('[data-a=fGo]');continue}
    if(await tryc('[data-a=mStart]'))continue;
    if(await p.$('[data-a=mProt],[data-a=mNext]')){await tryc('[data-a=mSel],[data-a=mVal]');for(let q=0;q<3;q++){if(await p.locator('[data-a=mChk]').count()>q)await p.locator('[data-a=mChk]').nth(q).click({timeout:1500}).catch(()=>{})}for(let q=0;q<12;q+=2){if(await p.locator('[data-a=mImp]').count()>q)await p.locator('[data-a=mImp]').nth(q).click({timeout:1500}).catch(()=>{})}

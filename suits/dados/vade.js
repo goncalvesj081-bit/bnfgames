@@ -131,7 +131,7 @@ const VTOT=Object.values(VADE).reduce((a,c)=>a+Object.keys(c.arts).length,0);
 function artN(c,a){if(c==='SUM')return a.replace(/^STJ/,'');if(/^\d+[A-Z]$/.test(a))return a.replace(/(\d+)([A-Z])/,'$1-$2');const n=+a;if(n<10)return a+'º';return n>=1000?String(n).replace(/(\d)(\d{3})$/,'$1.$2'):a}
 function refL(key){const [c,a]=key.split('-');const C=VADE[c];if(!C)return key;if(c==='SUM')return 'Súmula '+artN(c,a)+' do '+(a.startsWith('TST')?'TST':'STJ');return C.sh+', art. '+artN(c,a)}
 function getArt(key){const [c,a]=key.split('-');return VADE[c]&&VADE[c].arts[a]?Object.assign({c,a,key},VADE[c].arts[a]):null}
-function unlock(key){if(S&&S.vm&&getArt(key)&&!S.vm.seen[key]){S.vm.seen[key]=1;S.vm.n=(S.vm.n||0)+1}}
+function unlock(key){if(S&&S.vm&&getArt(key)&&!S.vm.seen[key]){S.vm.seen[key]=1;S.vm.n=(S.vm.n||0)+1;if(S.vm.n>=50&&S.g&&S.phase==='car'&&typeof conq==='function')conq('vade50')}}
 const lei=key=>{if(!getArt(key))return '';unlock(key);return `<button class="lei" data-a="vm" data-v="${key}">📖 ${esc(refL(key))}</button>`};
 const leis=list=>(list||[]).map(lei).join('');
 

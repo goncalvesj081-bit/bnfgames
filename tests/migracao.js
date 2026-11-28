@@ -17,7 +17,7 @@ for(let it=0;it<N;it++){if(await p.evaluate(stopFn))break;
    if(await tryc('[data-a=evC]:not([disabled])'))continue;
    if(await tryc('[data-a=popOk]'))continue;
    if(await tryc('[data-a=popOpen]'))continue; }
- const cid=await p.evaluate(()=>{const S=__suits.S;const c=S.g.cases.find(c=>!c.done&&(c.fb||c.ai||['atend','estrat','inicial','contest','emenda','replica','saneamento','agravo','pos','cumpr','alg'].includes(c.fase)||(c.aud&&c.aud.d===S.g.date&&!c.aud.ok)));return c?c.id:null});
+ const cid=await p.evaluate(()=>{const S=__suits.S;const c=S.g.cases.find(c=>!c.done&&(c.fb||c.ai||['atend','aceite','estrat','inicial','contest','emenda','replica','saneamento','agravo','pos','cumpr','alg'].includes(c.fase)||(c.aud&&c.aud.d===S.g.date&&!c.aud.ok)));return c?c.id:null});
  let did=false;
  const sig=await p.evaluate(()=>{const S=__suits.S;return S.g.date+S.g.h+JSON.stringify(S.g.cases.map(c=>c.fase+(c.m?c.m.i:'')+(c.fb?1:0)+c.asked.length+(c.ai?c.ai.i+''+c.ai.pk.length+c.ai.shown:'')+(c.algR?1:0)))});
  if(sig===globalThis.lastSig){globalThis.same=(globalThis.same||0)+1;if(globalThis.same>3){await p.evaluate(()=>__suits.act('end'));globalThis.same=0;continue}}else globalThis.same=0;globalThis.lastSig=sig;
@@ -25,7 +25,7 @@ for(let it=0;it<N;it++){if(await p.evaluate(stopFn))break;
    did=true;
    if(await tryc('[data-a=fbOk]'))continue;
    if(await tryc('[data-a=ask]'))continue;
-   if(await tryc('[data-a=endAt]'))continue;
+   if(await tryc('[data-a=endAt]'))continue;if(await tryc('[data-a=aceitar]'))continue;
    if(await p.$('[data-a=fSel]')){const groups={};for(let r=0;r<6;r++){const vs=await p.$$eval('[data-a=fSel]',a=>a.map(x=>x.dataset.v));const nx=vs.find(v=>!groups[v.split(':')[0]]);if(!nx)break;groups[nx.split(':')[0]]=1;await ck(`[data-a=fSel][data-v="${nx}"]`)}await ck('[data-a=fGo]');continue}
    if(await tryc('[data-a=mStart]'))continue;
    if(await p.$('[data-a=mProt],[data-a=mNext]')){await tryc('[data-a=mSel],[data-a=mVal]');for(let q=0;q<3;q++){if(await p.locator('[data-a=mChk]').count()>q)await p.locator('[data-a=mChk]').nth(q).click({timeout:1500}).catch(()=>{})}for(let q=0;q<12;q+=2){if(await p.locator('[data-a=mImp]').count()>q)await p.locator('[data-a=mImp]').nth(q).click({timeout:1500}).catch(()=>{})}
@@ -49,7 +49,7 @@ await loop(2500,()=>__suits.S.g.cases.some(c=>c.prazo&&c.prazo.tp==='saneamento'
 const before=await p.evaluate(()=>{const S=__suits.S;return {date:S.g.date,closed:S.g.stats.closed,cases:S.g.cases.map(c=>[c.id,c.t,c.fase,c.prazo&&c.prazo.tp,c.fee])}});console.log('OLD',JSON.stringify(before));
 p=await ctx.newPage();hook(p);await p.goto('file://'+require('path').resolve(__dirname,'../suits.html')+'#dev');await p.evaluate(()=>{__suits.act('continue');__suits.act('newsClose')});
 const mid=await p.evaluate(()=>{const S=__suits.S;return {sv:S.saveVersion,cases:S.g.cases.map(c=>[c.id,c.t,c.fase,c.adv,c.prazo&&c.prazo.tp,c.fee,c.jc])}});console.log('NEW',JSON.stringify(mid));
-await p.evaluate(()=>__suits.act('tab','prazos'));await p.screenshot({path:'prazos.png'});
+await p.evaluate(()=>__suits.act('tab','prazos'));await p.screenshot({path:require('path').join(require('os').tmpdir(),'suits-prazos.png')});
 await loop(2500,()=>__suits.S.g.stats.closed>=9);
 const fin=await p.evaluate(()=>{const S=__suits.S;return {date:S.g.date,stats:S.g.stats,advRec:S.g.advRec,cases:S.g.cases.map(c=>[c.t,c.adv,c.fase,c.how,c.win,c.fee,c.cli.n])}});console.log('FIN',JSON.stringify(fin));
 console.log(errs.slice(0,10).join('\n')||'no errors');await b.close()})().catch(e=>{console.error('FAIL',e.message);process.exit(1)});
