@@ -3,6 +3,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const dir=path.resolve(__dirname,'../suits');
 const files=[];(function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);if(fs.statSync(p).isDirectory())walk(p);else if(f.endsWith('.js'))files.push(p)}})(dir);
+const bad=files.filter(f=>/^[_.]/.test(path.basename(f)));if(bad.length){console.log('Arquivo com nome começando por _ ou . (o GitHub Pages não publica):',bad.map(f=>path.relative(dir,f)).join(', '));process.exit(1)}
 const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(dir,'dados/vade.js'),'utf8')+';this.VADE=VADE;',ctx);
 const V=ctx.VADE,codes=Object.keys(V).join('|');const re=new RegExp(`'(${codes})-([0-9A-Z]+)'`,'g');
 const miss=new Map();let total=0;const unchecked=new Set();

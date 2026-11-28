@@ -14,8 +14,9 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-BR');
 const SM=1600; /* salário mínimo de referência do jogo */
 
-const VERSION='1.2.1',SCHEMA=1,KEY='suits_v1';
+const VERSION='1.2.2',SCHEMA=1,KEY='suits_v1';
 const CHANGELOG=[
+  {v:'1.2.2',d:'28/11/2026',t:'Correção',i:['Corrigido: no site publicado, a 2ª fase da OAB e os casos não abriam (um arquivo não era publicado pelo GitHub Pages)']},
   {v:'1.2.1',d:'28/11/2026',t:'Fim da 1.2',i:['Reputação por área do Direito no Escritório','Os sistemas aparecem aos poucos: estresse e agenda de prazos a partir do segundo caso, dilemas a partir do terceiro','Bastidores: o tribunal decide pelo rito (conciliação sem acordo, ausência, recursos, contrarrazões, sucumbência) e o teste com semente fixa garante resultados reproduzíveis']},
   {v:'1.2.0',d:'28/11/2026',t:'A carreira ganha vida',i:['Aceitar ou recusar o caso depois do atendimento','Clientes com perfil (ansioso, desconfiado, prático, emotivo), que muda a paciência e o tom','Consequências dias depois: indicação de novos clientes, reclamação no bairro e cliente que volta','Histórico de carreira e 12 conquistas','Eventos de rotina com ganhos e custos: a Marta passa um caso delicado, um colega pede ajuda, uma proposta da concorrência, o cliente que perde a paciência','Resumo do que aconteceu desde a última vez no Painel','Dicas da Dra. Marta no primeiro caso','Bastidores: motor de ritos e regras de cada caso nos próprios arquivos']},
   {v:'1.1.3',d:'28/11/2026',t:'Conferência',i:['Informações jurídicas ainda não confirmadas saíram dos textos do jogo ou ganharam o aviso "a conferir"']},
