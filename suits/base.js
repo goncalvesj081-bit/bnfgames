@@ -14,8 +14,9 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-BR');
 const SM=1600; /* salário mínimo de referência do jogo */
 
-const VERSION='1.1.2',SCHEMA=1,KEY='suits_v1';
+const VERSION='1.1.3',SCHEMA=1,KEY='suits_v1';
 const CHANGELOG=[
+  {v:'1.1.3',d:'28/11/2026',t:'Conferência',i:['Informações jurídicas ainda não confirmadas saíram dos textos do jogo ou ganharam o aviso "a conferir"']},
   {v:'1.1.2',d:'28/11/2026',t:'Bastidores',i:['Código separado em arquivos (dados, motor e telas), para atualizações mais rápidas. Nada muda no jogo nem no save.']},
   {v:'1.1.1',d:'28/11/2026',t:'Correções do relatório de testes',i:[
     'Faltar à conciliação travava o dia com erro. Corrigido, e a multa agora é da parte, como manda o art. 334, §8º',

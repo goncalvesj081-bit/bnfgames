@@ -61,6 +61,13 @@ essas regras para os templates.
   `node tests/vade-refs.js`). O texto deve ser conferido na fonte oficial; o
   Planalto não responde a este ambiente, então peça ao usuário que cole o
   trecho. Artigo conferido recebe `ok:1`.
+- **⚠ = não confirmado.** Informação marcada com ⚠ (nos docs ou na pesquisa)
+  **nunca vira regra do jogo**: não entra em lógica, feedback, sentença nem texto
+  de personagem como fato. Só entra depois de conferida na fonte oficial. Se uma
+  simplificação ou interpretação for indispensável para o jogo funcionar, ela é
+  (1) listada em `docs/suits-planejamento.md`, seção "Regras do jogo ainda não
+  confirmadas", e (2) mostrada no jogo com o aviso "a conferir". Nunca remova um ⚠
+  sem a conferência.
 - **Coerência:** a sentença e o feedback não podem contradizer os fatos do caso.
   Se a sentença cobra um fato, a pergunta que o revela existe no atendimento.
 - **Alternativas:** a ordem de exibição é embaralhada com semente estável

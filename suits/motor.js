@@ -244,7 +244,7 @@ function formDef(c){const T=TPL[c.t],jec=c.rito==='jec';
       {l:'Pedir perícia grafotécnica',ok:0,fb:'Não há assinatura a periciar: a cliente nunca assinou nada.',fx:[['jz',-2]]}]}],done:c=>{waitEv(c,'sentenca',RI(12,20));auto(c,'Réplica protocolada pela autora.');}};
   if(c.fase==='replica')return {tit:'Réplica',intro:`O plano alegou doença preexistente: é fato impeditivo do direito do autor. Você tem 15 dias para responder.`,a:['CPC-350','CPC-351'],hrs:3,groups:[
     {id:'pre',l:'Como responder à preexistência?',opts:[
-      {l:'O plano não exigiu exame prévio nem provou má-fé: a recusa por preexistência é ilícita, e o ônus de provar fato impeditivo é da ré',ok:1,a:['SUM-STJ609','CPC-373','L9656-12'],eff:c=>{c.sc.prova+=.15}},
+      {l:'O plano não exigiu exame prévio nem provou má-fé: a recusa por preexistência é ilícita, e o ônus de provar fato impeditivo é da ré',ok:1,a:['SUM-STJ609','CPC-373'],eff:c=>{c.sc.prova+=.15}},
       {l:'Admitir que pode haver preexistência, mas pedir compaixão',ok:0,fb:'Admitir fato controvertido contra o próprio cliente entrega o caso.',eff:c=>{c.sc.prova-=.15}},
       {l:'Não precisa responder: o juiz já sabe',ok:0,fb:'A réplica existe para isso. Sem ela, a alegação fica sem resposta.',a:['CPC-350']}]},
     {id:'prv',l:'Provas',opts:[

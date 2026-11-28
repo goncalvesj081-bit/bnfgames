@@ -290,6 +290,33 @@ secundária na pesquisa.
    citações, todas no `VADE`, e 105 artigos ainda sem `ok:1`.
 4. **Regra da versão:** uma área nova só vai para o `main` com os artigos dela
    conferidos, ou com o aviso explícito no CHANGELOG.
+5. **⚠ nunca vira regra.** Informação marcada com ⚠ neste plano (ou que veio de
+   fonte secundária, de memória ou com dados conflitantes) não entra no jogo como
+   regra, feedback, sentença ou fala de personagem. O ⚠ só sai depois da
+   conferência na fonte oficial. Quando o jogo precisa de uma simplificação para
+   funcionar, ela entra na lista abaixo e aparece na tela com "a conferir".
+
+### Regras do jogo ainda não confirmadas (auditoria da v1.1.3)
+
+Estão no jogo hoje e precisam de conferência. Cada item, quando conferido, sai
+desta lista (ou é corrigido no código).
+
+| Regra no jogo | Base usada | Situação | Onde |
+| --- | --- | --- | --- |
+| Textos dos 105 artigos do Vade Mecum | Transcrição | ⚠ Nenhum conferido; a tela avisa "conferência pendente" | `dados/vade.js` |
+| Numeração do Código de Ética (arts. 7, 19, 20, 35, 39, 48 e 50) e do Regulamento Geral (art. 20) | Memória | ⚠ A numeração também precisa ser conferida | `dados/vade.js`, `dados/eventos.js` |
+| Carnaval, Quinta e Sexta-feira Santa e Corpus Christi sem expediente forense | Generalização do art. 216 do CPC | ⚠ Depende do calendário de cada tribunal; a caixa do prazo mostra "a conferir" | `base.js` (`movY`) |
+| Cumprimento de sentença no Juizado: multa de 10%, sem os honorários de 10% | Leitura conjunta do art. 523, §1º, do CPC e do art. 55 da Lei 9.099 | ⚠ Conferir enunciados do FONAJE e a jurisprudência | `motor.js` (`COURT.pagto`) |
+| Sucumbência fixa: 10% na procedência e 5% na parcial | Simplificação do art. 85, §2º (10% a 20%) e do art. 86 do CPC | ⚠ Simplificação; a Etapa 1.2 troca pela faixa | `motor.js` (`feeOf`) |
+| Contrarrazões no Juizado em 10 dias | Lei 9.099, art. 42, §2º | ⚠ Texto não conferido | `motor.js` (`recRival`) |
+| Prima (colateral de 4º grau) não é impedida | CPC, art. 447, §2º, I | ⚠ Texto não conferido | `dados/casos/_comum.js` (`WREL`) |
+| Tutela na negativação indeferida quando há outra inscrição | Raciocínio do jogo (perigo de dano) | ⚠ Simplificação, sem fonte | `motor.js` (`COURT.despacho`) |
+| Taxa de reinscrição no Exame de Ordem: R$ 300 | Valor do jogo | ⚠ O edital de 2026 indica cerca de R$ 350, ainda não conferido | `telas.js` (`retry1`, `retry2`) |
+| Salário mínimo de referência: R$ 1.600 (e o teto do Juizado derivado dele) | Valor do jogo | Valor fictício, declarado no código; não é o oficial | `base.js` (`SM`) |
+
+Já retirado do jogo nesta auditoria, por não estar confirmado: a menção ao
+art. 50, §1º, do Código de Ética no dilema "Metade da casa" e a regra do
+recém-nascido sem carência (Lei 9.656, art. 12) no caso do plano de saúde.
 
 ---
 
