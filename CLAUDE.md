@@ -153,7 +153,8 @@ gerais de finanças e governança.
 - Potencial: jovens até 23 anos têm `j.pot` escondido (`potNovo`); o crescimento na virada vai em direção a ele.
   A tela mostra só `potFaixa(j)` (faixa determinística por `hashS(j.id)`, mais estreita com `baseLvl` e o `faro` do diretor).
 - Análise: `serieSnap()` guarda uma foto por semana em `G.serie` (até 160). Gráficos seguem a paleta validada (`CC`),
-  um eixo só, rótulo direto, legenda e a tabela "Ver os números". A tabela do elenco ordena por `UI.ord` (ação `ord`).
+  um eixo só, rótulo direto, legenda e a tabela "Ver os números". Crias da base têm `j.cria` e `j.ev` ([ano, força] por
+  temporada, `evMarca` no `fimTemporada`), mostradas em pequenos múltiplos (`grBase`). A tabela do elenco ordena por `UI.ord` (ação `ord`).
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

@@ -39,7 +39,9 @@ function addDiv(n,saldo,j,parc,tp){const d={id:'d'+(S.g.nid++),n,saldo,j,parc,tp
 function conq(id){if(S.g.conq[id])return;S.g.conq[id]=S.g.abs;const c=CONQ.find(x=>x.id===id);if(c){dia('Conquista: '+c.n);toast('🏆 Conquista: '+c.n)}}
 
 /* ---------- jogadores ---------- */
-function mkJog(ovr,ida,pos,base){const j={id:'j'+(S.g.nid++),n:nomeP(),pos:pos||pick(POSL),ida,ovr:Math.round(ovr),sal:salOf(ovr)*(base?.5:1),fim:S.g.ano+RI(0,2),base:!!base,les:false,venda:false};const p=potNovo(j.ovr,ida,base);if(p)j.pot=p;return j}
+function mkJog(ovr,ida,pos,base){const j={id:'j'+(S.g.nid++),n:nomeP(),pos:pos||pick(POSL),ida,ovr:Math.round(ovr),sal:salOf(ovr)*(base?.5:1),fim:S.g.ano+RI(0,2),base:!!base,les:false,venda:false};const p=potNovo(j.ovr,ida,base);if(p)j.pot=p;if(base){j.cria=1;j.ev=[[S.g.ano,j.ovr]]}return j}
+/* evolução das crias da base: uma marca por temporada */
+function evMarca(j,y){if(!j.cria)return;j.ev=j.ev||[];const L=j.ev[j.ev.length-1];if(L&&L[0]===y)L[1]=j.ovr;else j.ev.push([y,j.ovr]);if(j.ev.length>20)j.ev=j.ev.slice(-20)}
 /* potencial: teto escondido dos jovens (até 23 anos). O jogo mostra só uma faixa provável. */
 function potNovo(ovr,ida,base){if(ida>23)return 0;return Math.min(92,Math.round(ovr+(base?RI(4,20)+(S.g.baseLvl||0)*2:RI(0,10)*(24-ida)/6)))}
 function potFaixa(j){if(!j.pot)return null;const G=S.g,w=Math.max(2,9-(G.baseLvl||0)*1.5-(G.dir?G.dir.faro-1:0)|0),a=hashS(String(j.id))%(w+1);let lo=j.pot-a,hi=j.pot+w-a;lo=Math.max(lo,j.ovr);hi=Math.min(92,Math.max(hi,lo));return [lo,hi]}
@@ -387,7 +389,8 @@ function fimTemporada(){const G=S.g;const res={ano:G.ano,div:meu().div,pos:posMe
   G.ele.forEach(j=>{j.ida++;if(j.pot&&j.ida<=24){const gap=Math.max(0,j.pot-j.ovr);j.ovr=clamp(Math.min(j.pot,Math.round(j.ovr+gap*R(.22,.42)+R(-1,1.5))),40,92);if(j.ida>=24)delete j.pot}else j.ovr=clamp(Math.round(j.ovr+(j.ida<=26?RI(-1,2):j.ida<=29?RI(-2,1):RI(-4,-1))),40,88);j.venda=false;if(j.base&&j.ida>21)j.base=false});
   const apos=G.ele.filter(j=>j.ida>=35);apos.forEach(j=>dia(j.n+' pendurou as chuteiras.'));G.ele=G.ele.filter(j=>j.ida<35);
   G.venc=G.ele.filter(j=>j.fim<=G.ano).map(j=>({id:j.id,pede:Math.round(Math.max(j.sal,salOf(j.ovr))*R(1,1.25)/1000)*1000,dec:null}));
-  for(let i=0;i<1+(G.baseLvl>=2?1:0);i++)G.ele.push(mkJog(nivelDiv()-7+G.baseLvl*3+R(-3,5),17,pick(['MEI','ATA','LAT','ZAG','VOL']),true))}
+  for(let i=0;i<1+(G.baseLvl>=2?1:0);i++)G.ele.push(mkJog(nivelDiv()-7+G.baseLvl*3+R(-3,5),17,pick(['MEI','ATA','LAT','ZAG','VOL']),true));
+  G.ele.forEach(j=>evMarca(j,G.ano+1))}
 function decidirVenc(id,ren){const v=S.g.venc.find(x=>x.id===id);if(v)v.dec=ren?'r':'s'}
 function novaTemporada(){const G=S.g;
   G.venc.forEach(v=>{const j=G.ele.find(x=>x.id===v.id);if(!j)return;if(v.dec==='r'){j.sal=v.pede;j.fim=G.ano+RI(1,2)+1}else{G.ele=G.ele.filter(x=>x!==j);dia(j.n+' deixou o clube ao fim do contrato.')}});

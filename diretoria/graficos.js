@@ -59,6 +59,21 @@ const posOrd=['GOL','ZAG','LAT','VOL','MEI','ATA'],posN={GOL:'Goleiros',ZAG:'Zag
 function mesesSerie(pts){const m=[];pts.forEach(p=>{const k=p.y+'-'+Math.ceil(p.s/4);let x=m[m.length-1];if(!x||x.k!==k){x={k,y:p.y,m:Math.ceil(p.s/4),r:0,g:0};m.push(x)}x.r+=p.r||0;x.g+=p.g||0});return m}
 function kpi(l,v,sub){return `<div class="kpi"><span>${l}</span><b>${v}</b><i>${sub||''}</i></div>`}
 
+/* evolução das crias da base: um painel por jogador, todos na mesma escala */
+function grBase(js,nv){const G=S.g,W0=gW()-20,cols=Math.max(1,Math.min(4,Math.floor(W0/250))),W=Math.floor((W0-(cols-1)*10)/cols),H=150,pl=34,pr=W-12,pt=10,pb=H-24;
+  const anos=[];js.forEach(j=>(j.ev||[]).forEach(e=>anos.push(e[0])));const y0=Math.min(...anos,G.ano),y1=Math.max(...anos,G.ano,y0+3);
+  const vs=[nv];js.forEach(j=>{(j.ev||[]).forEach(e=>vs.push(e[1]));const f=potFaixa(j);if(f)vs.push(f[1])});
+  const tk=niceT(Math.max(35,Math.min(...vs)-3),Math.min(95,Math.max(...vs)+2),4),lo=tk[0],hi=tk[tk.length-1];
+  const X=y=>pl+(pr-pl)*(y-y0)/(y1-y0||1),Y=v=>pb-(pb-pt)*(v-lo)/(hi-lo||1);
+  return `<div class="smg" style="grid-template-columns:repeat(${cols},1fr)">${js.map(j=>{const ev=j.ev||[[G.ano,j.ovr]],f=potFaixa(j),L=ev[ev.length-1];let g='';
+    tk.forEach(v=>{g+=`<line x1="${pl}" x2="${pr}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${pl-6}" y="${Y(v)+4}" class="ax" text-anchor="end">${v}</text>`});
+    for(let y=y0;y<=y1;y++)if(y===y0||y===y1||(y1-y0<=6))g+=`<text x="${X(y)}" y="${H-6}" class="ax" text-anchor="${y===y0?'start':y===y1?'end':'middle'}">${String(y).slice(2)==='00'?y:"'"+String(y).slice(2)}</text>`;
+    if(f)g+=`<rect x="${X(L[0])}" y="${Y(f[1])}" width="${Math.max(0,pr-X(L[0]))}" height="${Math.max(2,Y(f[0])-Y(f[1]))}" class="band"/><text x="${pr}" y="${Y(f[1])-4}" class="ax" text-anchor="end">teto provável ${f[0]===f[1]?f[0]:f[0]+'–'+f[1]}</text>`;
+    g+=`<line x1="${pl}" x2="${pr}" y1="${Y(nv)}" y2="${Y(nv)}" class="ln rf" style="stroke:${CREF};stroke-width:1.5"/>`;
+    g+=`<path d="${ev.map((e,i)=>(i?'L':'M')+X(e[0]).toFixed(1)+' '+Y(e[1]).toFixed(1)).join('')}" class="ln" style="stroke:${CC[0]}"/>`;
+    ev.forEach((e,i)=>{const prev=i?ev[i-1][1]:null;g+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="${i===ev.length-1?5:4}" class="dot" style="fill:${CC[0]}"/><circle cx="${X(e[0])}" cy="${Y(e[1])}" r="14" class="hit bh" data-tip="${ea([`${j.n} · ${e[0]}`,`${e[1]}\tforça\t${CC[0]}`].concat(prev!=null?[`${e[1]-prev>=0?'+':''}${e[1]-prev}\tna temporada`]:[]).concat(f&&i===ev.length-1?[`${f[0]}–${f[1]}\tteto provável`]:[]).join('\n'))}"/>`});
+    const ganho=L[1]-ev[0][1];
+    return `<div class="smc"><div class="smh"><b>${esc(j.n)}</b><span>${j.pos} · ${j.ida} anos · força <b>${j.ovr}</b>${ev.length>1?` · ${ganho>=0?'+':''}${ganho} desde ${ev[0][0]}`:''}</span></div><svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ea('Evolução de '+j.n)}">${g}</svg></div>`}).join('')}</div>`}
 function vAnalise(){const G=S.g,pts=(G.serie||[]).slice(-UI.anJan||-160);
   const per=`<div class="seg">${[[38,'Temporada'],[76,'2 temporadas'],[160,'Tudo']].map(([k,l])=>`<button class="${(UI.anJan||160)===k?'on':''}" data-a="anJan" data-v="${k}">${l}</button>`).join('')}</div>`;
   let h=`<div class="ttl"><h1>Análise</h1>${per}</div>`;
@@ -85,6 +100,11 @@ function vAnalise(){const G=S.g,pts=(G.serie||[]).slice(-UI.anJan||-160);
   /* 6. elenco por posição (agora) */
   const rows=posOrd.map(p=>{const js=G.ele.filter(j=>j.pos===p),v=mediaPos(p);return {l:p,v,sub:`${js.length}/${NEED[p]} no elenco`,tip:[`${v||'—'}\tforça dos titulares`,`${js.length}\tjogadores (ideal ${NEED[p]})`]}});
   h+=cht('Força por posição','média dos titulares de cada posição, hoje',grHoriz(rows,Math.round(nivelDiv()),{aria:'Força por posição'}),'',tabView(['Posição','Força dos titulares','Jogadores','Ideal'],rows.map((r,i)=>[posN[posOrd[i]],r.v||'—',G.ele.filter(j=>j.pos===posOrd[i]).length,NEED[posOrd[i]]])));
+  /* 7. evolução das crias da base */
+  const cr=G.ele.filter(j=>j.cria).sort((a,b)=>potSort(b)-potSort(a)||b.ovr-a.ovr).slice(0,8),nvB=Math.round(nivelDiv());
+  const legB=`<div class="lgd"><span><i style="background:${CC[0]}"></i>Força a cada temporada</span><span><i class="band"></i>Teto provável</span><span><i class="ref" style="border-color:${CREF}"></i>Nível da série hoje (${nvB})</span></div>`;
+  h+=cht('Evolução da base',`${G.ele.filter(j=>j.cria).length} crias no elenco · base nível ${G.baseLvl||0}`,cr.length?grBase(cr,nvB):`<div class="empty">Nenhum jogador da base no elenco. A base revela ${G.baseLvl>=2?'dois garotos':'um garoto'} ao fim de cada temporada.</div>`,cr.length?legB:'',
+    tabView(['Jogador','Temporada','Força','Teto provável'],[].concat(...cr.map(j=>(j.ev||[[G.ano,j.ovr]]).map((e,i,a)=>[j.n,e[0],e[1],i===a.length-1&&potFaixa(j)?potFaixa(j).join('–'):''])))));
   return h+'<div id="gtip" class="gtip" role="status"></div>'}
 
 /* tooltip: monta com textContent, nunca innerHTML */
