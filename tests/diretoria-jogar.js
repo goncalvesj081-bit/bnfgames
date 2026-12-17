@@ -17,7 +17,7 @@ if(MODO==='ruim'){await A('elei');for(let i=0;i<6;i++){await p.locator('[data-a=
 await A('posse');await shot('painel');
 let temps=0,guard=0,shots=0;
 while(temps<N&&guard++<4000){s=await st();
-  if(s.ph==='fim'){console.log('FIM:',await p.evaluate(()=>__dir.S.g.fimMot));break}
+  if(s.ph==='fim'){console.log('FIM:',await p.evaluate(()=>{const G=__dir.S.g;return G.fimMot+' · ano '+G.ano+' sem '+G.sem+' · con '+G.ind.con+' · oposição '+(G.opo&&G.opo.f)+' · '+JSON.stringify(G.consH||[])}));break}
   if(s.ph==='temp'){const r=await p.evaluate(()=>{const G=__dir.S.g,r=G.tempRes;return `${r.ano} ${r.div} ${r.pos}º [${r.copa}${r.copaCamp!=null?' · campeão '+G.clubs[r.copaCamp].n:''}] ${r.subiu?'SUBIU':''}${r.caiu?'CAIU':''}${r.campeao?' CAMPEÃO':''} | caixa ${Math.round(G.cx/1e5)/10}mi dívida ${Math.round(__dir.dividaT()/1e5)/10}mi | con ${G.ind.con} tor ${G.ind.tor} ves ${G.ind.ves} cre ${G.ind.cre} | força ${Math.round(__dir.forca())} | conq ${Object.keys(G.conq).join(',')}`});console.log(r);
     if(temps===0)await shot('fim-temporada');
     const ids=await p.$$eval('[data-a=venc]',a=>a.map(x=>x.dataset.v).filter(v=>v.endsWith(':r')));for(const v of ids)await A('venc',v);
@@ -26,6 +26,7 @@ while(temps<N&&guard++<4000){s=await st();
   if(s.pop){if(shots<4&&s.ch==null){await shot('aviso-'+s.pop+'-'+shots);shots++}
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
+    if(s.pop==='cons'){if(s.ch==null&&!(await p.evaluate(()=>!!__dir.S.g.pop[0].res))){const v=await p.evaluate(m=>{const b=document.querySelector(m==='ruim'?'[data-a=consC]:not([data-ok])':'[data-a=consC][data-ok]')||document.querySelector('[data-a=consC]');return b.dataset.v},MODO);await A('consC',v)}else await A('consN');continue}
     if(s.pop==='entrev'){if(s.ch==null)await A('entC',MODO==='ruim'?'1':'0');else await A('entN');continue}
     await A('popOk');continue}
   /* diretor de futebol: o bom pede referências e evita o que cobra por fora; o ruim contrata o de mais faro */
@@ -53,6 +54,8 @@ while(temps<N&&guard++<4000){s=await st();
     let d=await p.$(sel);if(!d)d=await p.$('[data-a=dec]:not([disabled])');
     if(d){await d.click();if(shots<8){await shot('pauta-res-'+shots);shots++}}
     await A('close')}
+  /* campanha da reeleição: o bom visita, debate e promete o que consegue cumprir */
+  if(await p.evaluate(()=>!!__dir.S.g.camp)){if(MODO==='bom'){await A('campVis');await A('campDeb');await A('campProm','folha')}else if(Math.random()<.5)await A('campDeb')}
   if(Math.random()<.5)await A('acao','reuniao');
   if(Math.random()<.3)await A('acao','coletiva');
   /* obras: o bom investe quando o caixa cobre a obra e dois meses de folha */

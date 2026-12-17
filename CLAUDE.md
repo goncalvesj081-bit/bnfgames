@@ -122,6 +122,7 @@ gerais de finanças e governança.
 | `diretoria/dados/manual.js` | `MAN` (Manual do Dirigente, `mlink()`) e `QE` (perguntas da eleição) |
 | `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
+| `diretoria/dados/conselho.js` | `CONS` (perguntas da assembleia de contas, da defesa no afastamento e do debate; opções com `q` 1/0/−1) e `PROMC` (promessas de campanha) |
 | `diretoria/motor.js` | Semana (`endWeek`), mês (`inicioMes`: receitas, juros, folha e parcelas), `pagar`, atrasos, jogos e tabela, pautas, ações, crédito, mercado, fim de temporada e reeleição |
 | `diretoria/graficos.js` | Aba Análise: gráficos em SVG sem biblioteca (`grLinha`, `grBarras`, `grHoriz`), tooltip (`gTip`) e `vAnalise()`. Carregado antes do `telas.js` |
 | `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
@@ -155,6 +156,11 @@ gerais de finanças e governança.
 - Análise: `serieSnap()` guarda uma foto por semana em `G.serie` (até 160). Gráficos seguem a paleta validada (`CC`),
   um eixo só, rótulo direto, legenda e a tabela "Ver os números". Crias da base têm `j.cria` e `j.ev` ([ano, força] por
   temporada, `evMarca` no `fimTemporada`), mostradas em pequenos múltiplos (`grBase`). A tabela do elenco ordena por `UI.ord` (ação `ord`).
+- Política: `G.opo` (líder e força da oposição, `semanaPol`), assembleia de contas na semana `semAssemb()`,
+  pedido de afastamento (Conselho ≤ 22 e oposição ≥ 60; afasta com 134 de 200 votos), campanha na última temporada do
+  mandato (`G.camp`: visitas, debate, promessa; `intencao()` é a pesquisa sem sorteio e `reeleicao()` soma o ruído).
+  Todas as votações usam o pop `cons` (`consAbre`, `consChoose`, `consNext`). Promessa cobrada em `promCobra()`.
+- Mercado do diretor: `posProp()` sorteia entre as 3 posições mais carentes (`carRank`) e evita repetir a de proposta pendente.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 
