@@ -26,6 +26,7 @@ while(temps<N&&guard++<4000){s=await st();
   if(s.pop){if(shots<4&&s.ch==null){await shot('aviso-'+s.pop+'-'+shots);shots++}
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
+    if(s.pop==='entrev'){if(s.ch==null)await A('entC',MODO==='ruim'?'1':'0');else await A('entN');continue}
     await A('popOk');continue}
   /* diretor de futebol: o bom pede referências e evita o que cobra por fora; o ruim contrata o de mais faro */
   const dir=await p.evaluate(m=>{const G=__dir.S.g;if(G.dir)return null;return G.cand.map(c=>({id:c.id,faro:c.faro,eti:c.eti,sal:c.sal}))},MODO);
@@ -53,6 +54,9 @@ while(temps<N&&guard++<4000){s=await st();
     if(d){await d.click();if(shots<8){await shot('pauta-res-'+shots);shots++}}
     await A('close')}
   if(Math.random()<.5)await A('acao','reuniao');
+  if(Math.random()<.3)await A('acao','coletiva');
+  /* obras: o bom investe quando o caixa cobre a obra e dois meses de folha */
+  if(MODO==='bom'){const k=await p.evaluate(()=>{const G=__dir.S.g;if(G.obra)return null;const ks=['ct','med','base','loja','soc','est'].filter(k=>__dir.nivObra(k)<3&&G.cx>__dir.custoObra(k)+__dir.folhaM()*2);return ks[0]||null});if(k)await A('obra',k+':v')}
   await A('tab','painel');await A('end')}
 for(const t of ['fin','elenco','tabela','clube','prazos','manual']){await A('tab',t);await shot('aba-'+t)}
 const final=await p.evaluate(()=>{const S=__dir.S,G=S.g;return {fase:S.phase,mand:G.mand,hist:G.hist.length,pautas:G.pautas.length,certas:G.certas}});

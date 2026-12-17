@@ -21,8 +21,12 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.3.0',SAVE_VERSION=4,KEY='diretoria_v1';
+const VERSION='1.4.0',SAVE_VERSION=5,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.4.0',d:'17/12/2026',t:'Entrevista com escolhas e obras',i:[
+    'Entrevista coletiva de verdade: três perguntas dos repórteres, conforme a fase do clube (salário atrasado, sequência de derrotas, arbitragem, dívida, janela, joia da base, meta do Conselho). Você responde escolhendo uma alternativa, sem escrever nada.',
+    'Promessa feita na coletiva é cobrada: quem promete pagar a folha e não paga perde o vestiário.',
+    'Obras e melhorias a qualquer momento, sem esperar pauta: centro de treinamento, categorias de base, departamento médico, estádio, programa de sócio-torcedor e loja. Três níveis cada, à vista ou em 10 parcelas.']},
   {v:'1.3.0',d:'17/12/2026',t:'Diretor de futebol',i:[
     'Você não contrata mais jogador direto: contrata o diretor de futebol, e ele traz os reforços para você aprovar ou vetar.',
     'Cada candidato tem faro (estrelas), estilo (garimpeiro, equilibrado ou medalhão) e salário. O caráter só aparece nas referências, que custam 2 horas.',
@@ -69,6 +73,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.g&&!s.g.sems)s.g.sems=38;
   if(s.sv<3&&s.g&&s.g.st&&s.g.st.atrF==null)s.g.st.atrF=0;
   if(s.sv<4&&s.g){s.g.props=s.g.props||[];s.g.dirOrc=s.g.dirOrc||'eq'}
+  if(s.sv<5&&s.g){s.g.obras=s.g.obras||{};if(s.g.obra===undefined)s.g.obra=null;if(s.g.prom===undefined)s.g.prom=null}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 function postLoad(){if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}

@@ -158,9 +158,14 @@ function vTabela(){const G=S.g,d=UI.tabDiv&&G.fix[UI.tabDiv]&&G.fix[UI.tabDiv].l
   const head=`<div class="ttl"><h1>Tabela</h1><div class="seg">${divsAtivas().map(x=>`<button class="${d===x?'on':''}" data-a="tdiv" data-v="${x}">${DIVS[x].n}</button>`).join('')}</div></div>`;
   if(M)return head+vTabelaG(d)+`<p class="xs mu">Formato da Série D real: 96 clubes em 16 grupos regionais de 6, em turno e returno; os 4 primeiros de cada grupo vão ao mata-mata de ida e volta, e empate no agregado vai para os pênaltis. Sobem os 4 semifinalistas e os 2 vencedores do playoff entre os eliminados nas quartas. No jogo, os grupos são montados por região e os cruzamentos do mata-mata são simplificados.</p>`;
   return head+`<div class="pn">${tabela(d)}</div><p class="xs mu">Formato do jogo: pontos corridos (turno e returno nas Séries A e B, turno único na C). Sobem 4 e caem 4 entre A, B e C; da Série C caem 6, para abrir espaço aos 6 acessos da Série D. Na Série C real, os 8 primeiros ainda disputam um quadrangular pelo acesso.</p>`}
+function vObras(){const G=S.g,o=G.obra;
+  return `<div class="pn" style="margin-bottom:14px"><h3>Obras e melhorias <span>uma obra por vez · ${mlink(['fluxo'])}</span></h3>${o?`<div class="pb"><div class="alert ok" style="margin:0"><b>Em obra:</b> ${esc(OBRAS[o.k].n)}, nível ${nivObra(o.k)+1}. Entrega ${esc(semTxt(o.fim))}.</div></div>`:''}
+  ${Object.keys(OBRAS).map(k=>{const O=OBRAS[k],n=nivObra(k),c=custoObra(k),max=n>=OBRA_MAX;return `<div class="li"><div class="t"><b>${esc(O.n)} · nível ${n} de ${OBRA_MAX}</b><span>${esc(O.d)}${max?'':` Próximo nível: ${mi(c)} à vista ou ${mi(Math.round(c*1.15/1e4)*1e4)} em 10 parcelas, ${O.sem} semanas de obra.`}</span></div>${max?bd('completo','ok'):`<div class="row"><button class="btn sm sec" data-a="obra" data-v="${k}:p" ${o?'disabled':''}>Parcelar</button><button class="btn sm" data-a="obra" data-v="${k}:v" ${o||G.cx<c?'disabled':''}>À vista</button></div>`}</div>`}).join('')}
+  <div class="pb xs mu">Cada nível pronto aumenta um pouco o custo operacional (manutenção). Parcelar vira dívida com a construtora, sem juros, mas 15% mais cara.</div></div>`}
 function vClube(){const G=S.g,c=meu();
   return `<div class="ttl"><h1>${esc(c.n)}</h1><span class="sub">${G.mand}º mandato · temporada ${G.temp} de 3</span></div>
   <div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · torcida ${PORTE[(c.por||2)-1]} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
+  ${vObras()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
   <div class="pn" style="margin-bottom:14px"><h3>Conquistas <span>${Object.keys(G.conq).length}/${CONQ.length}</span></h3><div class="pb cq">${CONQ.map(q=>`<div class="${G.conq[q.id]?'on':''}"><b>${G.conq[q.id]?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}</div>`).join('')}</div></div>
   <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`}
@@ -171,6 +176,9 @@ function vDrawer(){const M=MAN[UI.man];return `<div class="ov" data-a="manClose"
 function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data-a="popOk">Continuar</button>`;
   if(p.k==='jogo'){const a=cl(p.adv),m=meu(),L=p.casa?m:a,Rr=p.casa?a:m,gl=p.casa?p.nos:p.eles,gr=p.casa?p.eles:p.nos;const rt=p.rot||'rodada '+p.rod;t=`${rt.charAt(0).toUpperCase()+rt.slice(1)} · ${p.r==='v'?'Vitória':p.r==='e'?'Empate':'Derrota'}`;
     b=`<div class="vs"><div class="tm">${escudo(L,32)} ${esc(L.n)}</div><div class="sc">${gl}<span class="mu">–</span>${gr}</div><div class="tm r">${esc(Rr.n)} ${escudo(Rr,32)}</div></div>${p.casa?`<p class="sm mu c">Público: ${p.pub.toLocaleString('pt-BR')} · renda ${mi(p.bil)}</p>`:''}${p.agg?`<p class="sm c">Agregado: ${p.agg.nos} x ${p.agg.eles}${p.agg.pen?' · decidido nos pênaltis':''}. ${p.agg.pas?'<b>Classificado.</b>':'<b>Eliminado.</b>'}</p>`:''}<p class="sm c">${p.st?esc(p.st):p.pos+'º lugar'} · ${DIVS[p.div].n}.</p>`}
+  else if(p.k==='entrev'){const qd=p.qs[p.i],q=ENTREV.find(x=>x.id===qd.id),os=q.o(G);t=`Entrevista coletiva · pergunta ${p.i+1} de ${p.qs.length}`;
+    b=`<p class="sm mu">${esc(qd.rep)} pergunta:</p><p><b>"${esc(q.t(G))}"</b></p>`+(p.ch==null?os.map((o,i)=>`<button class="opt" data-a="entC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<p class="sm">Você: "${esc(os[p.ch].t)}"</p><div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);
+    f=p.ch==null?'':`<button class="btn" data-a="entN">${p.i<p.qs.length-1?'Próxima pergunta':'Encerrar a entrevista'}</button>`}
   else if(p.k==='info'){t=p.t;b=`<p>${esc(p.txt)}</p>${p.e?`<p class="sm b">${esc(p.e)}</p>`:''}`}
   else if(p.k==='oferta'){const j=G.ele.find(x=>x.id===p.j);if(!j){G.pop.shift();return ''}t='Proposta por '+j.n;b=`<p>O <b>${esc(cl(p.cl).n)}</b> oferece <b>${mi(p.v)}</b> por ${esc(j.n)} (${j.pos}, ${j.ida} anos, força ${j.ovr}). Valor de referência: ${mi(valOf(j.ovr,j.ida))}.</p>`;f=`<button class="btn sec" data-a="ofNo">Recusar</button><button class="btn" data-a="ofSim">Vender</button>`}
   else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=e.t;b=`<p>${esc(e.txt)}</p>`+(p.ch==null?e.o.map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
@@ -246,6 +254,9 @@ function act(a,v){const G=S&&S.g;
   case 'quitar':quitar(v);save();break;
   case 'preco':G.preco=+v;save();break;
   case 'venda':{const j=G.ele.find(x=>x.id===v);if(j)j.venda=!j.venda;save();break}
+  case 'obra':{const [k,m]=v.split(':');iniciarObra(k,m==='p');save();break}
+  case 'entC':entChoose(+v);save();break;
+  case 'entN':entNext();save();break;
   case 'dirOrc':G.dirOrc=v;save();break;
   case 'dirTroca':UI.dirTroca=!UI.dirTroca;break;
   case 'dirRef':refDir(v);save();break;
@@ -264,5 +275,5 @@ function act(a,v){const G=S&&S.g;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(el.tagName==='A')return;e.preventDefault();try{act(el.dataset.a,el.dataset.v)}catch(err){console.error(err);UI.toast='Algo deu errado: '+err.message;render()}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(k){UI.setup[k]=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.man){UI.man=null;render()}});
-if(DEV)window.__dir={get S(){return S},UI,act,render,PAUTA,forca,dividaT,situ,recM,folhaM,classif,metaOk,janela};
+if(DEV)window.__dir={get S(){return S},UI,act,render,PAUTA,forca,dividaT,situ,recM,folhaM,classif,metaOk,janela,nivObra,custoObra};
 render();

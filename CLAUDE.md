@@ -142,6 +142,10 @@ gerais de finanças e governança.
   `G.dir`: `faro`, `est` em `ESTILOS`, `eti` escondida até as referências), define o orçamento
   (`G.dirOrc`, `ORC`) e aprova ou veta os reforços (`G.props`, gerados em `semanaDir` durante a
   janela). Comissão escondida chega depois por `fut(...,'dirCom')`.
+- Entrevista coletiva: `ENTREV` (em `eventos.js`; `cond`, `t`, `o` com `ef`, `r`, `run` e `prom`),
+  `entrevista()`/`entChoose()`/`entNext()`. Promessa feita é cobrada em `promessa()`. Nunca texto livre.
+- Obras: `OBRAS`, `nivObra`, `custoObra`, `iniciarObra`, `semanaObra` (efeitos em `forca`, `capOf`,
+  lesões, sócios e `lojaM`). A base usa `G.baseLvl`, o mesmo nível da pauta do CT.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

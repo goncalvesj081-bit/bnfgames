@@ -45,3 +45,44 @@ const CONQ=[
   {id:'manual',n:'Leu o manual',d:'Leu todos os capítulos do Manual do Dirigente.'},
   {id:'certas',n:'Gestão de ponta',d:'Tomou 10 decisões certas em pautas.'}
 ];
+/* Entrevista coletiva: perguntas conforme a situação do clube; o presidente responde por alternativa (sem texto livre). */
+const REPORT=['Rádio Cidade','Jornal da Tarde','TV Esporte','Portal Arquibancada','Podcast Camisa 10','Agência Placar'];
+const derrotas=G=>G.res.slice(0,3).filter(x=>x==='d').length,vitorias=G=>G.res.slice(0,3).filter(x=>x==='v').length;
+const joiaBase=G=>G.ele.filter(j=>j.base).sort((a,b)=>b.ovr-a.ovr)[0];
+const ENTREV=[
+  {id:'folha',cond:G=>G.pz.some(z=>z.tp==='folha'&&z.atr),t:()=>'Os jogadores estão com salário atrasado. Quando o clube paga?',o:()=>[
+    {t:'Admito o atraso. Pagamos até a semana que vem.',ef:{ves:4,con:1},prom:'folha',r:'O grupo gostou da franqueza. Agora a promessa está no jornal: se a folha não sair na semana que vem, a conta volta dobrada.'},
+    {t:'Não há atraso nenhum.',ef:{ves:-5,cre:-3,con:-2},r:'O capitão desmentiu no dia seguinte. Mentir em público custa mais do que o atraso.'},
+    {t:'Peço paciência ao grupo: estamos buscando receita.',ef:{ves:-1,con:1},r:'Ninguém se animou, mas também ninguém se sentiu enganado.'}]},
+  {id:'tec',cond:G=>derrotas(G)>=2,t:G=>`Foram ${derrotas(G)} derrotas nos últimos três jogos. ${G.tec.n} está garantido no cargo?`,o:()=>[
+    {t:'Está garantido até o fim da temporada.',ef:{ves:3,tor:-2},r:'O vestiário gostou do respaldo; parte da torcida, nem tanto.'},
+    {t:'Vamos avaliar com calma, sem decidir no calor do resultado.',ef:{con:2},r:'Resposta de quem governa: o Conselho aprovou.'},
+    {t:'Aqui ninguém está garantido.',ef:{tor:2,ves:-4},r:'A arquibancada aplaudiu. O técnico soube pela imprensa e não gostou.'}]},
+  {id:'fase',cond:G=>vitorias(G)>=2,t:G=>`Boa sequência. Dá para sonhar ${meu().div==='A'?'com o título':'com o acesso'}?`,o:()=>[
+    {t:'Pé no chão: é jogo a jogo.',ef:{con:2,ves:1},r:'Sem manchete, sem cobrança extra. O Conselho gosta de quem não promete o que não controla.'},
+    {t:'Vamos brigar por tudo, pode escrever.',ef:{tor:4,con:-2},r:'A torcida comprou o sonho. O Conselho anotou a frase para cobrar depois.'},
+    {t:'O mérito é do grupo e da comissão técnica.',ef:{ves:3,tor:1},r:'O elenco leu e gostou de ver o crédito com quem joga.'}]},
+  {id:'arb',cond:G=>G.res[0]==='d',t:()=>'Na última derrota, a torcida reclamou muito da arbitragem. O senhor vai criticar o juiz?',o:G=>[
+    {t:'Vou, e duro: fomos prejudicados.',ef:{tor:3,con:-2},run:G=>{const m=Math.max(5000,Math.round(recM()*.02/1000)*1000);G.cx-=m;G.st.desp+=m;G.st.mov.push([G.abs,-m]);return 'multa da federação de '+mi(m)},r:'A torcida adorou. A federação abriu processo, e a multa chegou na mesma semana.'},
+    {t:'Não. Perdemos porque jogamos mal.',ef:{con:2,tor:-1,ves:1},r:'Doeu ouvir, mas o vestiário respeitou. Ninguém se esconde atrás do juiz.'},
+    {t:'O jurídico vai analisar as imagens.',ef:{con:1},r:'Resposta segura: não acendeu nem apagou nada.'}]},
+  {id:'divida',cond:()=>dividaT()>0,t:()=>`A oposição diz que a dívida passa de ${mi(Math.round(dividaT()*1.3/1e5)*1e5)}. Qual é o número real?`,o:()=>[
+    {t:`Abro os números: ${mi(dividaT())}, com o plano de pagamento.`,ef:{cre:3,con:2,tor:-1},r:'Transparência: bancos e conselheiros gostaram. A torcida se assustou com o tamanho.'},
+    {t:'Está tudo sob controle.',ef:{cre:-2,con:-1},r:'Ninguém acreditou. Banco desconta quem esconde número.'},
+    {t:'Isso é herança da gestão anterior.',ef:{con:-3,tor:1},r:'Pode até ser verdade, mas metade do Conselho votou na gestão anterior.'}]},
+  {id:'reforco',cond:()=>janela(),t:()=>'A janela está aberta. Vem reforço?',o:()=>[
+    {t:'O diretor de futebol traz os nomes; eu só aprovo o que cabe no orçamento.',ef:{con:2,cre:1},r:'Discurso de gestão. O Conselho gostou; a torcida queria um nome.'},
+    {t:'Vem um craque aí, podem esperar.',ef:{tor:4,con:-2,ves:-1},r:'Manchete garantida. Agora todo reforço que não for craque vai ser cobrado.'},
+    {t:'O elenco atual tem a minha confiança.',ef:{ves:3,tor:-2},r:'O grupo se sentiu prestigiado. A torcida achou pouco.'}]},
+  {id:'joia',cond:G=>{const j=joiaBase(G);return !!j&&j.ovr>=avg(G.ele.map(x=>x.ovr))-2},t:G=>`Dizem que clubes de fora estão de olho no ${joiaBase(G).n}, da base. Ele está à venda?`,o:()=>[
+    {t:'Não está à venda.',ef:{tor:3,ves:1},r:'A torcida gostou. O mercado entendeu que vai ter de pagar caro.'},
+    {t:'Aqui todo mundo tem preço.',ef:{tor:-3,cre:1},r:'Os bancos acharam realista; a arquibancada, não.'},
+    {t:'Só por uma proposta que mude o clube de patamar.',ef:{con:2},r:'Resposta equilibrada: deixa a porta aberta sem desvalorizar o jogador.'}]},
+  {id:'meta',cond:G=>!!(G.metas&&G.metas.length),t:G=>`A meta do Conselho para a temporada é: ${G.metas[0].txt.charAt(0).toLowerCase()+G.metas[0].txt.slice(1)}. É realista?`,o:()=>[
+    {t:'É realista, e o trabalho é para isso.',ef:{con:2},r:'O Conselho gostou de ver a meta assumida em público.'},
+    {t:'É pouco: vamos além disso.',ef:{tor:3,con:-1},r:'A torcida animou. O Conselho subiu a régua na cabeça.'},
+    {t:'É difícil, com o dinheiro que temos.',ef:{con:-2,cre:1},r:'Franco, mas soou como desculpa antecipada.'}]},
+  {id:'torcida',cond:()=>true,t:()=>'Algum recado para a torcida?',o:()=>[
+    {t:'Lotem o estádio no próximo jogo em casa.',ef:{tor:3},r:'Convite feito. A torcida respondeu bem.'},
+    {t:'Obrigado pelo apoio. Peço paciência.',ef:{tor:1,con:1},r:'Morno, mas sem risco.'},
+    {t:'A torcida precisa apoiar mais e cobrar menos.',ef:{tor:-3,ves:2},r:'O elenco gostou da defesa. A arquibancada não perdoou.'}]}];
