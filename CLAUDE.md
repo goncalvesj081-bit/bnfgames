@@ -98,3 +98,34 @@ No modo `#dev`, as opções certas ganham `data-ok` e existe
 O jogo expõe `window.__suits` quando aberto com `#dev` na URL. O robô leva
 alguns minutos; rode em segundo plano. Uma linha de console sobre
 `ERR_TUNNEL_CONNECTION_FAILED` é o analytics sem rede, não é erro do jogo.
+
+## Diretoria (`diretoria.html` + pasta `diretoria/`)
+
+Simulador de presidente de clube de futebol, no molde do Suits: eleição no
+Conselho (no lugar da OAB), pautas com fato escondido (no lugar dos casos),
+prazos de folha e parcelas, dívidas com juros compostos, elenco, mercado, três
+divisões e reeleição a cada três temporadas. Clubes, pessoas e empresas são
+fictícios. O jogo não cita leis: o "Manual do Dirigente" traz só conceitos
+gerais de finanças e governança.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `diretoria/estilo.css` | Todo o CSS |
+| `diretoria/base.js` | Utilidades, `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY='diretoria_v1'`, `migrate`), som, nomes, `escudo()` e `face()` |
+| `diretoria/dados/clubes.js` | `CLUBES` (30, em 3 divisões), `OPCOES` (clubes jogáveis), `DIVS` (receitas por divisão) |
+| `diretoria/dados/manual.js` | `MAN` (Manual do Dirigente, `mlink()`) e `QE` (perguntas da eleição) |
+| `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
+| `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
+| `diretoria/motor.js` | Semana (`endWeek`), mês (`inicioMes`: receitas, juros, folha e parcelas), `pagar`, atrasos, jogos e tabela, pautas, ações, crédito, mercado, fim de temporada e reeleição |
+| `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
+
+- Consequência que chega semanas depois: `fut(semanas,'chave',dados)` e a função em `FUT`
+  (o save guarda só a chave e os dados, nunca funções).
+- `q(c,k)` dá a qualidade da opção conforme o fato escondido; a de nota 1 ganha
+  `data-ok` no modo `#dev`. Não use sorteio dentro de `intro`, `why`, `q` ou das telas.
+- Mesmas regras do Suits para save (chave fixa, `migrate()` aditivo), versão
+  (`VERSION`, `CHANGELOG` e `?v=` no `diretoria.html`) e nomes de arquivo.
+
+```bash
+node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim]   # robô joga N temporadas
+```
