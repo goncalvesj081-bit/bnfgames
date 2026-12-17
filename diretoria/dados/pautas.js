@@ -163,6 +163,8 @@ greve:{nome:'Elenco ameaça não entrar em campo',quem:'Capitão',prazo:1,auto:1
 
 /* consequências futuras: recebem os dados salvos e devolvem {t,txt,e} para o aviso */
 const FUT={
+  revenda(d){const G=S.g;if(chance(.4)){msg('Jurídico',`${d.n} ainda não foi revendido. A cláusula de revenda continua valendo.`);return null}
+    const v=Math.round(valOf(Math.max(d.pot,60),d.ida+2)*R(.8,1.8)*REV_PCT/1e4)*1e4;G.cx+=v;G.st.rec+=v;G.st.vendas+=v;G.st.mov.push([G.abs,v]);return {t:'Revenda: dinheiro que volta',txt:`${d.n}, revelado pela nossa base, foi revendido. A cláusula de ${Math.round(REV_PCT*100)}% da revenda rende ${mi(v)} ao clube.`,e:'+'+mi(v)}},
   dirCom(d){const G=S.g;const e=ef({con:-8,tor:-4,cre:-3});return {t:'Comissão escondida num reforço',txt:`Uma reportagem mostra que, na compra de ${d.j}, ${mi(d.v)} do valor pago foram parar na conta de um empresário ligado a ${d.n}. O Conselho quer saber por que ninguém comparou o preço com o mercado nem pediu referências antes de contratar o diretor.`,e}},
   apostaIrreg(d){const G=S.g;G.pats=G.pats.filter(p=>p.id!==d.id);return {t:'Patrocinador proibido',txt:`A ${d.n} foi proibida de operar no Brasil. O contrato caiu, e a marca de uma empresa irregular estampou a nossa camisa por semanas.`,e:ef({con:-12,tor:-4,cre:-4})}},
   apostaCalote(d){const G=S.g,p=G.pats.find(x=>x.id===d.id);if(!p)return null;p.parado=1;return {t:'O patrocinador parou de pagar',txt:`A ${d.n} não depositou o mês. O comercial cobra; eles não atendem.`,e:ef({con:-4,cre:-2})}},

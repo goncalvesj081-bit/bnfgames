@@ -124,6 +124,8 @@ gerais de finanças e governança.
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
 | `diretoria/dados/conselho.js` | `CONS` (perguntas da assembleia de contas, da defesa no afastamento e do debate; opções com `q` 1/0/−1) e `PROMC` (promessas de campanha) |
 | `diretoria/motor.js` | Semana (`endWeek`), mês (`inicioMes`: receitas, juros, folha e parcelas), `pagar`, atrasos, jogos e tabela, pautas, ações, crédito, mercado, fim de temporada e reeleição |
+| `diretoria/mercado.js` | Vendas trazidas pelo diretor (`G.vendP`, `novaVenda`, `vendAprov` com revenda), patrocínio master negociado (`G.patOf`, `patOfertas`, `patInv`, `patNeg`, `patAceita`, `patBonus`) e técnico com perfil (`ESTT`, `estT()`, `buscaTec`, `contrataTec`) |
+| `diretoria/continental.js` | Clássicos (`RIVAIS`, `rivaisDe`, `classico`), Libertadores e Sul-Americana (`CONT`, `G.cont`, `contNova`, `contSemana`, `contVaga`; adversários estrangeiros fictícios em `EXT`) |
 | `diretoria/graficos.js` | Aba Análise: gráficos em SVG sem biblioteca (`grLinha`, `grBarras`, `grHoriz`), tooltip (`gTip`) e `vAnalise()`. Carregado antes do `telas.js` |
 | `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
 
@@ -161,6 +163,9 @@ gerais de finanças e governança.
   mandato (`G.camp`: visitas, debate, promessa; `intencao()` é a pesquisa sem sorteio e `reeleicao()` soma o ruído).
   Todas as votações usam o pop `cons` (`consAbre`, `consChoose`, `consNext`). Promessa cobrada em `promCobra()`.
 - Mercado do diretor: `posProp()` sorteia entre as 3 posições mais carentes (`carRank`) e evita repetir a de proposta pendente.
+- Placar: `placarF(fh,fw,neu,meLado)` aplica o estilo do técnico só no jogo do meu clube; `jogo()` e `placar2()` usam ela.
+- Entrevista e reunião: ganho encolhe com a repetição (`escala`, `G.entRec`, `G.reuRec`); a mesma pergunta só volta
+  depois de 12 semanas (`G.entH`). As respostas aparecem embaralhadas (`sord`); a opção 0 do `ENTREV` é a melhor.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

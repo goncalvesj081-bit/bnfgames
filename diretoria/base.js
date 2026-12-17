@@ -21,8 +21,16 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.8.0',SAVE_VERSION=9,KEY='diretoria_v1';
+const VERSION='1.9.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.9.0',d:'17/12/2026',t:'Clássicos, vendas, patrocínio, continentais e técnico',i:[
+    'Clássicos: cada clube tem o seu rival (os clássicos conhecidos; sem par conhecido, o rival do mesmo estado). Clássico enche o estádio e mexe mais com a torcida; ganhar ou perder todos os clássicos da temporada pesa no Conselho.',
+    'Vendas pelo diretor: na janela, ele traz as propostas pelos jogadores. Você aprova ou recusa. Pelas crias da base, dá para vender com 20% de uma revenda futura, recebendo menos agora.',
+    'Patrocínio master negociado: três empresas, com valor, duração e bônus por acesso ou título. Dá para investigar a empresa e fazer uma contraproposta.',
+    'Libertadores e Sul-Americana: do 1º ao 6º da Série A (e o campeão da Copa do Brasil) vão à Libertadores; do 7º ao 12º, à Sul-Americana. Grupo de quatro e mata-mata, com cotas e prêmios. Adversários estrangeiros fictícios.',
+    'Técnico com perfil (equilibrado, aposta na base, ofensivo, retranqueiro ou motivador) e mercado de técnicos na aba Elenco.',
+    'Entrevista coletiva não vira fábrica de pontos: a mesma pergunta só volta depois de 12 semanas, coletivas seguidas rendem cada vez menos (as perdas continuam inteiras) e as respostas aparecem em ordem embaralhada. A reunião com o elenco toda semana também rende menos.',
+  ]},
   {v:'1.8.0',d:'17/12/2026',t:'Política no Conselho',i:[
     'Oposição com líder e força, que cresce quando o Conselho cai, o time perde ou o caixa fica negativo.',
     'Assembleia de prestação de contas no meio de cada temporada: três perguntas dos conselheiros, por alternativa, e a votação das contas.',
@@ -97,6 +105,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<4&&s.g){s.g.props=s.g.props||[];s.g.dirOrc=s.g.dirOrc||'eq'}
   if(s.sv<5&&s.g){s.g.obras=s.g.obras||{};if(s.g.obra===undefined)s.g.obra=null;if(s.g.prom===undefined)s.g.prom=null}
   if(s.sv<6&&s.g&&s.g.copa===undefined)s.g.copa=null;
+  if(s.sv<10&&s.g){const g=s.g;['vendP'].forEach(k=>{if(!g[k])g[k]=[]});['patOf','tecCand','cont','contProx'].forEach(k=>{if(g[k]===undefined)g[k]=null});if(g.tec&&!g.tec.est)g.tec.est='equil'}
   if(s.sv<9&&s.g){if(!s.g.consH)s.g.consH=[];if(s.g.camp===undefined)s.g.camp=null;if(s.g.promC===undefined)s.g.promC=null}
   if(s.sv<8&&s.g)(s.g.ele||[]).forEach(j=>{if(j.base&&!j.cria){j.cria=1;j.ev=[[s.g.ano,j.ovr]]}});
   if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}

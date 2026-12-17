@@ -33,6 +33,8 @@ const EVT=[
 ];
 const CONQ=[
   {id:'copa',n:'Copa do Brasil',d:'Ganhou a Copa do Brasil.'},
+  {id:'liberta',n:'América',d:'Ganhou a Libertadores.'},
+  {id:'sula',n:'Continental',d:'Ganhou a Sul-Americana.'},
   {id:'quitou',n:'Uma a menos',d:'Quitou uma dívida inteira.'},
   {id:'emdia',n:'Tudo em dia',d:'Uma temporada sem nenhum vencimento atrasado.'},
   {id:'metade',n:'A dívida pela metade',d:'Reduziu a dívida total à metade do que herdou.'},
