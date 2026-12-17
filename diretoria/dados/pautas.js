@@ -163,6 +163,7 @@ greve:{nome:'Elenco ameaça não entrar em campo',quem:'Capitão',prazo:1,auto:1
 
 /* consequências futuras: recebem os dados salvos e devolvem {t,txt,e} para o aviso */
 const FUT={
+  dirCom(d){const G=S.g;const e=ef({con:-8,tor:-4,cre:-3});return {t:'Comissão escondida num reforço',txt:`Uma reportagem mostra que, na compra de ${d.j}, ${mi(d.v)} do valor pago foram parar na conta de um empresário ligado a ${d.n}. O Conselho quer saber por que ninguém comparou o preço com o mercado nem pediu referências antes de contratar o diretor.`,e}},
   apostaIrreg(d){const G=S.g;G.pats=G.pats.filter(p=>p.id!==d.id);return {t:'Patrocinador proibido',txt:`A ${d.n} foi proibida de operar no Brasil. O contrato caiu, e a marca de uma empresa irregular estampou a nossa camisa por semanas.`,e:ef({con:-12,tor:-4,cre:-4})}},
   apostaCalote(d){const G=S.g,p=G.pats.find(x=>x.id===d.id);if(!p)return null;p.parado=1;return {t:'O patrocinador parou de pagar',txt:`A ${d.n} não depositou o mês. O comercial cobra; eles não atendem.`,e:ef({con:-4,cre:-2})}},
   trabSent(d){const G=S.g;if(!d.f){msg('Jurídico','Ganhamos a ação de '+d.n+'.');return {t:'Ação trabalhista',txt:`A Justiça deu razão ao clube na ação de ${d.n}.`,e:ef({con:3})}}

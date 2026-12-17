@@ -21,8 +21,15 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.2.0',SAVE_VERSION=3,KEY='diretoria_v1';
+const VERSION='1.3.0',SAVE_VERSION=4,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.3.0',d:'17/12/2026',t:'Diretor de futebol',i:[
+    'Você não contrata mais jogador direto: contrata o diretor de futebol, e ele traz os reforços para você aprovar ou vetar.',
+    'Cada candidato tem faro (estrelas), estilo (garimpeiro, equilibrado ou medalhão) e salário. O caráter só aparece nas referências, que custam 2 horas.',
+    'Você define o orçamento da janela: Economia, Equilíbrio ou Investir.',
+    'Antes de aprovar, dá para pedir exame médico independente. Diretor que cobra comissão por fora infla o preço, e a conta chega semanas depois.',
+    'Trocar ou demitir o diretor custa multa de três salários.',
+    'Novo verbete no Manual: Delegar e controlar.']},
   {v:'1.2.0',d:'17/12/2026',t:'Série D com grupos e metas da temporada',i:[
     'A Série D agora tem os 96 clubes de 2027, em 16 grupos regionais de 6, como a competição real.',
     'Os 4 primeiros de cada grupo vão ao mata-mata de ida e volta, com pênaltis em caso de empate no agregado.',
@@ -61,9 +68,10 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<2&&s.g){/* 1.0.0: clubes fictícios em 3 divisões, temporada de 18 semanas */s.g.sems=18;s.g.clubs.forEach(c=>{if(!c.por)c.por=2;if(c.uf==null)c.uf=''});if(!s.g.fix.D){s.g.fix.D=[];s.g.tab.D={}}}
   if(s.g&&!s.g.sems)s.g.sems=38;
   if(s.sv<3&&s.g&&s.g.st&&s.g.st.atrF==null)s.g.st.atrF=0;
+  if(s.sv<4&&s.g){s.g.props=s.g.props||[];s.g.dirOrc=s.g.dirOrc||'eq'}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
-function postLoad(){if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
+function postLoad(){if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
 
 /* ---------- som ---------- */
 let AC=null;

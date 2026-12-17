@@ -138,6 +138,10 @@ gerais de finanças e governança.
   `G.mm` (`f` fase, `ties`, `po` playoff, `lv` fase alcançada). As partidas do mata-mata
   entram no `G.fix` semana a semana (`mmAvanca`). Use `classif(d)` (não `ordem`) para a
   classificação final, `situ()` para a situação do clube e `rotRod()` para o rótulo da rodada.
+- Diretor de futebol: o presidente não contrata jogador direto. Contrata o diretor (`G.cand`,
+  `G.dir`: `faro`, `est` em `ESTILOS`, `eti` escondida até as referências), define o orçamento
+  (`G.dirOrc`, `ORC`) e aprova ou veta os reforços (`G.props`, gerados em `semanaDir` durante a
+  janela). Comissão escondida chega depois por `fut(...,'dirCom')`.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

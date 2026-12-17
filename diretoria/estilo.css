@@ -142,3 +142,5 @@ body.dark{background:#0A2A20}
 .tie{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln2);font-size:13px}
 .tie .r{text-align:right}.tie .b{font-weight:700}.tie .sc{font-variant-numeric:tabular-nums;font-weight:600;min-width:46px;text-align:center}
 .tie.me{background:var(--go2);margin:0 -8px;padding:6px 8px;border-radius:6px}
+.refq{display:block;margin-top:4px;font-style:italic;color:var(--tx);font-size:12.5px}
+.prop{border-bottom:1px solid var(--ln2)}.prop:last-child{border-bottom:0}

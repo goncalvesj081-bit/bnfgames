@@ -27,6 +27,16 @@ while(temps<N&&guard++<4000){s=await st();
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
     await A('popOk');continue}
+  /* diretor de futebol: o bom pede referências e evita o que cobra por fora; o ruim contrata o de mais faro */
+  const dir=await p.evaluate(m=>{const G=__dir.S.g;if(G.dir)return null;return G.cand.map(c=>({id:c.id,faro:c.faro,eti:c.eti,sal:c.sal}))},MODO);
+  if(dir&&dir.length){let c;if(MODO==='ruim')c=dir.sort((a,b)=>b.faro-a.faro)[0];else{for(const x of dir)await A('dirRef',x.id);c=dir.filter(x=>x.eti>0).sort((a,b)=>b.faro-a.faro)[0]||dir[0]}await A('dirHire',c.id)}
+  /* reforços trazidos pelo diretor */
+  const props=await p.evaluate(()=>{const G=__dir.S.g;return (G.props||[]).map(x=>({id:x.id,fee:x.fee,cron:x.cron,ovr:x.ovr,pos:x.pos}))});
+  for(const x of props){const ok=await p.evaluate(x=>{const G=__dir.S.g,mp=G.ele.filter(j=>j.pos===x.pos).sort((a,b)=>b.ovr-a.ovr).slice(0,2);const m=mp.length?mp.reduce((s,j)=>s+j.ovr,0)/mp.length:0;return __dir.janela()&&G.cx>=x.fee*1.5&&x.ovr>=m-1},x);
+    if(MODO==='ruim'){await A('prAprov',x.id);continue}
+    if(!ok){await A('prVeto',x.id);continue}
+    await A('prExame',x.id);const cron=await p.evaluate(id=>{const q=__dir.S.g.props.find(y=>y.id===id);return q&&q.exame&&q.cron},x.id);
+    await A(cron?'prVeto':'prAprov',x.id)}
   /* pagar o que vence */
   const pz=await p.evaluate(()=>{const G=__dir.S.g;return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1&&G.cx>=z.val).map(z=>z.id)});
   for(const id of pz)await A('pagar',id);
