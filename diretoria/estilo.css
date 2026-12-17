@@ -135,3 +135,10 @@ body.dark{background:#0A2A20}
 .av{flex:none;width:40px;height:40px}
 .clgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:420px;overflow:auto;padding:2px}.clgrid .pick{margin:0;padding:8px;gap:8px;align-items:center;border-width:1px}
 @media (max-width:520px){.clgrid{grid-template-columns:1fr}}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:14px}
+.ggrid .tb td,.ggrid .tb th{padding:5px 8px}
+.gtit{font-size:20px;margin:6px 0 10px}
+.ties{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 18px;padding:4px 12px 10px}
+.tie{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln2);font-size:13px}
+.tie .r{text-align:right}.tie .b{font-weight:700}.tie .sc{font-variant-numeric:tabular-nums;font-weight:600;min-width:46px;text-align:center}
+.tie.me{background:var(--go2);margin:0 -8px;padding:6px 8px;border-radius:6px}

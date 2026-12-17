@@ -32,7 +32,7 @@ while(temps<N&&guard++<4000){s=await st();
   for(const id of pz)await A('pagar',id);
   /* caixa curto: empréstimo */
   const need=await p.evaluate(()=>{const G=__dir.S.g;return G.pz.some(z=>z.tp!=='pauta'&&z.ate<=G.abs&&G.cx<z.val)});
-  if(need&&MODO==='bom'){await A('tab','fin');for(const v of ['5000000','2000000','1000000']){if(await p.$(`[data-a=emp][data-v="${v}"]:not([disabled])`)){await A('emp',v);break}}}
+  if(need&&MODO==='bom'){await A('tab','fin');for(const v of (await p.$$eval('[data-a=emp]',a=>a.map(x=>x.dataset.v))).reverse()){if(await p.$(`[data-a=emp][data-v="${v}"]:not([disabled])`)){await A('emp',v);break}}}
   /* pautas */
   const open=await p.evaluate(()=>__dir.S.g.pautas.filter(c=>!c.res).map(c=>c.id));
   for(const id of open){await A('open',id);

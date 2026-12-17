@@ -21,8 +21,14 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.1.0',SAVE_VERSION=2,KEY='diretoria_v1';
+const VERSION='1.2.0',SAVE_VERSION=3,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.2.0',d:'17/12/2026',t:'Série D com grupos e metas da temporada',i:[
+    'A Série D agora tem os 96 clubes de 2027, em 16 grupos regionais de 6, como a competição real.',
+    'Os 4 primeiros de cada grupo vão ao mata-mata de ida e volta, com pênaltis em caso de empate no agregado.',
+    'Sobem 6: os semifinalistas e os 2 vencedores do playoff entre os eliminados nas quartas. Da Série C caem 6.',
+    'Metas do Conselho: no início de cada temporada, uma meta esportiva e metas financeiras. Elas aparecem no Painel e contam para o Conselho e para a reeleição.',
+    'Saves antigos continuam: a temporada em andamento termina no formato antigo e a próxima já começa com os grupos.']},
   {v:'1.1.0',d:'17/12/2026',t:'Clubes reais e quatro divisões',i:[
     'Clubes reais das Séries A, B, C e D, com a composição de 2027 (acessos e rebaixamentos de 2026); escudos genéricos, só com as cores',
     'Escolha qualquer clube de qualquer divisão: receita, folha, dívida, estádio e torcida variam com a divisão e o porte do clube',
@@ -54,9 +60,10 @@ function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
 function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<2&&s.g){/* 1.0.0: clubes fictícios em 3 divisões, temporada de 18 semanas */s.g.sems=18;s.g.clubs.forEach(c=>{if(!c.por)c.por=2;if(c.uf==null)c.uf=''});if(!s.g.fix.D){s.g.fix.D=[];s.g.tab.D={}}}
   if(s.g&&!s.g.sems)s.g.sems=38;
+  if(s.sv<3&&s.g&&s.g.st&&s.g.st.atrF==null)s.g.st.atrF=0;
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
-function postLoad(){}
+function postLoad(){if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
 
 /* ---------- som ---------- */
 let AC=null;

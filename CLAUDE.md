@@ -118,7 +118,7 @@ gerais de finanças e governança.
 | --- | --- |
 | `diretoria/estilo.css` | Todo o CSS |
 | `diretoria/base.js` | Utilidades, `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY='diretoria_v1'`, `migrate`), som, nomes, `escudo()` e `face()` |
-| `diretoria/dados/clubes.js` | `CLUBES` (84 reais: A e B com 20, C com 24, D com 20), `DIVS` (receitas e turnos por série), `DORD`, `SOBE` (4 sobem e 4 descem) |
+| `diretoria/dados/clubes.js` | `CLUBES` (160 reais: A e B com 20, C com 24, D com os 96 de 2027), `DIVS` (receitas, turnos, `sobe`/`cai`, `jogos` em casa e `grp` da Série D), `DORD`, `UFGEO` (ordem regional dos grupos), `FASES` |
 | `diretoria/dados/manual.js` | `MAN` (Manual do Dirigente, `mlink()`) e `QE` (perguntas da eleição) |
 | `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
@@ -134,6 +134,12 @@ gerais de finanças e governança.
 - Temporada nova tem 38 semanas (A e B em turno e returno; C e D em turno único,
   formato simplificado). Use `SEMT()`, nunca um número fixo: saves antigos guardam
   `S.g.sems=18`.
+- Série D em grupos (`DIVS.D.grp`): 16 grupos regionais de 6 (`G.grp`), e o mata-mata em
+  `G.mm` (`f` fase, `ties`, `po` playoff, `lv` fase alcançada). As partidas do mata-mata
+  entram no `G.fix` semana a semana (`mmAvanca`). Use `classif(d)` (não `ordem`) para a
+  classificação final, `situ()` para a situação do clube e `rotRod()` para o rótulo da rodada.
+- Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
+  `fimTemporada` e na `reeleicao`.
 
 ```bash
 node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [clube]   # robô joga N temporadas

@@ -9,7 +9,7 @@ const r5=x=>x>=1e6?Math.round(x/1e5)*1e5:Math.max(1e4,Math.round(x/1e4)*1e4);
 const aperto=()=>S.g.cx<folhaM()*1.2;
 const PAUTA={
 ingresso:{nome:'Preço do ingresso do clássico',quem:'Marketing',prazo:1,cond:G=>G.sem<=ultRod()-2,m:['elastic','recorrente'],
-  make(c){const G=S.g;c.v.e=R(.5,1.3);c.v.b=Math.round(PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+G.ind.tor/100)*1.5);c.v.riv=pick(G.clubs.filter(x=>x.div===meu().div&&x.id!==G.clube)).id},
+  make(c){const G=S.g;c.v.e=R(.5,1.3);c.v.b=Math.round(PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+G.ind.tor/100)*1.5);c.v.riv=pick(rivais())},
   pub:(c,p)=>Math.round(Math.min(capOf(),c.v.b*Math.pow(40/p,c.v.e))),
   intro:c=>`O próximo jogo em casa é o clássico contra o <b>${esc(cl(c.v.riv).n)}</b>. O marketing quer saber o preço da arquibancada. O estádio tem ${capOf().toLocaleString('pt-BR')} lugares.`,
   inv:[{k:'mkt',q:'Pedir ao marketing uma estimativa de público para cada preço',quem:'Marketing',h:1,a:c=>[20,50,100].map(p=>`R$ ${p}: cerca de ${PAUTA.ingresso.pub(c,p).toLocaleString('pt-BR')} pessoas, renda de ${mi(p*PAUTA.ingresso.pub(c,p))}`).join('. ')+'.'},
