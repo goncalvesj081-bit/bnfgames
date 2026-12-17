@@ -21,8 +21,15 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.0.0',SAVE_VERSION=1,KEY='diretoria_v1';
+const VERSION='1.1.0',SAVE_VERSION=2,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.1.0',d:'17/12/2026',t:'Clubes reais e quatro divisões',i:[
+    'Clubes reais das Séries A, B, C e D, com a composição de 2027 (acessos e rebaixamentos de 2026); escudos genéricos, só com as cores',
+    'Escolha qualquer clube de qualquer divisão: receita, folha, dívida, estádio e torcida variam com a divisão e o porte do clube',
+    'Temporada de 38 semanas: Séries A e B em turno e returno; C e D em turno único, com meses sem jogo',
+    'Sobem e caem quatro clubes entre cada divisão (formato simplificado)',
+    'Tela cheia em todo o BNF GAMES',
+    'Mandatos começados na versão 1.0.0 continuam com os clubes e o calendário antigos']},
   {v:'1.0.0',d:'17/12/2026',t:'Primeiro mandato',i:[
     'Eleição no Conselho Deliberativo, com perguntas sobre finanças e ética',
     'Pautas na sua mesa: investigue antes de decidir e veja as consequências semanas depois',
@@ -41,10 +48,13 @@ const ROADMAP=[
 /* ---------- save ---------- */
 const store={mem:{},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}},get(k){try{const r=localStorage.getItem(k);return r===null?(this.mem[k]||null):r}catch(e){return this.mem[k]||null}},del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]}};
 let S=null;
-const UI={screen:'cover',tab:'painel',setup:{nome:'',sx:'m',clube:0},modal:null,toast:null,mute:store.get('diretoria_mute')==='1',tabDiv:null,open:null};
+const UI={screen:'cover',tab:'painel',setup:{nome:'',sx:'m',clube:null,div:'B'},modal:null,toast:null,mute:store.get('diretoria_mute')==='1',tabDiv:null,open:null};
 function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
 /* campo novo entra aqui, de forma aditiva, subindo SAVE_VERSION */
-function migrate(s){if(!s)return s;s.sv=s.sv||1;return s}
+function migrate(s){if(!s)return s;s.sv=s.sv||1;
+  if(s.sv<2&&s.g){/* 1.0.0: clubes fictícios em 3 divisões, temporada de 18 semanas */s.g.sems=18;s.g.clubs.forEach(c=>{if(!c.por)c.por=2;if(c.uf==null)c.uf=''});if(!s.g.fix.D){s.g.fix.D=[];s.g.tab.D={}}}
+  if(s.g&&!s.g.sems)s.g.sems=38;
+  s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 function postLoad(){}
 
@@ -66,7 +76,7 @@ const NOMESF=['Ana','Beatriz','Camila','Daniela','Fernanda','Juliana','Larissa',
 const nomeF=()=>pick(NOMESF)+' '+pick(SOBRE);
 
 /* ---------- escudo e rosto (SVG) ---------- */
-function escudo(c,sz){sz=sz||34;const sg=(c.n.replace(/\b(FC|EC|SC|AC|Esporte Clube|Futebol Clube)\b/g,'').trim().split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,3)).toUpperCase();
+function escudo(c,sz){sz=sz||34;const sg=c.sg||(c.n.replace(/\b(FC|EC|SC|AC|Esporte Clube|Futebol Clube)\b/g,'').trim().split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,3)).toUpperCase();
   return `<svg class="esc" width="${sz}" height="${sz*1.15}" viewBox="0 0 40 46" aria-hidden="true"><path d="M3 4h34v18c0 12-8 18-17 22C11 40 3 34 3 22z" fill="${c.c1}" stroke="#0004" stroke-width="1.5"/><path d="M3 4h34v9H3z" fill="${c.c2}"/><text x="20" y="31" text-anchor="middle" font-size="${sg.length>2?10:12}" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${c.c2}">${esc(sg)}</text></svg>`}
 function face(n,bg){const ini=String(n).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();const hu=hashS(n)%360;
   return `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg||`hsl(${hu},28%,82%)`}"/><circle cx="20" cy="16" r="7" fill="hsl(${25+hashS(n+'p')%20},${30+hashS(n+'s')%25}%,${32+hashS(n+'l')%40}%)"/><path d="M7 36c2-8 8-11 13-11s11 3 13 11" fill="hsl(${hu},45%,35%)"/><text x="20" y="38.5" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">${esc(ini)}</text></svg>`}

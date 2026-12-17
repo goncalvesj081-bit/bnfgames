@@ -1,7 +1,7 @@
 /* Robô do Diretoria: elege-se, joga N temporadas decidindo pautas, pagando prazos e respondendo avisos.
-   Uso: node tests/diretoria-jogar.js [temporadas] [semente] [pasta-de-screenshots] [modo: bom|ruim] */
+   Uso: node tests/diretoria-jogar.js [temporadas] [semente] [pasta-de-screenshots] [modo: bom|ruim] [clube] */
 const {chromium}=require('playwright');
-const N=+(process.argv[2]||6),SEED=process.argv[3]||'7',OUT=process.argv[4]||'',MODO=process.argv[5]||'bom';
+const N=+(process.argv[2]||6),SEED=process.argv[3]||'7',OUT=process.argv[4]||'',MODO=process.argv[5]||'bom',CLUBE=process.argv[6]||'Sport';
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|net::|Failed to load resource/.test(m.text()))errs.push('CONSOLE '+m.text())});
 await p.goto('file://'+require('path').resolve(__dirname,'../diretoria.html')+'#dev&seed='+SEED);
@@ -9,7 +9,7 @@ const shot=async n=>{if(OUT)await p.screenshot({path:OUT+'/'+n+'.png'})};
 const A=(a,v)=>p.evaluate(([a,v])=>__dir.act(a,v),[a,v]);
 const st=()=>p.evaluate(()=>{const S=__dir.S;if(!S)return {};const G=S.g;return {ph:S.phase,pop:G&&G.pop[0]&&G.pop[0].k,ch:G&&G.pop[0]&&G.pop[0].ch}});
 await shot('capa');
-await A('new');await p.fill('[data-in=nome]','Teste Robô');await A('clube','1');await shot('setup');await A('start');await A('tut');await A('tut');await A('elei');
+await A('new');await p.fill('[data-in=nome]','Teste Robô');const cid=await p.evaluate(n=>{const c=CLUBES.find(x=>x.n===n);__dir.act('sdiv',c.div);return c.id},CLUBE);await A('clube',String(cid));await shot('setup');await A('start');await A('tut');await A('tut');await A('elei');
 for(let i=0;i<6;i++){await p.locator(MODO==='ruim'?'[data-a=ansE]:not([data-ok])':'[data-a=ansE][data-ok]').first().click();if(i===0)await shot('eleicao');await A('nextE')}
 let s=await st();if(s.ph!=='eleres')throw new Error('sem apuração');
 await shot('apuracao');

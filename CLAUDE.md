@@ -107,16 +107,18 @@ alguns minutos; rode em segundo plano. Uma linha de console sobre
 
 Simulador de presidente de clube de futebol, no molde do Suits: eleição no
 Conselho (no lugar da OAB), pautas com fato escondido (no lugar dos casos),
-prazos de folha e parcelas, dívidas com juros compostos, elenco, mercado, três
-divisões e reeleição a cada três temporadas. Clubes, pessoas e empresas são
-fictícios. O jogo não cita leis: o "Manual do Dirigente" traz só conceitos
+prazos de folha e parcelas, dívidas com juros compostos, elenco, mercado, as
+quatro séries do Brasileiro e reeleição a cada três temporadas. Os clubes são
+reais (composição de 2027), mas o escudo é genérico, só com as cores: nunca
+reproduza escudo oficial. Dirigentes, jogadores, empresas e valores são
+fictícios. Toda decisão é por botão ou alternativa, nunca texto livre. O jogo não cita leis: o "Manual do Dirigente" traz só conceitos
 gerais de finanças e governança.
 
 | Arquivo | Conteúdo |
 | --- | --- |
 | `diretoria/estilo.css` | Todo o CSS |
 | `diretoria/base.js` | Utilidades, `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY='diretoria_v1'`, `migrate`), som, nomes, `escudo()` e `face()` |
-| `diretoria/dados/clubes.js` | `CLUBES` (30, em 3 divisões), `OPCOES` (clubes jogáveis), `DIVS` (receitas por divisão) |
+| `diretoria/dados/clubes.js` | `CLUBES` (84 reais: A e B com 20, C com 24, D com 20), `DIVS` (receitas e turnos por série), `DORD`, `SOBE` (4 sobem e 4 descem) |
 | `diretoria/dados/manual.js` | `MAN` (Manual do Dirigente, `mlink()`) e `QE` (perguntas da eleição) |
 | `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
@@ -129,7 +131,10 @@ gerais de finanças e governança.
   `data-ok` no modo `#dev`. Não use sorteio dentro de `intro`, `why`, `q` ou das telas.
 - Mesmas regras do Suits para save (chave fixa, `migrate()` aditivo), versão
   (`VERSION`, `CHANGELOG` e `?v=` no `diretoria.html`) e nomes de arquivo.
+- Temporada nova tem 38 semanas (A e B em turno e returno; C e D em turno único,
+  formato simplificado). Use `SEMT()`, nunca um número fixo: saves antigos guardam
+  `S.g.sems=18`.
 
 ```bash
-node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim]   # robô joga N temporadas
+node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [clube]   # robô joga N temporadas
 ```

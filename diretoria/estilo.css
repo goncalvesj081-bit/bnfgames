@@ -133,3 +133,5 @@ body.dark{background:#0A2A20}
   .tb .hm{display:none}
 }
 .av{flex:none;width:40px;height:40px}
+.clgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:420px;overflow:auto;padding:2px}.clgrid .pick{margin:0;padding:8px;gap:8px;align-items:center;border-width:1px}
+@media (max-width:520px){.clgrid{grid-template-columns:1fr}}

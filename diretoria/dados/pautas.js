@@ -4,14 +4,14 @@
    intro(c), inv (perguntas: revelam fatos e custam horas), ops(c), q(c,k) (qualidade 0–1 dada a verdade),
    run(c,k) (efeitos e consequências futuras via fut()), why(c) (explicação) e m (Manual do Dirigente).
    Consequências futuras ficam em FUT (o save guarda só a chave e os dados). */
-const sc=()=>Math.max(.4,DIVS[meu().div].pat/5e5);
-const r5=x=>Math.round(x/1e5)*1e5;
+const sc=()=>Math.max(.05,DIVS[meu().div].pat*(.6+.2*porMeu())/5e5);
+const r5=x=>x>=1e6?Math.round(x/1e5)*1e5:Math.max(1e4,Math.round(x/1e4)*1e4);
 const aperto=()=>S.g.cx<folhaM()*1.2;
 const PAUTA={
-ingresso:{nome:'Preço do ingresso do clássico',quem:'Marketing',prazo:1,cond:G=>G.sem<=SEMS-2,m:['elastic','recorrente'],
-  make(c){const G=S.g;c.v.e=R(.5,1.3);c.v.b=Math.round(9000*DIVS[meu().div].pub*(.5+G.ind.tor/100)*1.5);c.v.riv=pick(G.clubs.filter(x=>x.div===meu().div&&x.id!==G.clube)).id},
-  pub:(c,p)=>Math.round(Math.min(CAP,c.v.b*Math.pow(40/p,c.v.e))),
-  intro:c=>`O próximo jogo em casa é o clássico contra o <b>${esc(cl(c.v.riv).n)}</b>. O marketing quer saber o preço da arquibancada. O estádio tem ${CAP.toLocaleString('pt-BR')} lugares.`,
+ingresso:{nome:'Preço do ingresso do clássico',quem:'Marketing',prazo:1,cond:G=>G.sem<=ultRod()-2,m:['elastic','recorrente'],
+  make(c){const G=S.g;c.v.e=R(.5,1.3);c.v.b=Math.round(PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+G.ind.tor/100)*1.5);c.v.riv=pick(G.clubs.filter(x=>x.div===meu().div&&x.id!==G.clube)).id},
+  pub:(c,p)=>Math.round(Math.min(capOf(),c.v.b*Math.pow(40/p,c.v.e))),
+  intro:c=>`O próximo jogo em casa é o clássico contra o <b>${esc(cl(c.v.riv).n)}</b>. O marketing quer saber o preço da arquibancada. O estádio tem ${capOf().toLocaleString('pt-BR')} lugares.`,
   inv:[{k:'mkt',q:'Pedir ao marketing uma estimativa de público para cada preço',quem:'Marketing',h:1,a:c=>[20,50,100].map(p=>`R$ ${p}: cerca de ${PAUTA.ingresso.pub(c,p).toLocaleString('pt-BR')} pessoas, renda de ${mi(p*PAUTA.ingresso.pub(c,p))}`).join('. ')+'.'},
        {k:'soc',q:'Ouvir o representante dos sócios',quem:'Conselho de sócios',h:1,a:()=>'"Presidente, clássico é dia de casa cheia. Ingresso caro, a gente vê pela TV e reclama na porta."'}],
   ops:c=>[{k:'p20',t:'R$ 20, preço popular',d:'Torcida +4'},{k:'p50',t:'R$ 50',d:'Sem efeito na torcida'},{k:'p100',t:'R$ 100',d:'Torcida −4'}],
@@ -71,7 +71,7 @@ veterano:{nome:'O ídolo quer voltar',quem:'Diretoria de futebol',prazo:2,cond:G
   perder:()=>({txt:'Ele cansou de esperar e assinou com um rival.',e:''})},
 
 emprest:{nome:'Dinheiro para a folha',quem:'Financeiro',prazo:2,cond:G=>aperto(),m:['cet','antecip','juros'],
-  make(c){const G=S.g,tv=DIVS[meu().div].tv;c.v.P=r5(folhaM()*1.5);c.v.j=Math.round(R(.022,.034)*1000)/1000;c.v.d=Math.round(R(.1,.24)*100)/100;c.v.tv=tv;
+  make(c){const G=S.g,tv=tvM();c.v.P=r5(folhaM()*1.5);c.v.j=Math.round(R(.022,.034)*1000)/1000;c.v.d=Math.round(R(.1,.24)*100)/100;c.v.tv=tv;
     const pv=r=>[1,2,3,4].reduce((s,k)=>s+tv/Math.pow(1+r,k),0),alvo=tv*4*(1-c.v.d);let lo=0,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pv(m)>alvo)lo=m;else hi=m}c.v.ja=(lo+hi)/2},
   intro:c=>`A folha está chegando e o caixa não cobre. Duas portas: o <b>Banco Meridional</b> empresta ${mi(c.v.P)} a ${f1(c.v.j*100)}% ao mês em 12 parcelas; ou a emissora <b>antecipa quatro meses de cota de TV</b> (${mi(c.v.tv*4)}) com desconto de ${Math.round(c.v.d*100)}%.`,
   inv:[{k:'fin',q:'Pedir ao financeiro a taxa mensal equivalente de cada opção',quem:'Financeiro',h:2,a:c=>`"Banco: ${f1(c.v.j*100)}% ao mês, custo total de ${mi(parcela(c.v.P,c.v.j,12)*12-c.v.P)}. Antecipação: equivale a ${f1(c.v.ja*100)}% ao mês, custo de ${mi(c.v.tv*4*c.v.d)}, e quatro meses sem TV."`},
@@ -85,7 +85,7 @@ emprest:{nome:'Dinheiro para a folha',quem:'Financeiro',prazo:2,cond:G=>aperto()
   perder:()=>({txt:'Sem decisão, nenhuma das ofertas ficou de pé.'})},
 
 trabalhista:{nome:'Ex-jogador cobra na Justiça',quem:'Jurídico',prazo:3,m:['trab','valoresp'],
-  make(c){c.v.n=nomeP();c.v.P=r5(RI(10,30)*1e5*Math.max(sc(),.6));c.hid.forte=chance(.65)},
+  make(c){c.v.n=nomeP();c.v.P=r5(RI(10,30)*1e5*sc());c.hid.forte=chance(.65)},
   intro:c=>`${esc(c.v.n)}, que jogou aqui na gestão passada, cobra <b>${mi(c.v.P)}</b> de salários e direitos atrasados. O advogado dele propõe conversar.`,
   inv:[{k:'jur',q:'Pedir parecer ao jurídico',quem:'Jurídico',h:2,a:c=>c.hid.forte?`"A chance de perdermos é alta. Uma condenação, com correção, pode passar de ${mi(c.v.P*1.4)}."`:'"Temos recibos assinados de quase tudo. A chance de ganharmos é boa."'},
        {k:'rh',q:'Conferir os recibos da época no RH',quem:'RH',h:1,a:c=>c.hid.forte?'"Faltam recibos de cinco meses. A gestão passada pagava parte por fora."':'"Está tudo assinado, mês a mês."'}],
@@ -126,7 +126,7 @@ comissao:{nome:'Um reforço "com comissão"',quem:'Empresário',prazo:2,cond:G=>
   perder:()=>({txt:'O empresário levou o jogador para outro clube.'})},
 
 organizada:{nome:'Pedido da torcida organizada',quem:'Torcida organizada',prazo:1,m:['gov','elastic'],
-  make(c){c.v.C=r5(1.5e5*Math.max(sc(),.6));c.hid.viol=chance(.4)},
+  make(c){c.v.C=r5(1.5e5*sc());c.hid.viol=chance(.4)},
   intro:c=>`Os líderes da organizada querem <b>2.000 ingressos de graça</b> e ônibus para o próximo jogo fora (custo de ${mi(c.v.C)}). "Senão, protesto no CT."`,
   inv:[{k:'seg',q:'Consultar a segurança do estádio',quem:'Segurança',h:1,a:c=>c.hid.viol?'"Esse grupo se envolveu em briga nos dois últimos clássicos. Ingresso sem cadastro é risco."':'"Este ano o grupo está tranquilo."'},
        {k:'soc',q:'Ouvir o conselho de sócios',quem:'Sócios',h:1,a:()=>'"O sócio paga ingresso. Se a organizada ganha de graça, por que eu pago?"'}],
@@ -139,7 +139,7 @@ organizada:{nome:'Pedido da torcida organizada',quem:'Torcida organizada',prazo:
   perder:()=>{if(chance(.5))fut(1,'protesto',{});return {txt:'Sem resposta, a organizada se sentiu ignorada.',e:ef({tor:-3})}}},
 
 ct:{nome:'Reforma do CT e da base',quem:'Diretoria de futebol',prazo:3,cond:G=>G.baseLvl<3&&G.sem>=3,m:['fluxo','recorrente'],
-  make(c){c.v.C=r5(RI(15,30)*1e5*Math.max(sc(),.6))},
+  make(c){c.v.C=r5(RI(15,30)*1e5*sc())},
   intro:c=>`O alojamento da base tem goteira e o gramado do CT é um pasto. A reforma custa <b>${mi(c.v.C)}</b> à vista, ou 15% a mais em dez parcelas com a construtora. Base melhor revela jogadores melhores.`,
   inv:[{k:'fin',q:'Pedir ao financeiro o efeito no caixa',quem:'Financeiro',h:1,a:c=>`"Caixa de ${mi(S.g.cx)}, folha de ${mi(folhaM())}. ${S.g.cx>c.v.C+folhaM()*1.5?'À vista cabe com folga.':'À vista, a folha do mês fica descoberta.'}"`}],
   ops:c=>[{k:'vis',t:'Reformar à vista',d:'−'+mi(c.v.C),dis:c=>S.g.cx<c.v.C},{k:'par',t:'Reformar em 10 parcelas',d:mi(c.v.C*1.15)},{k:'adi',t:'Adiar',d:'Vestiário −2'}],
