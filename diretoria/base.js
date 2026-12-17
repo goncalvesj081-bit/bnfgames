@@ -1,0 +1,72 @@
+'use strict';
+/* DIRETORIA · base: utilidades, versão, save, som, nomes, escudos e rostos
+   Scripts clássicos compartilham o escopo global (carregados em ordem pelo diretoria.html).
+   Mapa do código e regras: CLAUDE.md na raiz do repositório. */
+const $=document.getElementById('app');
+const DEV=/[#&]dev\b/.test(location.hash);
+{const m=location.hash.match(/seed=(\d+)/);if(DEV&&m){let a=(+m[1])>>>0;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}}
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=(a,b)=>Math.floor(R(a,b+1));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const chance=p=>Math.random()<p;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-BR');
+const hashS=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+/* ordem embaralhada estável: nunca use sorteio em funções chamadas pelo render() */
+const sord=(n,key)=>[...Array(n).keys()].sort((a,b)=>hashS(key+':'+a)-hashS(key+':'+b));
+const poisson=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
+
+const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
+const VERSION='1.0.0',SAVE_VERSION=1,KEY='diretoria_v1';
+const CHANGELOG=[
+  {v:'1.0.0',d:'17/12/2026',t:'Primeiro mandato',i:[
+    'Eleição no Conselho Deliberativo, com perguntas sobre finanças e ética',
+    'Pautas na sua mesa: investigue antes de decidir e veja as consequências semanas depois',
+    'Patrocínio de casa de apostas, venda da joia da base, veterano caro, empréstimo ou antecipação da TV, ação trabalhista, preço do ingresso, técnico em crise, torcida organizada, reforma do CT',
+    'Folha, parcelas e acordos com vencimento: atrasar tem preço',
+    'Dívidas com juros mensais, renegociação com credores e crédito na praça',
+    'Elenco, mercado da bola, contratos que vencem e três divisões com acesso e rebaixamento',
+    'Manual do Dirigente, citado no feedback de cada decisão',
+    'Mandato de três temporadas, reeleição, afastamento pelo Conselho e conquistas']}];
+const ROADMAP=[
+  {t:'Copa nacional',d:'Mata-mata no meio da semana, com premiação por fase.'},
+  {t:'SAF',d:'Proposta de investidor para comprar o futebol do clube: quanto vale a sua história?'},
+  {t:'Estádio',d:'Reforma, naming rights e o drama de jogar longe de casa.'},
+  {t:'Categorias de base',d:'Peneiras, alojamento e a revelação que todo mundo quer.'}];
+
+/* ---------- save ---------- */
+const store={mem:{},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}},get(k){try{const r=localStorage.getItem(k);return r===null?(this.mem[k]||null):r}catch(e){return this.mem[k]||null}},del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]}};
+let S=null;
+const UI={screen:'cover',tab:'painel',setup:{nome:'',sx:'m',clube:0},modal:null,toast:null,mute:store.get('diretoria_mute')==='1',tabDiv:null,open:null};
+function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
+/* campo novo entra aqui, de forma aditiva, subindo SAVE_VERSION */
+function migrate(s){if(!s)return s;s.sv=s.sv||1;return s}
+function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
+function postLoad(){}
+
+/* ---------- som ---------- */
+let AC=null;
+function tone(f1,f2,dur,type,vol,delay){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime+(delay||0),o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,n);o.frequency.linearRampToValueAtTime(f2,n+dur);gn.gain.setValueAtTime(vol||.05,n);gn.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(gn);gn.connect(AC.destination);o.start(n);o.stop(n+dur+.02)}catch(e){}}
+function snd(t){if(UI.mute)return;
+  if(t==='apito'){tone(2600,2500,.18,'square',.025);tone(2600,2500,.5,'square',.025,.25)}
+  else if(t==='gol'){[523,659,784,1046].forEach((f,i)=>tone(f,f,.18,'triangle',.06,i*.1))}
+  else if(t==='ruim'){tone(300,180,.35,'sawtooth',.03)}
+  else if(t==='ok'){tone(660,880,.12,'sine',.05)}
+  else tone(500,500,.05,'sine',.03)}
+
+/* ---------- nomes ---------- */
+const NOMES=['Lucas','Gabriel','Matheus','Pedro','Rafael','Thiago','Bruno','Felipe','Diego','Vinícius','Caio','Igor','Renan','Wesley','Everton','Douglas','Jefferson','Anderson','Rodrigo','Leandro','Marcos','Júlio','Ícaro','Davi','Samuel','Enzo','Kauã','Breno','Otávio','Henrique'];
+const SOBRE=['Silva','Souza','Oliveira','Santos','Pereira','Lima','Carvalho','Ferreira','Rodrigues','Almeida','Nascimento','Araújo','Ribeiro','Barbosa','Cardoso','Teixeira','Moura','Correia','Batista','Freitas','Rocha','Dias','Monteiro','Mendes','Cavalcanti'];
+const nomeP=()=>pick(NOMES)+' '+pick(SOBRE);
+const NOMESF=['Ana','Beatriz','Camila','Daniela','Fernanda','Juliana','Larissa','Mariana','Patrícia','Renata','Simone','Tatiane'];
+const nomeF=()=>pick(NOMESF)+' '+pick(SOBRE);
+
+/* ---------- escudo e rosto (SVG) ---------- */
+function escudo(c,sz){sz=sz||34;const sg=(c.n.replace(/\b(FC|EC|SC|AC|Esporte Clube|Futebol Clube)\b/g,'').trim().split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,3)).toUpperCase();
+  return `<svg class="esc" width="${sz}" height="${sz*1.15}" viewBox="0 0 40 46" aria-hidden="true"><path d="M3 4h34v18c0 12-8 18-17 22C11 40 3 34 3 22z" fill="${c.c1}" stroke="#0004" stroke-width="1.5"/><path d="M3 4h34v9H3z" fill="${c.c2}"/><text x="20" y="31" text-anchor="middle" font-size="${sg.length>2?10:12}" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${c.c2}">${esc(sg)}</text></svg>`}
+function face(n,bg){const ini=String(n).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();const hu=hashS(n)%360;
+  return `<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg||`hsl(${hu},28%,82%)`}"/><circle cx="20" cy="16" r="7" fill="hsl(${25+hashS(n+'p')%20},${30+hashS(n+'s')%25}%,${32+hashS(n+'l')%40}%)"/><path d="M7 36c2-8 8-11 13-11s11 3 13 11" fill="hsl(${hu},45%,35%)"/><text x="20" y="38.5" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">${esc(ini)}</text></svg>`}
