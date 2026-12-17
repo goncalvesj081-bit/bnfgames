@@ -57,8 +57,10 @@ while(temps<N&&guard++<4000){s=await st();
   if(Math.random()<.3)await A('acao','coletiva');
   /* obras: o bom investe quando o caixa cobre a obra e dois meses de folha */
   if(MODO==='bom'){const k=await p.evaluate(()=>{const G=__dir.S.g;if(G.obra)return null;const ks=['ct','med','base','loja','soc','est'].filter(k=>__dir.nivObra(k)<3&&G.cx>__dir.custoObra(k)+__dir.folhaM()*2);return ks[0]||null});if(k)await A('obra',k+':v')}
+  /* de vez em quando olha a análise e ordena o elenco por uma coluna */
+  if(Math.random()<.1){await A('tab','analise');await A('anJan',String([38,76,160][Math.floor(Math.random()*3)]));await A('tab','elenco');await A('ord',['n','pos','ida','ovr','pot','sal','fim','val'][Math.floor(Math.random()*8)])}
   await A('tab','painel');await A('end')}
-for(const t of ['fin','elenco','tabela','clube','prazos','manual']){await A('tab',t);await shot('aba-'+t)}
+for(const t of ['fin','elenco','tabela','analise','clube','prazos','manual']){await A('tab',t);await shot('aba-'+t)}
 const final=await p.evaluate(()=>{const S=__dir.S,G=S.g;return {fase:S.phase,mand:G.mand,hist:G.hist.length,pautas:G.pautas.length,certas:G.certas}});
 console.log('final',JSON.stringify(final));
 console.log(errs.length?'ERROS:\n'+[...new Set(errs)].join('\n'):'sem erros');

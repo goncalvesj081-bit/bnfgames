@@ -55,7 +55,7 @@ function vEleRes(){const E=S.el,ok=E.ans.filter((x,i)=>x===QE[E.q[i]].c).length,
   return h+'</div>'}
 
 /* ---------- casca ---------- */
-const TABS=[['painel','Painel'],['pautas','Pautas'],['prazos','Prazos'],['fin','Finanças'],['elenco','Elenco'],['tabela','Tabela'],['clube','Clube'],['manual','Manual']];
+const TABS=[['painel','Painel'],['pautas','Pautas'],['prazos','Prazos'],['fin','Finanças'],['elenco','Elenco'],['tabela','Tabela'],['analise','Análise'],['clube','Clube'],['manual','Manual']];
 function navCount(k){const G=S.g;if(k==='pautas')return G.pautas.filter(c=>!c.res).length;if(k==='elenco')return (G.props||[]).length+(G.dir?0:1);if(k==='prazos')return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1).length;return 0}
 function shell(inner){const G=S.g,c=meu(),last=S.nome.split(' ').slice(-1)[0],dt=dividaT();
   let h=`<div class="side"><div class="brandbox">${escudo(c,34)}<div><div class="lg" style="font-size:20px">DIRETO<i>R</i>IA</div><div class="who"><b>${esc(PRES())} ${esc(last)}</b><br>${esc(c.n)}</div></div></div>
@@ -128,16 +128,20 @@ function vDir(){const G=S.g,D=G.dir,jan=janela();let h='';
     ${(G.cand||[]).map(c=>{const E=ESTILOS[c.est];return `<div class="li"><div class="av">${face(c.n)}</div><div class="t"><b>${esc(c.n)}</b><span>Faro ${stars(c.faro)} · ${E.n}: ${E.d.toLowerCase()} · ${c.car} anos de carreira · ${mi(c.sal)}/mês</span>${c.ref?`<span class="refq">${esc(REF[c.eti])}</span>`:''}</div><div class="row">${c.ref?'':`<button class="btn sm sec" data-a="dirRef" data-v="${c.id}" ${G.h<2?'disabled':''}>Referências · 2 h</button>`}<button class="btn sm" data-a="dirHire" data-v="${c.id}" ${G.cx<multaDir()?'disabled':''} ${DEV&&c.eti>0?'data-ok':''}>Contratar</button></div></div>`}).join('')}
     ${D?`<div class="pb"><button class="btn sm sec" data-a="dirDem" ${G.cx<multaDir()?'disabled':''}>Só demitir · multa de ${mi(multaDir())}</button></div>`:''}</div>`;
   const ps=G.props||[];
-  h+=`<div class="pn"><h3>Reforços trazidos pelo diretor ${jan?bd('janela aberta','ok'):bd('janela fechada','er')} <span>${ps.length} esperando</span></h3>${ps.length?ps.map(p=>{const mp=mediaPos(p.pos),c=custoExame();return `<div class="prop"><div class="li" style="border:0"><div class="av">${face(p.n)}</div><div class="t"><b>${esc(p.n)} · ${p.pos} · força ${p.ovr}</b><span>${p.ida} anos · titulares da posição: força ${mp||'nenhum'} · salário ${mi(p.sal)}/mês · ${p.fee?'custo '+mi(p.fee):'livre'} · ${semTxt(p.ate)}</span><span class="refq">"${esc(p.txt)}"</span></div>${p.exame?bd(p.cron?'lesão crônica':'exame limpo',p.cron?'er':'ok'):''}</div>
+  h+=`<div class="pn"><h3>Reforços trazidos pelo diretor ${jan?bd('janela aberta','ok'):bd('janela fechada','er')} <span>${ps.length} esperando</span></h3>${ps.length?ps.map(p=>{const mp=mediaPos(p.pos),c=custoExame();return `<div class="prop"><div class="li" style="border:0"><div class="av">${face(p.n)}</div><div class="t"><b>${esc(p.n)} · ${p.pos} · força ${p.ovr}</b><span>${p.ida} anos${p.pot?` · potencial provável ${potTxt(p)}`:''} · titulares da posição: força ${mp||'nenhum'} · salário ${mi(p.sal)}/mês · ${p.fee?'custo '+mi(p.fee):'livre'} · ${semTxt(p.ate)}</span><span class="refq">"${esc(p.txt)}"</span></div>${p.exame?bd(p.cron?'lesão crônica':'exame limpo',p.cron?'er':'ok'):''}</div>
     <div class="row" style="padding:0 14px 12px;justify-content:flex-end">${p.exame?'':`<button class="btn sm sec" data-a="prExame" data-v="${p.id}" ${G.cx<c?'disabled':''}>Exame independente · ${mi(c)}</button>`}<button class="btn sm sec" data-a="prVeto" data-v="${p.id}">Vetar</button><button class="btn sm" data-a="prAprov" data-v="${p.id}" ${!jan||G.cx<p.fee?'disabled':''} ${DEV&&!p.cron&&!p.com?'data-ok':''}>Aprovar</button></div></div>`}).join(''):`<div class="empty">${D?(jan?'Ele está procurando. Os nomes chegam ao longo da janela.':'Nada por enquanto. Na próxima janela ele traz nomes.'):'Contrate um diretor para receber nomes.'}</div>`}</div>`;
   return h}
-function vElenco(){const G=S.g,e=G.ele.slice().sort((a,b)=>b.ovr-a.ovr),jan=janela();
+const ORDK={n:j=>j.n,pos:j=>['GOL','ZAG','LAT','VOL','MEI','ATA'].indexOf(j.pos),ida:j=>j.ida,ovr:j=>j.ovr,pot:potSort,sal:j=>j.sal,fim:j=>j.fim,val:j=>valOf(j.ovr,j.ida)};
+function ordEle(){const o=UI.ord||{k:'ovr',d:-1},f=ORDK[o.k]||ORDK.ovr;return S.g.ele.slice().sort((a,b)=>{const x=f(a),y=f(b);const c=typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y;return c*o.d||b.ovr-a.ovr||String(a.id).localeCompare(String(b.id))})}
+const potTxt=j=>{const f=potFaixa(j);return f?(f[0]===f[1]?''+f[0]:f[0]+'–'+f[1]):''};
+function thO(k,l,cls){const o=UI.ord||{k:'ovr',d:-1},on=o.k===k;return `<th class="${cls||''}"><button class="srt ${on?'on':''}" data-a="ord" data-v="${k}" aria-sort="${on?(o.d>0?'ascending':'descending'):'none'}">${l}${on?(o.d>0?' ▲':' ▼'):''}</button></th>`}
+function vElenco(){const G=S.g,e=ordEle(),jan=janela();
   let h=`<div class="ttl"><h1>Elenco</h1><span class="sub">força do time: ${Math.round(forca())} · folha ${mi(folhaM())}/mês</span></div>
   <div class="pn" style="margin-bottom:14px"><h3>Técnico</h3><div class="li"><div class="av">${face(G.tec.n)}</div><div class="t"><b>${esc(G.tec.n)}</b><span>Qualidade ${'★'.repeat(Math.round(G.tec.q))}${'☆'.repeat(5-Math.round(G.tec.q))} · contrato até ${G.tec.fim} · multa rescisória ~${mi(G.tec.sal*6)}</span></div><b>${mi(G.tec.sal)}/mês</b></div></div>
 `;
   h+=vDir()+`<div style="height:14px"></div>
-  <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length} · propostas de compra chegam na semana seguinte</span></h3><table class="tb"><tr><th>Jogador</th><th>Pos</th><th class="n">Idade</th><th class="n">Força</th><th class="n hm">Salário</th><th class="n hm">Até</th><th class="n hm">Valor</th><th></th></tr>
-  ${e.map(j=>`<tr><td><b>${esc(j.n)}</b> ${j.base?bd('base','go'):''} ${j.les?bd(j.cron?'lesão crônica':'lesionado','er'):''} ${j.venda?bd('à venda','wa'):''}</td><td>${j.pos}</td><td class="n">${j.ida}</td><td class="n"><b>${j.ovr}</b></td><td class="n hm">${mi(j.sal)}</td><td class="n hm">${j.fim}</td><td class="n hm">${mi(valOf(j.ovr,j.ida))}</td><td class="r"><button class="btn sm sec" data-a="venda" data-v="${j.id}" ${!jan&&!j.venda?'disabled':''}>${j.venda?'Tirar da venda':'Pôr à venda'}</button></td></tr>`).join('')}</table></div>
+  <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length} · potencial é a força provável que um jovem (até 23 anos) pode atingir · toque no título da coluna para ordenar</span></h3><table class="tb"><tr>${thO('n','Jogador')}${thO('pos','Pos')}${thO('ida','Idade','n')}${thO('ovr','Força','n')}${thO('pot','Potencial','n')}${thO('sal','Salário','n hm')}${thO('fim','Até','n hm')}${thO('val','Valor','n hm')}<th></th></tr>
+  ${e.map(j=>`<tr><td><b>${esc(j.n)}</b> ${j.base?bd('base','go'):''} ${j.les?bd(j.cron?'lesão crônica':'lesionado','er'):''} ${j.venda?bd('à venda','wa'):''}</td><td>${j.pos}</td><td class="n">${j.ida}</td><td class="n"><b>${j.ovr}</b></td><td class="n pot">${potTxt(j)||'<span class="mu">—</span>'}</td><td class="n hm">${mi(j.sal)}</td><td class="n hm">${j.fim}</td><td class="n hm">${mi(valOf(j.ovr,j.ida))}</td><td class="r"><button class="btn sm sec" data-a="venda" data-v="${j.id}" ${!jan&&!j.venda?'disabled':''}>${j.venda?'Tirar da venda':'Pôr à venda'}</button></td></tr>`).join('')}</table></div>
 `;
   return h}
 function tabela(d,lim){const G=S.g,o=ordem(d),T=G.tab[d],at=divsAtivas(),ia=at.indexOf(d),ku=ia>0?Math.min(DIVS[d].sobe||SOBE,Math.floor(o.length/4)):0,kd=ia>=0&&ia<at.length-1?Math.min(DIVS[d].cai||SOBE,Math.floor(o.length/4)):0;
@@ -217,7 +221,7 @@ function vConfirm(){const ren=UI.modal==='ren';return `<div class="ov"><div clas
 function render(){let h='';
   if(UI.screen==='cover')h=vCover();else if(UI.screen==='setup')h=vSetup();
   else if(S){switch(S.phase){case 'tut':h=vTut();break;case 'elei':h=vElei();break;case 'eleres':h=vEleRes();break;case 'temp':h=vTemp();break;case 'reel':h=vReel();break;case 'fim':h=vFim();break;
-    default:{const c=UI.open&&pauta(UI.open);const inner=c?vPauta(c):({painel:vPainel,pautas:vPautas,prazos:vPrazos,fin:vFin,elenco:vElenco,tabela:vTabela,clube:vClube,manual:vManual}[UI.tab]||vPainel)();h=shell(inner);if(S.g.pop.length)h+=vPop()}}
+    default:{const c=UI.open&&pauta(UI.open);const inner=c?vPauta(c):({painel:vPainel,pautas:vPautas,prazos:vPrazos,fin:vFin,elenco:vElenco,tabela:vTabela,analise:vAnalise,clube:vClube,manual:vManual}[UI.tab]||vPainel)();h=shell(inner);if(S.g.pop.length)h+=vPop()}}
     if(S.phase!=='car'&&UI.tab==='manual'&&S.phase!=='fim')h=preBar('Manual do Dirigente')+`<div class="wrap" style="margin:0 auto;max-width:760px"><button class="lnk sm" data-a="manBack">← Voltar</button><div style="height:8px"></div>${vManual()}</div>`}
   if(UI.man)h+=vDrawer();if(UI.modal==='news')h+=vNews();if(UI.modal==='confirm'||UI.modal==='ren')h+=vConfirm();
   if(UI.toast)h+=`<div class="toast">${esc(UI.toast)}</div>`;
@@ -274,6 +278,8 @@ function act(a,v){const G=S&&S.g;
   case 'prVeto':vetarProp(v);save();break;
   case 'prAprov':aprovarProp(v);save();break;
   case 'tdiv':UI.tabDiv=v;break;
+  case 'anJan':UI.anJan=+v;break;
+  case 'ord':{const o=UI.ord||{k:'ovr',d:-1};UI.ord=o.k===v?{k:v,d:-o.d}:{k:v,d:['n','pos','fim'].includes(v)?1:-1};break}
   case 'venc':{const [id,d]=v.split(':');decidirVenc(id,d==='r');save();break}
   case 'proxTemp':if(G.temp>=3){reeleicao();S.phase='reel';save()}else novaTemporada();UI.tab='painel';toTop();break;
   case 'pReel':novaTemporada();break;
@@ -283,5 +289,5 @@ function act(a,v){const G=S&&S.g;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(el.tagName==='A')return;e.preventDefault();try{act(el.dataset.a,el.dataset.v)}catch(err){console.error(err);UI.toast='Algo deu errado: '+err.message;render()}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(k){UI.setup[k]=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.man){UI.man=null;render()}});
-if(DEV)window.__dir={get S(){return S},UI,act,render,PAUTA,forca,dividaT,situ,recM,folhaM,classif,metaOk,janela,nivObra,custoObra,copaSitu};
+if(DEV)window.__dir={get S(){return S},UI,act,render,PAUTA,forca,dividaT,situ,potFaixa,recM,folhaM,classif,metaOk,janela,nivObra,custoObra,copaSitu};
 render();

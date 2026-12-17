@@ -123,6 +123,7 @@ gerais de finanças e governança.
 | `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
 | `diretoria/motor.js` | Semana (`endWeek`), mês (`inicioMes`: receitas, juros, folha e parcelas), `pagar`, atrasos, jogos e tabela, pautas, ações, crédito, mercado, fim de temporada e reeleição |
+| `diretoria/graficos.js` | Aba Análise: gráficos em SVG sem biblioteca (`grLinha`, `grBarras`, `grHoriz`), tooltip (`gTip`) e `vAnalise()`. Carregado antes do `telas.js` |
 | `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
 
 - Consequência que chega semanas depois: `fut(semanas,'chave',dados)` e a função em `FUT`
@@ -149,6 +150,10 @@ gerais de finanças e governança.
 - Copa do Brasil: `COPA` (fases, semanas, cotas), `G.copa` (`fase`, `ties`, `ent`, `lv`, `hist`,
   `camp`), `copaNova()` no início da temporada e `copaSemana()` no `endWeek`, depois da rodada.
   O mando nos jogos únicos é do clube de pior ranking do jogo (`rkv`); a final é em campo neutro.
+- Potencial: jovens até 23 anos têm `j.pot` escondido (`potNovo`); o crescimento na virada vai em direção a ele.
+  A tela mostra só `potFaixa(j)` (faixa determinística por `hashS(j.id)`, mais estreita com `baseLvl` e o `faro` do diretor).
+- Análise: `serieSnap()` guarda uma foto por semana em `G.serie` (até 160). Gráficos seguem a paleta validada (`CC`),
+  um eixo só, rótulo direto, legenda e a tabela "Ver os números". A tabela do elenco ordena por `UI.ord` (ação `ord`).
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

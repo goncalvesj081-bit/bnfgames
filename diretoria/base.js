@@ -21,8 +21,14 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.5.0',SAVE_VERSION=6,KEY='diretoria_v1';
+const VERSION='1.6.0',SAVE_VERSION=7,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.6.0',d:'17/12/2026',t:'Potencial, ordenação e Análise',i:[
+    'Jovens de até 23 anos têm um potencial escondido. O elenco mostra a faixa provável, que fica mais estreita com a base melhor e com um diretor de mais faro.',
+    'Os reforços jovens trazidos pelo diretor também mostram o potencial provável.',
+    'A tabela de jogadores ordena por qualquer coluna: toque no título da coluna (de novo inverte a ordem).',
+    'Aba Análise: gráficos de caixa e dívida, indicadores, posição na tabela, receitas e despesas por mês, força do time contra o nível da série e força por posição. Cada gráfico tem a tabela com os números.',
+  ]},
   {v:'1.5.0',d:'17/12/2026',t:'Copa do Brasil',i:[
     'Copa do Brasil no formato de 2027: 128 clubes, jogo único da 1ª à 4ª fase, ida e volta da 5ª fase à semifinal e final única.',
     'A Série A entra na 5ª fase; os campeões da Série C e da Série D entram na 3ª. Os jogos da copa são no meio da semana, além da rodada.',
@@ -80,6 +86,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<4&&s.g){s.g.props=s.g.props||[];s.g.dirOrc=s.g.dirOrc||'eq'}
   if(s.sv<5&&s.g){s.g.obras=s.g.obras||{};if(s.g.obra===undefined)s.g.obra=null;if(s.g.prom===undefined)s.g.prom=null}
   if(s.sv<6&&s.g&&s.g.copa===undefined)s.g.copa=null;
+  if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 function postLoad(){if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
