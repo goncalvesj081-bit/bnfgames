@@ -18,7 +18,7 @@ await A('posse');await shot('painel');
 let temps=0,guard=0,shots=0;
 while(temps<N&&guard++<4000){s=await st();
   if(s.ph==='fim'){console.log('FIM:',await p.evaluate(()=>__dir.S.g.fimMot));break}
-  if(s.ph==='temp'){const r=await p.evaluate(()=>{const G=__dir.S.g,r=G.tempRes;return `${r.ano} ${r.div} ${r.pos}º ${r.subiu?'SUBIU':''}${r.caiu?'CAIU':''}${r.campeao?' CAMPEÃO':''} | caixa ${Math.round(G.cx/1e5)/10}mi dívida ${Math.round(__dir.dividaT()/1e5)/10}mi | con ${G.ind.con} tor ${G.ind.tor} ves ${G.ind.ves} cre ${G.ind.cre} | força ${Math.round(__dir.forca())} | conq ${Object.keys(G.conq).join(',')}`});console.log(r);
+  if(s.ph==='temp'){const r=await p.evaluate(()=>{const G=__dir.S.g,r=G.tempRes;return `${r.ano} ${r.div} ${r.pos}º [${r.copa}${r.copaCamp!=null?' · campeão '+G.clubs[r.copaCamp].n:''}] ${r.subiu?'SUBIU':''}${r.caiu?'CAIU':''}${r.campeao?' CAMPEÃO':''} | caixa ${Math.round(G.cx/1e5)/10}mi dívida ${Math.round(__dir.dividaT()/1e5)/10}mi | con ${G.ind.con} tor ${G.ind.tor} ves ${G.ind.ves} cre ${G.ind.cre} | força ${Math.round(__dir.forca())} | conq ${Object.keys(G.conq).join(',')}`});console.log(r);
     if(temps===0)await shot('fim-temporada');
     const ids=await p.$$eval('[data-a=venc]',a=>a.map(x=>x.dataset.v).filter(v=>v.endsWith(':r')));for(const v of ids)await A('venc',v);
     temps++;await A('proxTemp');continue}

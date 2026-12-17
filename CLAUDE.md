@@ -146,6 +146,9 @@ gerais de finanças e governança.
   `entrevista()`/`entChoose()`/`entNext()`. Promessa feita é cobrada em `promessa()`. Nunca texto livre.
 - Obras: `OBRAS`, `nivObra`, `custoObra`, `iniciarObra`, `semanaObra` (efeitos em `forca`, `capOf`,
   lesões, sócios e `lojaM`). A base usa `G.baseLvl`, o mesmo nível da pauta do CT.
+- Copa do Brasil: `COPA` (fases, semanas, cotas), `G.copa` (`fase`, `ties`, `ent`, `lv`, `hist`,
+  `camp`), `copaNova()` no início da temporada e `copaSemana()` no `endWeek`, depois da rodada.
+  O mando nos jogos únicos é do clube de pior ranking do jogo (`rkv`); a final é em campo neutro.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

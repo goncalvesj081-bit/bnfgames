@@ -62,7 +62,7 @@ function startMandato(){const id=S.escolha,G=S.g={ano:2027,abs:1,sem:1,mand:1,te
   const DV=rec*R(...({C:[8,11],D:[5,7]}[c.div]||[10,14])),r5=x=>Math.round(x/1e4)*1e4;
   addDiv('Bancos',r5(DV*.6),.019,r5(DV*.6*.03),'banco');addDiv('Fornecedores e prestadores',r5(DV*.15),.01,r5(DV*.15*.08),'forn');addDiv('Acordos trabalhistas antigos',r5(DV*.25),.005,r5(DV*.25*.05),'trab');
   G.st.divIni=dividaT();G.divIni=dividaT();
-  novaTemporadaFix();candDir();G.props=[];G.dirOrc='eq';inicioMes();
+  novaTemporadaFix();candDir();G.props=[];G.dirOrc='eq';inicioMes();copaNova();
   msg('Seu Abílio, conselheiro mais antigo','Parabéns pela vitória. Agora começa a parte difícil. Ninguém aqui sabe o tamanho real da dívida; descubra antes que ela descubra você.');
   msg('Conselho de futebol','O clube está sem diretor de futebol: sem ele, ninguém traz reforço. Escolha um na aba Elenco antes que a janela feche.');
   msg('Diretoria financeira','Os vencimentos da folha e das parcelas estão na aba Prazos. Pagar é com você: o sistema não paga sozinho.');
@@ -130,7 +130,8 @@ const rivais=()=>{const G=S.g,d=meu().div,g=grupoDe(d,G.clube);return g>=0?G.grp
 function prox(){const G=S.g,d=meu().div,ro=G.fix[d][G.sem-1];if(G.sem>SEMT()||!ro)return null;const m=ro.find(x=>x.includes(G.clube));if(!m)return null;return {casa:m[0]===G.clube,adv:m[0]===G.clube?m[1]:m[0]}}
 const ultRod=()=>(S.g.fix[meu().div]||[]).length;
 function fOf(id){return id===S.g.clube?forca():cl(id).f+R(-2,2)}
-function jogo(h,w){const fh=fOf(h)+2.5,fw=fOf(w),lh=1.3*Math.exp((fh-fw)/14),lw=1.05*Math.exp((fw-fh)/14);return [poisson(lh),poisson(lw)]}
+/* a diferença de força é suavizada (tanh) para que jogos entre séries distantes deem placares de futebol */
+function jogo(h,w,neu){const fh=fOf(h)+(neu?0:2.5),fw=fOf(w),d=12*Math.tanh((fh-fw)/12),lh=(neu?1.17:1.3)*Math.exp(d/14),lw=(neu?1.17:1.05)*Math.exp(-d/14);return [poisson(lh),poisson(lw)]}
 const publico=pr=>Math.round(Math.min(capOf(),PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+S.g.ind.tor/100)*(1+S.g.res.slice(0,3).filter(x=>x==='v').length*.08)*Math.pow(40/pr,.8)));
 function rodada(){const G=S.g,r=G.sem-1;let mine=null;
   const at=divsAtivas();at.forEach(d=>{const M=mmDe(d),mm=M&&M.f>=0;(G.fix[d][r]||[]).forEach(([h,w])=>{const [a,b]=jogo(h,w),T=G.tab[d];
@@ -178,6 +179,13 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
     const tie=(()=>{const M=mmDe(meu().div);return M&&M.hist.length&&M.hist[M.hist.length-1].ties.concat(M.hist[M.hist.length-1].po).find(t=>(t.a===G.clube||t.b===G.clube)&&t.j.length&&t.j[t.j.length-1][0]===m.h&&t.j[t.j.length-1][1]===m.w&&G.sem-M.nG===2*(M.hist.length))})();
     G.pop.push({k:'jogo',nos,eles,adv:adv.id,casa,pub,bil,r,rod:G.sem,rot,pos:posMeu(),st:situ().txt,agg:tie?{nos:tie.a===G.clube?tie.ga:tie.gb,eles:tie.a===G.clube?tie.gb:tie.ga,pen:tie.pen,pas:tie.w===G.clube}:null,div:meu().div});
     dia(`${rot.charAt(0).toUpperCase()+rot.slice(1)}: ${meu().n} ${casa?nos+' x '+eles+' '+adv.n:''}${casa?'':eles+' x '+nos+' '+adv.n+' (fora)'}${casa?` · público ${pub.toLocaleString('pt-BR')}, renda ${mi(bil)}`:''}.`)}
+  const mc=copaSemana();
+  if(mc){const casa=mc.h===G.clube&&!mc.F.neutro,nos=mc.h===G.clube?mc.a:mc.b,eles=mc.h===G.clube?mc.b:mc.a,adv=cl(mc.h===G.clube?mc.w:mc.h),r=nos>eles?'v':nos===eles?'e':'d';G.res.unshift(r);G.res=G.res.slice(0,10);
+    let bil=0,pub=0;if(casa){pub=Math.min(capOf(),Math.round(publico(G.preco)*1.2));bil=pub*G.preco;G.cx+=bil;G.st.rec+=bil;G.st.mov.push([G.abs,bil])}
+    ef(r==='v'?{tor:1}:r==='d'?{tor:-1}:{});
+    const t=mc.t,fim=t.w!=null,ida=mc.F.w.length>1,agg=fim&&(ida||t.pen)?{nos:t.a===G.clube?t.ga:t.gb,eles:t.a===G.clube?t.gb:t.ga,pen:t.pen,pas:t.w===G.clube,unico:!ida}:null,rc='Copa do Brasil · '+mc.F.n+(ida?(mc.li?' · volta':' · ida'):'');
+    G.pop.push({k:'jogo',nos,eles,adv:adv.id,casa,pub,bil,r,rod:G.sem,rot:rc,st:copaSitu(),agg,comp:'Copa do Brasil',div:meu().div});
+    dia(`${rc}: ${meu().n} ${nos} x ${eles} ${adv.n}${casa?` · público ${pub.toLocaleString('pt-BR')}, renda ${mi(bil)}`:mc.F.neutro?' (campo neutro)':' (fora)'}${fim?' · '+copaSitu():''}.`)}
   G.cx-=opex();G.st.desp+=opex();
   ['con','tor','ves','cre'].forEach(k=>{const x=G.ind[k];G.ind[k]=Math.round(x+(50-x)*.04)});
   if(G.sem%4===0&&prox()){const s=situ(),k=Math.max(1,Math.round(s.n*.15));ef({con:s.pos<=k?3:s.pos>s.n-k?-3:0})}
@@ -307,6 +315,38 @@ function promessa(){const G=S.g,pr=G.prom;if(!pr||pr.ate>G.abs)return;G.prom=nul
   if(pr.k==='folha'){if(G.pz.some(z=>z.tp==='folha'&&z.atr)){ef({ves:-6,con:-3,cre:-2});msg('Capitão','Presidente, o senhor prometeu na entrevista. O grupo leu no jornal e continua sem salário.');dia('Promessa da coletiva quebrada: a folha continua atrasada.')}
     else{ef({ves:2,con:1});dia('Promessa da coletiva cumprida: a folha foi paga.')}}}
 
+/* ---------- Copa do Brasil (formato de 2027: 128 clubes; 1ª a 4ª fase em jogo único, 5ª fase a semifinal em ida e volta, final única)
+   Série A entra na 5ª fase; 8 clubes na 3ª (campeões da C e da D da temporada anterior e os mais bem ranqueados);
+   os demais 100 pelo ranking do jogo (série e força). Cotas por fase: valores do jogo, fictícios. ---------- */
+const COPA=[{n:'1ª fase',em:'na 1ª fase',w:[2],p:4e5},{n:'2ª fase',em:'na 2ª fase',w:[4],p:6e5},{n:'3ª fase',em:'na 3ª fase',w:[6],p:8e5},{n:'4ª fase',em:'na 4ª fase',w:[8],p:1e6},
+  {n:'5ª fase',em:'na 5ª fase',w:[11,13],p:1.8e6},{n:'Oitavas de final',em:'nas oitavas de final',w:[16,18],p:3e6},{n:'Quartas de final',em:'nas quartas de final',w:[24,26],p:4.5e6},
+  {n:'Semifinal',em:'na semifinal',w:[31,33],p:8e6},{n:'Final',em:'na final',w:[36],p:15e6,neutro:1}];
+const COPA_CAMP=4e7;
+const rkv=id=>DORD.indexOf(cl(id).div)*100-cl(id).f;
+function sorteio(ids,f){const L=shuffle(ids.slice()),pr=[];while(L.length>1){const x=L.shift();let k=f<=3?L.findIndex(y=>cl(y).uf!==cl(x).uf):0;if(k<0)k=0;const y=L.splice(k,1)[0];pr.push(rkv(x)<=rkv(y)?[x,y]:[y,x])}
+  return pr.map(([a,b])=>({a,b,j:[],w:null,ga:0,gb:0,pen:0}))}
+function copaEntra(ids,f){const G=S.g,C=G.copa;ids.forEach(id=>C.lv[id]=f);if(ids.includes(G.clube)){const v=COPA[f].p;G.cx+=v;G.st.rec+=v;G.st.mov.push([G.abs,v]);dia(`Copa do Brasil: cota de ${mi(v)} por jogar ${COPA[f].em.replace(/^na /,'a ').replace(/^nas /,'as ')}.`)}}
+function copaNova(){const G=S.g;const A=G.clubs.filter(c=>c.div==='A').map(c=>c.id),rk=G.clubs.filter(c=>c.div!=='A').map(c=>c.id).sort((a,b)=>rkv(a)-rkv(b)||a-b);
+  if(A.length<20||rk.length<108){G.copa=null;return}
+  const lh=G.hist.length?G.hist[G.hist.length-1]:null,dir=[];if(lh&&lh.camp)['C','D'].forEach(d=>{const id=lh.camp[d];if(id!=null&&cl(id).div!=='A'&&!dir.includes(id))dir.push(id)});
+  const f3=dir.concat(rk.filter(id=>!dir.includes(id))).slice(0,8),rest=rk.filter(id=>!f3.includes(id)),f2=rest.slice(0,60),f1=rest.slice(60,100);
+  G.copa={ano:G.ano,fase:0,ties:sorteio(f1,0),ent:{1:f2,2:f3,4:A.slice(0,20)},lv:{},hist:[],camp:null};copaEntra(f1,0)}
+function copaSitu(){const G=S.g,C=G.copa,me=G.clube;if(!C)return '';
+  if(C.camp===me)return 'Campeão da Copa do Brasil';if(C.camp!=null&&C.lv[me]===COPA.length-1)return 'Vice-campeão da Copa do Brasil';
+  if(C.fase<COPA.length&&C.ties.some(t=>t.a===me||t.b===me))return 'Copa do Brasil: '+COPA[C.fase].n;
+  const e=Object.keys(C.ent).find(f=>+f>C.fase&&C.ent[f].includes(me));if(e!=null)return 'Copa do Brasil: entra '+COPA[e].em;
+  if(C.lv[me]==null)return 'Fora da Copa do Brasil desta temporada';
+  return 'Eliminado da Copa do Brasil '+COPA[C.lv[me]].em}
+function copaProx(){const G=S.g,C=G.copa,me=G.clube;if(!C||C.fase>=COPA.length)return null;const t=C.ties.find(x=>x.a===me||x.b===me);if(!t)return null;
+  const F=COPA[C.fase],li=t.j.length;if(li>=F.w.length)return null;const w=F.w[li];return {w,adv:t.a===me?t.b:t.a,casa:F.neutro?null:(F.w.length===1?t.b===me:(li===0?t.b===me:t.a===me)),fase:F.n+(F.w.length>1?(li?' · volta':' · ida'):'')}}
+function copaSemana(){const G=S.g,C=G.copa;if(!C||C.fase>=COPA.length)return null;const F=COPA[C.fase],li=F.w.indexOf(G.sem);if(li<0)return null;let mine=null;
+  C.ties.forEach(t=>{const [h,w]=F.w.length===1?[t.b,t.a]:(li===0?[t.b,t.a]:[t.a,t.b]),res=jogo(h,w,F.neutro);t.j.push([h,w,res[0],res[1]]);if(h===G.clube||w===G.clube)mine={h,w,a:res[0],b:res[1],t,F,li}});
+  if(li===F.w.length-1){const f=C.fase;C.ties.forEach(fechaTie);C.hist.push({f,ties:C.ties});const ws=C.ties.map(t=>t.w);
+    if(mine){const t=mine.t,adv=t.a===G.clube?t.b:t.a;if(t.w===G.clube)ef({tor:2,con:1});else if(DORD.indexOf(cl(adv).div)>DORD.indexOf(meu().div)){ef({tor:-3,con:-2});dia(`Zebra: eliminado da Copa do Brasil pelo ${cl(adv).n}, de série abaixo.`)}else ef({tor:-1})}
+    C.fase++;if(C.fase>=COPA.length){C.camp=ws[0];C.lv[ws[0]]=COPA.length;if(ws[0]===G.clube){G.cx+=COPA_CAMP;G.st.rec+=COPA_CAMP;G.st.mov.push([G.abs,COPA_CAMP]);ef({con:10,tor:10,ves:5});conq('copa');dia(`Campeão da Copa do Brasil! Prêmio de ${mi(COPA_CAMP)}.`)}}
+    else{const ent=C.ent[C.fase]||[];C.ties=sorteio(ws.concat(ent),C.fase);copaEntra(ws,C.fase);if(ent.length)copaEntra(ent,C.fase)}}
+  return mine}
+
 /* ---------- temporada ---------- */
 /* ---------- metas da temporada (definidas pelo Conselho no início de cada temporada) ---------- */
 function metasNovas(){const G=S.g,d=meu().div,D=DIVS[d],i=DORD.indexOf(d),fo=forca(),os=G.clubs.filter(c=>c.div===d&&c.id!==G.clube),n=os.length+1,rk=1+os.filter(c=>c.f>fo).length;
@@ -320,7 +360,7 @@ function metasNovas(){const G=S.g,d=meu().div,D=DIVS[d],i=DORD.indexOf(d),fo=for
   if(dividaT()>0)ms.push({k:'div',txt:'Terminar a temporada devendo menos do que no início'});
   return ms}
 function metaOk(m){const G=S.g;return m.k==='pos'?posMeu()<=m.max:m.k==='folha'?!(G.st.atrF||0):m.k==='div'?dividaT()<G.st.divIni:false}
-function fimTemporada(){const G=S.g;const res={ano:G.ano,div:meu().div,pos:posMeu(),posTxt:mmDe(meu().div)?situ().txt:null,metas:(G.metas||[]).map(m=>({txt:m.txt,k:m.k,ok:metaOk(m)})),mov:[],rec:G.st.rec,desp:G.st.desp,div0:G.st.divIni,div1:dividaT(),atr:G.st.atr,camp:{}};
+function fimTemporada(){const G=S.g;const res={ano:G.ano,div:meu().div,pos:posMeu(),posTxt:mmDe(meu().div)?situ().txt:null,copa:copaSitu(),copaCamp:G.copa?G.copa.camp:null,metas:(G.metas||[]).map(m=>({txt:m.txt,k:m.k,ok:metaOk(m)})),mov:[],rec:G.st.rec,desp:G.st.desp,div0:G.st.divIni,div1:dividaT(),atr:G.st.atr,camp:{}};
   res.metas.forEach(m=>ef({con:m.ok?4:m.k==='pos'?-6:-4}));
   const at=divsAtivas();at.forEach(d=>{const o=classif(d);res.camp[d]=o[0];G.clubs[o[0]].tit=(G.clubs[o[0]].tit||0)+1});
   const mv=[];for(let i=0;i<at.length-1;i++){const up=at[i],dn=at[i+1],o1=classif(up),o2=classif(dn),k=Math.max(1,Math.min(DIVS[up].cai||SOBE,DIVS[dn].sobe||SOBE,Math.floor(o1.length/4),Math.floor(o2.length/4)));
@@ -342,7 +382,7 @@ function novaTemporada(){const G=S.g;
   G.venc.forEach(v=>{const j=G.ele.find(x=>x.id===v.id);if(!j)return;if(v.dec==='r'){j.sal=v.pede;j.fim=G.ano+RI(1,2)+1}else{G.ele=G.ele.filter(x=>x!==j);dia(j.n+' deixou o clube ao fim do contrato.')}});
   if(G.tec.fim<=G.ano){G.tec.fim=G.ano+2;G.tec.sal=Math.round(G.tec.sal*1.1/1000)*1000;msg('Diretoria de futebol','Renovamos com '+G.tec.n+' por mais duas temporadas.')}
   G.venc=[];G.ano++;G.sem=1;G.temp++;G.opex=Math.round(Math.max(opex()*.8,recM()*.03)/1000)*1000;G.res=[];G.st={mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:dividaT()};G.tempRes=null;
-  novaTemporadaFix();if(!G.dir)candDir();inicioMes();G.metas=metasNovas();S.phase='car';save()}
+  novaTemporadaFix();if(!G.dir)candDir();inicioMes();copaNova();G.metas=metasNovas();S.phase='car';save()}
 function reeleicao(){const G=S.g,h=G.hist.slice(-3);const pts=G.ind.con*.5+G.ind.tor*.3+G.ind.cre*.2+h.filter(x=>x.subiu||x.campeao).length*8-h.filter(x=>x.caiu).length*12+h.reduce((s,x)=>s+(x.metas||[]).reduce((t,m)=>t+(m.ok?3:-3),0),0)+(dividaT()<h[0].div0?8:-8);
   const v=clamp(Math.round(100+(pts-50)*3+R(-12,12)),20,190);G.reel={v,c:200-v,ok:v>100};if(v>100){conq('reeleito');G.mand++;G.temp=0}return G.reel}
 function fimJogo(mot){S.g.fimMot=mot;S.phase='fim';save()}

@@ -32,6 +32,7 @@ const EVT=[
     {t:'Dizer que o áudio é montagem',ef:{ves:-5,con:-3},r:'Não era montagem, e todo mundo sabia.'}]}
 ];
 const CONQ=[
+  {id:'copa',n:'Copa do Brasil',d:'Ganhou a Copa do Brasil.'},
   {id:'quitou',n:'Uma a menos',d:'Quitou uma dívida inteira.'},
   {id:'emdia',n:'Tudo em dia',d:'Uma temporada sem nenhum vencimento atrasado.'},
   {id:'metade',n:'A dívida pela metade',d:'Reduziu a dívida total à metade do que herdou.'},
