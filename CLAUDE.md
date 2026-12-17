@@ -4,8 +4,12 @@ Portal de jogos em HTML puro, publicado pelo GitHub Pages. Não há etapa de bui
 Cada jogo é um `.html` na raiz, e o card dele fica no `index.html`. O
 `bnf-config.js` e o `bnf-analytics.js` são compartilhados por todos.
 
-- Commits e PRs em português. Branch de trabalho, PR para o `main` e merge
-  quando o usuário pedir.
+- Commits em português. O usuário autorizou subir direto para o `main`, sem PR
+  (pode commitar na branch de trabalho e enviar o mesmo commit para o `main`).
+- `bnf-tela-cheia.js` é compartilhado: aba de tela cheia no meio da borda direita,
+  que lembra a escolha entre páginas. Toda página nova inclui
+  `<script src="./bnf-tela-cheia.js"></script>` e as tags do
+  `bnf-manifest.webmanifest` no `<head>` (modo app na tela de início do celular).
 - Não editar jogos que não fazem parte da tarefa.
 
 ## Suits (`suits.html` + pasta `suits/`)
