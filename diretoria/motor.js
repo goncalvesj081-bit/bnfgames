@@ -33,6 +33,11 @@ function ef(o){const G=S.g,out=[];if(!o)return '';
   if(o.tecq){G.tec.q=clamp(G.tec.q+o.tecq,0,5)}
   return out.join(' · ')}
 const IND={con:'Conselho',tor:'Torcida',ves:'Vestiário',cre:'Crédito'};
+/* as parcelas em aberto de uma dívida nunca somam mais que o saldo: corta das mais novas e apaga as que zeram */
+function ajustaParc(id){const G=S.g,d=G.divs.find(x=>x.id===id);if(!d)return;let resta=Math.max(0,d.saldo);
+  G.pz.filter(z=>z.tp==='parc'&&z.ref===id).sort((a,b)=>a.ate-b.ate).forEach(z=>{z.val=Math.min(z.val,resta);resta-=z.val});
+  G.pz=G.pz.filter(z=>!(z.tp==='parc'&&z.ref===id&&z.val<=0))}
+const parcAberta=id=>S.g.pz.filter(z=>z.tp==='parc'&&z.ref===id).reduce((s,z)=>s+z.val,0);
 function addPz(lbl,val,ate,tp,ref){const z={id:'z'+(S.g.nid++),lbl,val,ate,tp,ref:ref==null?null:ref,atr:0};S.g.pz.push(z);return z}
 function fut(dw,k,d){S.g.fut.push({abs:S.g.abs+dw,k,d:d||{}})}
 function addDiv(n,saldo,j,parc,tp){const d={id:'d'+(S.g.nid++),n,saldo,j,parc,tp:tp||'banco',reneg:0};S.g.divs.push(d);return d}
@@ -201,12 +206,12 @@ function inicioMes(){const G=S.g;let rec=0;
   if(G.cx<0){const j=Math.round(-G.cx*.04);G.cx-=j;G.st.desp+=j;G.ind.cre=clamp(G.ind.cre-3,0,100);dia(`Cheque especial: ${mi(j)} de juros sobre o caixa negativo.`)}
   G.divs.forEach(d=>{if(d.saldo>0){const j=Math.round(d.saldo*d.j);d.saldo+=j}});aplMes();
   addPz('Folha de '+mesN(G.sem),folhaM(),G.abs+3,'folha');
-  G.divs.filter(d=>d.saldo>0).forEach(d=>addPz('Parcela · '+d.n,Math.min(d.parc,d.saldo),G.abs+3,'parc',d.id));
+  G.divs.filter(d=>d.saldo>0).forEach(d=>{const v=Math.min(d.parc,d.saldo-parcAberta(d.id));if(v>1000)addPz('Parcela · '+d.n,v,G.abs+3,'parc',d.id)});
   G.soc=Math.round(G.soc*(1+(G.ind.tor-50)/800+.008*((G.obras||{}).soc||0)));if(estT()===ESTT.motiv)ef({ves:1});
   G.pats=G.pats.filter(p=>{if(p.fim<=G.abs){msg('Comercial','Terminou o contrato de patrocínio: '+p.n+'.');return false}return true})}
 function pagar(id){const G=S.g,z=G.pz.find(x=>x.id===id);if(!z)return;if(G.cx<z.val){toast('Caixa insuficiente.');return}
   G.cx-=z.val;G.st.desp+=z.val;G.st.mov.push([G.abs,-z.val]);G.pz=G.pz.filter(x=>x!==z);
-  if(z.tp==='parc'){const d=G.divs.find(x=>x.id===z.ref);if(d){d.saldo-=z.val;if(d.saldo<=1000){d.saldo=0;msg('Financeiro','Dívida quitada: '+d.n+'.');dia('Dívida quitada: '+d.n);conq('quitou')}}}
+  if(z.tp==='parc'){const d=G.divs.find(x=>x.id===z.ref);if(d){d.saldo-=z.val;ajustaParc(d.id);if(d.saldo<=1000){d.saldo=0;G.pz=G.pz.filter(x=>!(x.tp==='parc'&&x.ref===d.id));msg('Financeiro','Dívida quitada: '+d.n+'.');dia('Dívida quitada: '+d.n);conq('quitou')}}}
   if(z.tp==='folha'&&z.atr){G.ind.ves=clamp(G.ind.ves+6,0,100);dia('Folha atrasada paga. O vestiário respira.')}
   snd('ok');toast('Pago: '+z.lbl)}
 function atrasos(){const G=S.g;G.pz.filter(z=>z.ate<=G.abs).forEach(z=>{
@@ -315,7 +320,7 @@ function reneg(id){const G=S.g,d=G.divs.find(x=>x.id===id);if(!d||d.reneg>=G.his
 function amortVals(d){const G=S.g,max=Math.min(G.cx,d.saldo);const e=Math.pow(10,Math.floor(Math.log10(Math.max(1e4,d.saldo))));
   return [1,2,5,10,20,50].map(k=>k*e/10).filter(v=>v>=5e4&&v<d.saldo&&v<=max).slice(-2)}
 function amortizar(id,v){const G=S.g,d=G.divs.find(x=>x.id===id);v=Math.round(v);if(!d||d.saldo<=0||v<=0)return;if(v>=d.saldo)return quitar(id);if(G.cx<v){toast('Caixa insuficiente.');return}
-  G.cx-=v;G.st.desp+=v;G.st.mov.push([G.abs,-v]);d.saldo-=v;G.pz.forEach(z=>{if(z.tp==='parc'&&z.ref===id&&z.val>d.saldo)z.val=d.saldo});
+  G.cx-=v;G.st.desp+=v;G.st.mov.push([G.abs,-v]);d.saldo-=v;ajustaParc(id);
   const ec=Math.round(v*d.j);dia(`Amortização de ${mi(v)}: ${d.n}. Juros evitados no próximo mês: ${mi(ec)}.`);toast(`Amortizado ${mi(v)}. Saldo: ${mi(d.saldo)}.`);if(d.j>=.015)ef({cre:1})}
 /* aplicação financeira: rende APL_TX ao mês (valor do jogo), carência de APL_CAR semanas; resgate antes da carência perde o rendimento.
    G.apl = {v: saldo aplicado, ren: rendimento acumulado, car: semana (abs) em que o resgate fica livre} */

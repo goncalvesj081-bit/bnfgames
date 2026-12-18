@@ -37,7 +37,7 @@ function safVotacao(p){const G=S.g,O=G.safOf,opo=G.opo?G.opo.f:35,aperto=dividaT
   if(ok)safAprova();else{notic(8,`Conselho rejeita a venda do futebol ao ${O.inv}`,`${fav} a ${200-fav}`);G.safOf=null}
   return {fav,con:200-fav,ok,txt:ok?`SAF aprovada. O ${O.inv} fica com ${Math.round(O.pct*100)}% do futebol.`:'O Conselho rejeitou a SAF. A proposta morre aqui.',e:''}}
 function safAprova(){const G=S.g,O=G.safOf;G.safOf=null;
-  let resta=O.ass;G.divs.filter(d=>d.saldo>0).sort((a,b)=>b.j-a.j).forEach(d=>{if(resta<=0)return;const v=Math.min(resta,d.saldo);d.saldo-=v;resta-=v;if(d.saldo<=1000){d.saldo=0;G.pz=G.pz.filter(z=>!(z.tp==='parc'&&z.ref===d.id))}else G.pz.forEach(z=>{if(z.tp==='parc'&&z.ref===d.id&&z.val>d.saldo)z.val=d.saldo})});
+  let resta=O.ass;G.divs.filter(d=>d.saldo>0).sort((a,b)=>b.j-a.j).forEach(d=>{if(resta<=0)return;const v=Math.min(resta,d.saldo);d.saldo-=v;resta-=v;if(d.saldo<=1000){d.saldo=0;G.pz=G.pz.filter(z=>!(z.tp==='parc'&&z.ref===d.id))}else ajustaParc(d.id)});
   const p1=Math.round(O.ap/O.parc);G.cx+=p1;G.st.rec+=p1;G.st.mov.push([G.abs,p1]);
   G.saf={inv:O.inv,pct:O.pct,ap:O.ap,pago:p1,parc:O.parc,pagas:1,sol:O.sol,ano:G.ano,ass:O.ass-Math.max(0,resta),falhas:0,rompida:false,meta:null};
   ef({tor:-6,cre:6});conq('saf');notic(10,`${meu().n} vira SAF: ${O.inv} compra ${Math.round(O.pct*100)}% do futebol`,`${mi(O.ap)} de investimento`);

@@ -21,8 +21,13 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.16.1',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.16.2',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.16.2',d:'18/12/2026',t:'Parcelas depois da amortização',i:[
+    'Corrigido: depois de amortizar, as parcelas em aberto de uma dívida podiam somar mais que o saldo (três parcelas de R$ 330 mil para uma dívida de R$ 336 mil). Agora elas são cortadas até o saldo, e as que zeram somem.',
+    'A parcela nova do mês desconta as parcelas que ainda estão em aberto da mesma dívida.',
+    'Saves com esse problema são consertados ao abrir o jogo.',
+  ]},
   {v:'1.16.1',d:'18/12/2026',t:'SAF: retirar da pauta',i:[
     'Na sabatina da SAF, o botão "Retirar da pauta" cancela a votação e recusa a proposta (Conselho −2).',
     'Levar a SAF ao Conselho agora pede um segundo toque de confirmação, para evitar clique sem querer.',
@@ -183,7 +188,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
-function postLoad(){if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();
+function postLoad(){if(S&&S.g&&S.g.divs&&S.g.pz&&typeof ajustaParc==='function')S.g.divs.forEach(d=>ajustaParc(d.id));if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();
   /* 1.14: taças continentais de saves antigos, para a galeria e as ambições */
   if(S&&S.g&&S.g.hist)S.g.hist.forEach(r=>{if(r.contCamp===undefined&&r.cont){const m=/^Campeão da (Libertadores|Sul-Americana)/.exec(r.cont);r.contCamp=m?(m[1]==='Libertadores'?'lib':'sul'):null}});if(S&&S.g&&!S.g.opo)S.g.opo=opoNova();if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
 
