@@ -23,7 +23,7 @@ function jornalSemana(){const G=S.g,its=(G.jw||[]).slice();
   const s=situ(),me=meu().n;if(G.sem%4===0||s.pos===1&&G.sem>5)its.push({p:s.pos===1?4:2,t:`${me}: ${s.txt}`,s:DIVS[meu().div].n});
   if(G.cx<0)its.push({p:7,t:`Caixa no vermelho: o ${me} já paga juros de cheque especial`,s:'Finanças'});
   if(G.opo&&G.opo.f>=60)its.push({p:6,t:`Oposição de ${G.opo.n} fala em afastar o presidente`,s:'Conselho'});
-  if(G.desaf&&G.desaf.ok==null&&G.sem%8===0)its.push({p:3,t:`Desafio "${DESAF[G.desaf.k].n}": ${desafTxt()}`,s:'Bastidores'});
+  if(G.desaf&&G.desaf.ok==null&&G.sem%8===0)its.push({p:3,t:`Desafio "${dN(G.desaf)}": ${desafTxt()}`,s:'Bastidores'});
   const fill=[{p:1,t:dividaT()?`Dívida do clube está em ${mi(dividaT())}`:`${me} segue sem dívidas`,s:'Finanças'},{p:1,t:`${G.soc.toLocaleString('pt-BR')} sócios em dia`,s:'Arquibancada'},{p:1,t:`Diretoria avalia o elenco para a sequência da temporada`,s:'Bastidores'}];
   for(const f of fill){if(its.length>=3)break;its.push(f)}
   const vis=new Set();G.jorn={ano:G.ano,sem:G.sem,its:its.map((x,i)=>Object.assign({i},x)).sort((a,b)=>b.p-a.p||a.i-b.i).filter(x=>!vis.has(x.t)&&vis.add(x.t)).slice(0,3).map(x=>({t:x.t,s:x.s,p:x.p}))};G.jw=[]}
@@ -46,11 +46,37 @@ const DESAF={
 const semBanco=()=>!!(S&&S.g&&S.g.desaf&&S.g.desaf.k==='semBanco'&&S.g.desaf.ok==null);
 function desafAplica(){const G=S.g,k=S.desafio;if(!k||!DESAF[k])return;G.desaf={k,div0:meu().div,ok:null};if(DESAF[k].aplica)DESAF[k].aplica(G);
   msg('Secretaria do Conselho',`Modo desafio: ${DESAF[k].n}. ${DESAF[k].obj}`)}
-const desafTxt=()=>{const G=S.g,D=DESAF[G.desaf.k];return D.prog(G)};
-function desafAvalia(res){const G=S.g,X=G.desaf;if(!X||X.ok!=null||G.mand!==1||G.temp<3)return;X.ok=!!DESAF[X.k].ok(G);X.ano=G.ano;
-  res.desaf={n:DESAF[X.k].n,obj:DESAF[X.k].obj,ok:X.ok};if(X.ok){conq('desafio');ef({con:8,tor:5})}}
-function vDesaf(){const G=S.g,X=G.desaf;if(!X)return '';const D=DESAF[X.k];const okL=(D.okV||D.ok)(G);
-  return `<div class="pn" style="margin-bottom:14px"><h3>Desafio: ${esc(D.n)} <span>${X.ok==null?'até o fim da 3ª temporada':X.ok?'cumprido em '+X.ano:'não cumprido'}</span></h3><div class="li"><div class="t"><b>${esc(D.obj)}</b><span>${esc(D.prog(G))}</span></div>${bd(X.ok==null?(okL?'no caminho':'em risco'):X.ok?'cumprido':'falhou',X.ok==null?(okL?'ok':'er'):X.ok?'ok':'er')}</div></div>`}
+const desafTxt=()=>{const G=S.g,X=G.desaf;return X.k==='nv'?nvProg(X):DESAF[X.k].prog(G)};
+function desafAvalia(res){const G=S.g,X=G.desaf;if(!X||X.ok!=null)return;
+  if(X.k==='nv'){const ok=nvOk(X,res);if(!ok&&G.ano<X.ate)return;X.ok=ok}else{if(G.mand!==1||G.temp<3)return;X.ok=!!DESAF[X.k].ok(G)}
+  X.ano=G.ano;res.desaf={n:dN(X),obj:dObj(X),ok:X.ok};(G.desafH=G.desafH||[]).push({n:dN(X),ok:X.ok,ano:G.ano});if(X.ok){conq('desafio');ef({con:8,tor:5})}}
+/* desafios em sequência: depois de cumprir ou falhar, o presidente escolhe um novo, no espírito da Escalada.
+   G.desaf = {k:'nv', n, obj, alvo (índice em DORD a alcançar), pos (posição máxima na Série A), semDiv, ano0, ate, ok} */
+const dN=X=>X.n||DESAF[X.k].n,dObj=X=>X.obj||DESAF[X.k].obj;
+function nvOk(X,res){const G=S.g,hs=G.hist.concat(res?[res]:[]).filter(r=>r.ano>=X.ano0);
+  return (X.alvo==null||DORD.indexOf(meu().div)<=X.alvo)&&(!X.semDiv||dividaT()===0)&&(X.pos==null||hs.some(r=>r.div==='A'&&r.pos<=X.pos))}
+function desafOpcoes(){const G=S.g,i=DORD.indexOf(meu().div),a0=G.sem<=10?G.ano:G.ano+1,dv=n=>DIVS[DORD[n]].n,o=[];
+  const mk=(n,anos,f,txt)=>{const ate=a0+anos-1;o.push(Object.assign({k:'nv',n,ano0:a0,ate,obj:txt(ate)},f))};
+  if(i>0)mk('Próximo degrau',2,{alvo:i-1},a=>`Chegar à ${dv(i-1)} até o fim de ${a}.`);
+  if(i>1)mk('Rumo à elite',i*2,{alvo:0},a=>`Chegar à Série A até o fim de ${a}.`);
+  if(i>0)mk('Subir no azul',3,{alvo:i-1,semDiv:1},a=>`Chegar à ${dv(i-1)} até o fim de ${a} e terminar o prazo sem dívida.`);
+  if(i===0){mk('No topo',2,{alvo:0,pos:4},a=>`Terminar uma Série A entre os 4 primeiros até ${a}.`);mk('Taça na mão',3,{alvo:0,pos:1},a=>`Ser campeão da Série A até ${a}.`);
+    mk('Elite no azul',2,{alvo:0,semDiv:1},a=>`Estar na Série A e sem dívida no fim de ${a}.`)}
+  return o}
+function desafNovo(i){const G=S.g,X=G.desaf;if(!X||X.ok==null)return;const o=desafOpcoes()[+i];if(!o)return;
+  G.desaf=Object.assign({div0:meu().div,ok:null},o);msg('Secretaria do Conselho',`Novo desafio: ${o.n}. ${o.obj}`);notic(3,`Presidente do ${meu().n} assume novo desafio: ${o.n}`,'Bastidores');snd('ok')}
+function nvProg(X){const G=S.g,i=DORD.indexOf(meu().div),g=acessoGar(),p=[`hoje na ${DIVS[meu().div].n}${g?' (acesso garantido nesta temporada)':''}`];
+  if(X.semDiv)p.push('dívida '+mi(dividaT()));if(X.pos!=null){const b=G.hist.filter(r=>r.ano>=X.ano0&&r.div==='A').map(r=>r.pos);if(b.length)p.push('melhor posição: '+Math.min(...b)+'º')}
+  p.push('prazo: fim de '+X.ate);return p.join(' · ')}
+function nvBadge(X){const G=S.g,i=DORD.indexOf(meu().div)-(acessoGar()?1:0),falta=X.alvo==null?0:Math.max(0,i-X.alvo),resta=X.ate-G.ano+1;
+  if(falta>resta)return ['em risco','er'];if(falta===0&&X.pos==null&&!X.semDiv)return ['no caminho','ok'];return ['em andamento','']}
+function vDesaf(){const G=S.g,X=G.desaf;if(!X||X.fechado)return '';
+  if(X.ok!=null){const os=desafOpcoes();return `<div class="pn" style="margin-bottom:14px"><h3>Desafio: ${esc(dN(X))} <span>${X.ok?'cumprido em '+X.ano:'não cumprido em '+X.ano}</span></h3><div class="li"><div class="t"><b>${esc(dObj(X))}</b><span>${X.ok?'Missão cumprida. Que tal o próximo degrau?':'Não deu desta vez. A escalada continua: escolha um novo desafio.'}</span></div>${bd(X.ok?'cumprido':'falhou',X.ok?'ok':'er')}</div>
+    ${os.map((o,i)=>`<div class="li"><div class="t"><b>${esc(o.n)}</b><span>${esc(o.obj)}</span></div><button class="btn sm" data-a="desafN" data-v="${i}">Aceitar</button></div>`).join('')}
+    <div class="li"><div class="t"><span>Cumprir um desafio vale Conselho +8 e torcida +5.</span></div><button class="btn sm sec" data-a="desafX">Sem novo desafio</button></div></div>`}
+  if(X.k==='nv'){const [bt,bc]=nvBadge(X);return `<div class="pn" style="margin-bottom:14px"><h3>Desafio: ${esc(X.n)} <span>até o fim de ${X.ate}</span></h3><div class="li"><div class="t"><b>${esc(X.obj)}</b><span>${esc(nvProg(X))}</span></div>${bd(bt,bc)}</div></div>`}
+  const D=DESAF[X.k];const okL=(D.okV||D.ok)(G);
+  return `<div class="pn" style="margin-bottom:14px"><h3>Desafio: ${esc(D.n)} <span>até o fim da 3ª temporada</span></h3><div class="li"><div class="t"><b>${esc(D.obj)}</b><span>${esc(D.prog(G))}</span></div>${bd(okL?'no caminho':'em risco',okL?'ok':'er')}</div></div>`}
 
 /* ---------- recordes ---------- */
 const recG=()=>{const G=S.g;G.rec=G.rec||{crias:[],sa:0,seq:null,venda:null,pub:null,gol:null};return G.rec};
@@ -101,7 +127,7 @@ const HALL_KEY='diretoria_hall';
 function hallLe(){try{return JSON.parse(store.get(HALL_KEY)||'[]')}catch(e){return []}}
 function hallAdd(){const G=S.g;if(!G||G.hallOk)return;G.hallOk=1;const c=meu(),h=hallLe();
   h.unshift({nome:S.nome,pres:PRES(),clube:c.n,c1:c.c1,c2:c.c2,sg:c.sg,a0:G.hist.length?G.hist[0].ano:G.ano,a1:G.ano,temps:G.hist.length,tit:G.hist.filter(r=>r.campeao).length,
-    ac:G.hist.filter(r=>r.subiu).length,div0:G.divIni,div1:dividaT(),amb:Object.keys(G.amb||{}).length,desaf:G.desaf?{n:DESAF[G.desaf.k].n,ok:!!G.desaf.ok}:null,mot:G.fimMot,d:Date.now()});
+    ac:G.hist.filter(r=>r.subiu).length,div0:G.divIni,div1:dividaT(),amb:Object.keys(G.amb||{}).length,desaf:G.desaf?{n:dN(G.desaf),ok:!!G.desaf.ok}:null,mot:G.fimMot,d:Date.now()});
   store.set(HALL_KEY,JSON.stringify(h.slice(0,30)))}
 function hallLista(h){return h.length?h.map(x=>`<div class="li"><div class="av">${escudo({n:x.clube,sg:x.sg,c1:x.c1,c2:x.c2},30)}</div><div class="t"><b>${esc(x.pres)} ${esc(x.nome)} · ${esc(x.clube)}</b><span>${x.a0}–${x.a1} · ${x.temps} temporada(s) · ${x.tit} título(s) · ${x.ac} acesso(s) · ${x.amb} ambição(ões) · dívida ${mi(x.div0)} → ${mi(x.div1)}${x.desaf?` · desafio ${esc(x.desaf.n)}: ${x.desaf.ok?'cumprido':'não cumprido'}`:''}</span></div></div>`).join(''):'<div class="empty">Nenhum mandato encerrado ainda.</div>'}
 function vHall(){return `<div style="max-width:760px;margin:0 auto;padding:28px 16px 60px"><div class="ttl"><h1>Galeria de presidentes</h1><span class="sub">mandatos encerrados neste aparelho</span></div><div class="pn">${hallLista(hallLe())}</div><div style="height:12px"></div><button class="btn sec full" data-a="cover">Voltar</button></div>`}

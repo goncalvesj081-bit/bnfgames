@@ -21,8 +21,13 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.15.5',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.16.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.16.0',d:'18/12/2026',t:'Desafios em sequência',i:[
+    'Quando um desafio termina, cumprido ou não, o painel oferece três novos no espírito da Escalada, montados a partir da divisão atual: Próximo degrau (subir uma divisão em 2 temporadas), Rumo à elite (chegar à Série A) e Subir no azul (subir e terminar sem dívida).',
+    'Na Série A, os desafios viram No topo (entre os 4), Taça na mão (título) e Elite no azul (Série A sem dívida).',
+    'Cada desafio cumprido vale Conselho +8 e torcida +5, e pode ser cumprido antes do prazo. Dá para dispensar e seguir sem desafio.',
+  ]},
   {v:'1.15.5',d:'18/12/2026',t:'Clube sem dívida',i:[
     'Com a dívida zerada, o evento "O repórter da dívida" não aparece mais.',
     'Assembleia de contas, pedido de afastamento e debate têm perguntas próprias para o clube sem dívida (como manter assim, por que guardar dinheiro, obra sem dívida para pagar).',

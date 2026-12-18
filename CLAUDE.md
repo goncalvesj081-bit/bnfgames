@@ -182,6 +182,7 @@ gerais de finanças e governança.
   `resgatar` e `aplMes()` no `inicioMes` (taxa `APL_TX`, carência `APL_CAR`, valores do jogo). A aplicação fica fora do caixa.
 - Legado: fato notável da semana entra com `notic(prioridade,título,linha)`; `jornalSemana()` junta com os jogos da semana e guarda 3
   manchetes. O fim de temporada grava `pts`, `der`, `inv`, `contCamp` e `mund` no `G.hist`, usados nas ambições e na galeria.
+- Desafios em sequência (em `legado.js`): terminado um desafio (`G.desaf.ok` não nulo), o painel oferece `desafOpcoes()`; o novo tem `k:'nv'` com `n`, `obj`, `alvo` (índice em `DORD`), `pos`, `semDiv`, `ano0` e `ate`, avaliado por `nvOk` no `desafAvalia` (pode cumprir antes do prazo). Use `dN(X)`/`dObj(X)` para nome e objetivo; histórico em `G.desafH`.
 - Reunião de planejamento (em `mercado.js`): `planAbre()` na posse, na nova temporada e na semana 18 abre o pop `plan`; `planTec()` lista as carências pelo `carRank`, `planOk()` grava `G.plan` (`jid` da janela, `verba`, `gasto`, `auto`) e ajusta `G.dirOrc`. Com `auto`, `planAuto(p)` aprova a proposta do diretor dentro da verba (`planResta()`).
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
