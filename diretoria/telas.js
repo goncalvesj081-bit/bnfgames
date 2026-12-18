@@ -252,7 +252,7 @@ function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data
     if(p.res){t=tit+' · resultado';const r=p.res;b=r.deb?`<div class="alert ${r.ok?'ok':'er'}">${esc(r.txt)}</div>`:`<div class="vs"><div class="tm">${p.tipo==='afast'?'Contra o afastamento':p.tipo==='saf'?'A favor da SAF':'A favor das contas'}</div><div class="sc">${r.fav}<span class="mu">–</span>${r.con}</div><div class="tm r">${p.tipo==='afast'?'Pelo afastamento':'Contra'}</div></div><div class="alert ${r.ok?'ok':'er'}">${esc(r.txt)}${r.e?`<br><b>${esc(r.e)}</b>`:''}</div>`;f=`<button class="btn" data-a="consN">${r.fora?'Deixar o cargo':'Continuar'}</button>`}
     else{const qd=p.qs[p.i],q=CONS[p.tipo].find(x=>x.id===qd.id),os=q.o(G),ord=sord(os.length,p.tipo+G.abs+':'+p.i);t=`${tit} · pergunta ${p.i+1} de ${p.qs.length}`;
       b=`<p class="sm mu">${p.tipo==='debate'?esc(G.camp?G.camp.cand:'O candidato da oposição'):'Conselheir'+(hashS(qd.c+'s')%2?'a ':'o ')+esc(qd.c)} pergunta:</p><p><b>"${esc(q.t(G))}"</b></p>`+(p.ch==null?ord.map((oi,k)=>`<button class="opt" data-a="consC" data-v="${oi}" ${DEV&&os[oi].q===1?'data-ok':''}><span class="k">${LET[k]}</span><span>${esc(os[oi].t)}</span></button>`).join(''):`<p class="sm">Você: "${esc(os[p.ch].t)}"</p><div class="alert ${os[p.ch].q>0?'ok':os[p.ch].q<0?'er':''}">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);
-      f=p.ch==null?'':`<button class="btn" data-a="consN">${p.i<p.qs.length-1?'Próxima pergunta':p.tipo==='debate'?'Encerrar o debate':'Ir à votação'}</button>`}}
+      f=(p.tipo==='saf'?`<button class="btn sec" data-a="safRet">Retirar da pauta</button>`:'')+(p.ch==null?'':`<button class="btn" data-a="consN">${p.i<p.qs.length-1?'Próxima pergunta':p.tipo==='debate'?'Encerrar o debate':'Ir à votação'}</button>`)}}
   else if(p.k==='plan'){const D=G.dir,vs=planVals(),T=planTec();t=`Reunião de planejamento · janela ${p.jid.endsWith('1')?'do início da temporada':'do meio da temporada'}`;
     b=`<div class="li" style="padding:0 0 10px"><div class="av">${face(G.tec.n)}</div><div class="t"><b>${esc(G.tec.n)}, técnico</b><span>"O que eu preciso, presidente, em ordem:"</span></div></div><ol class="sm" style="margin:0 0 12px;padding-left:20px">${T.map(x=>`<li>${esc(x.txt)}</li>`).join('')}</ol>
     ${D?`<div class="li" style="padding:0 0 10px"><div class="av">${face(D.n)}</div><div class="t"><b>${esc(D.n)}, diretor de futebol</b><span>"Me diga quanto posso gastar em transferências. Eu busco os nomes pelas carências do técnico."</span></div></div>`:'<div class="alert wa">O clube está sem diretor de futebol: a verba só será usada depois que você contratar um (aba Elenco).</div>'}
@@ -311,7 +311,7 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;
+function act(a,v){const G=S&&S.g;if(a!=='safVoto')UI.safConf=0;
   switch(a){
   case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
@@ -368,7 +368,7 @@ function act(a,v){const G=S&&S.g;
   case 'safInv':safInv(v);save();break;
   case 'safNeg':safNeg();save();break;
   case 'safRec':safRecusa();save();break;
-  case 'safVoto':safVoto();save();break;
+  case 'safVoto':safVoto();save();break;case 'safRet':safRetira();save();break;
   case 'tecBusca':buscaTec();save();break;
   case 'tecHire':contrataTec(v);save();break;
   case 'consN':consNext();save();break;

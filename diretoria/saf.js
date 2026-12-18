@@ -25,7 +25,10 @@ function safNeg(){const G=S.g,O=G.safOf;if(!O||O.neg)return;if(G.h<2){toast('Sem
   else if(chance(.35)){G.safOf=null;msg('Secretaria da presidência',`O ${O.inv} não gostou da contraproposta e retirou a oferta.`);toast('O investidor retirou a proposta.')}
   else{O.neg=-1;toast('O investidor manteve a proposta original.')}}
 function safRecusa(){const G=S.g,O=G.safOf;if(!O)return;G.safOf=null;ef(O.sol===0?{con:2}:{});notic(6,`${meu().n} recusa a proposta do ${O.inv}`,'SAF');toast('Proposta recusada.')}
-function safVoto(){const G=S.g;if(!G.safOf)return;consAbre('saf')}
+function safVoto(){const G=S.g;if(!G.safOf)return;if(!UI.safConf){UI.safConf=1;toast('Toque de novo para confirmar: o Conselho vai votar a venda.');return}UI.safConf=0;consAbre('saf')}
+/* retirar da pauta durante a sabatina: a proposta é recusada, com um pequeno custo no Conselho */
+function safRetira(){const G=S.g,i=G.pop.findIndex(p=>p.k==='cons'&&p.tipo==='saf'&&!p.res);if(i<0)return;G.pop.splice(i,1);const O=G.safOf;
+  G.safOf=null;ef({con:-2});if(O)notic(6,`${meu().n} retira da pauta a proposta do ${O.inv}`,'SAF');msg('Secretaria do Conselho','A proposta de SAF foi retirada da pauta antes da votação. O investidor foi avisado de que o clube não vai vender.');toast('SAF retirada da pauta. Conselho −2.')}
 /* qualidade da decisão de aceitar, conforme o fato escondido e o aperto do clube (para o feedback e o modo #dev) */
 function safQ(O){const aperto=dividaT()>recM()*10;return O.sol===0?-1:O.sol===2?1:aperto?1:0}
 /* resultado da votação: chamado pelo consNext */
@@ -65,7 +68,7 @@ function vSafOf(){const G=S.g,O=G.safOf;if(!O)return '';const aud=SAF_AUD();
   <div class="kv"><span>Dívida assumida pelo investidor</span><b>${dividaT()>0?mi(O.ass)+' de '+mi(dividaT()):'nenhuma: o clube não deve nada'}</b></div><div class="kv"><span>Em troca</span><b style="text-align:right">metas por temporada e ${Math.round(SAF_DIV*O.pct*100)}% do lucro anual como dividendo</b></div>
   ${O.inv1?`<div class="alert ${O.sol===0?'er':O.sol===1?'wa':'ok'}" style="margin:8px 0 0"><b>Auditoria:</b> ${esc(safAudTxt(O))}</div>`:''}${O.inv2?`<div class="alert" style="margin:8px 0 0"><b>Referências:</b> ${esc(safRefTxt(O))}</div>`:''}
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">${O.inv1?'':`<button class="btn sm sec" data-a="safInv" data-v="aud" ${G.h<3||G.cx<aud?'disabled':''}>Auditoria independente · 3 h · ${mi(aud)}</button>`}${O.inv2?'':`<button class="btn sm sec" data-a="safInv" data-v="ref" ${G.h<2?'disabled':''}>Pedir referências no mercado · 2 h</button>`}${O.neg?'':`<button class="btn sm sec" data-a="safNeg" ${G.h<2?'disabled':''}>Pedir 15% a mais · 2 h</button>`}
-  <button class="btn sm sec" data-a="safRec" ${DEV&&safQ(O)<1?'data-ok':''}>Recusar</button><button class="btn sm" data-a="safVoto" ${DEV&&safQ(O)===1?'data-ok':''}>Levar ao Conselho</button></div>
+  <button class="btn sm sec" data-a="safRec" ${DEV&&safQ(O)<1?'data-ok':''}>Recusar</button><button class="btn sm" data-a="safVoto" ${DEV&&safQ(O)===1?'data-ok':''}>${UI.safConf?'Confirmar: levar ao Conselho':'Levar ao Conselho'}</button></div>
   <p class="xs mu" style="margin:8px 0 0">Se o Conselho aprovar (maioria dos 200 votos, regra do jogo), o investidor assume a dívida e paga a primeira parcela na hora. A torcida costuma desconfiar. Valores e regras são do jogo.</p></div></div>`}
 function vSaf(){const G=S.g,F=G.saf;if(!F)return '';
   return `<div class="pn" style="margin-bottom:14px"><h3>SAF · ${esc(F.inv)} <span>${F.rompida?'rompida':Math.round(F.pct*100)+'% do futebol desde '+F.ano}</span></h3><div class="pb">
