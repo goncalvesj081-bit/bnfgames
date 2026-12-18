@@ -260,9 +260,11 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   save()}
 
 /* fotografia da semana, para a aba Análise */
-function serieSnap(){const G=S.g;G.serie=G.serie||[];const s=situ(),L=G.serie[G.serie.length-1],mesma=L&&L.y===G.ano;
-  G.serie.push({a:G.abs,y:G.ano,s:G.sem,d:meu().div,cx:Math.round(G.cx),dv:Math.round(dividaT()),con:G.ind.con,tor:G.ind.tor,ves:G.ind.ves,cre:G.ind.cre,p:s.pos,n:s.n,f:Math.round(forca()*10)/10,nv:Math.round(nivelDiv()*10)/10,
-    rc:G.st.rec,dc:G.st.desp,r:Math.max(0,G.st.rec-(mesma?L.rc:0)),g:Math.max(0,G.st.desp-(mesma?L.dc:0))});
+/* foto da semana para a aba Análise; serieFoto() também dá o ponto "agora" da semana em curso, sem gravar */
+function serieFoto(){const G=S.g,s=situ(),L=(G.serie||[])[(G.serie||[]).length-1],mesma=L&&L.y===G.ano;
+  return {a:G.abs,y:G.ano,s:G.sem,d:meu().div,cx:Math.round(G.cx),dv:Math.round(dividaT()),con:G.ind.con,tor:G.ind.tor,ves:G.ind.ves,cre:G.ind.cre,p:s.pos,n:s.n,f:Math.round(forca()*10)/10,nv:Math.round(nivelDiv()*10)/10,
+    rc:G.st.rec,dc:G.st.desp,r:Math.max(0,G.st.rec-(mesma?L.rc:0)),g:Math.max(0,G.st.desp-(mesma?L.dc:0))}}
+function serieSnap(){const G=S.g;G.serie=G.serie||[];G.serie.push(serieFoto());
   if(G.serie.length>160)G.serie=G.serie.slice(-160)}
 
 /* ---------- pautas ---------- */

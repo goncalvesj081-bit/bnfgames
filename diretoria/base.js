@@ -21,8 +21,11 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.12.1',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.12.2',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.12.2',d:'18/12/2026',t:'Análise: filtros e semana atual',i:[
+    'Os filtros da aba Análise agora são por temporada: "Temporada" mostra só a atual, "2 temporadas" a atual e a anterior, "Tudo" todo o histórico guardado.',
+    'Os gráficos terminam na semana em curso ("agora"), com os mesmos valores dos cartões do topo.']},
   {v:'1.12.1',d:'18/12/2026',t:'Revenda corrigida',i:[
     'Cláusula de revenda: quando o jogador ainda não tinha sido revendido, o aviso dizia que a cláusula continuava valendo, mas ela sumia. Agora ela continua de fato e paga em até três tentativas.',
     'A aba Elenco lista as cláusulas de revenda em aberto.']},

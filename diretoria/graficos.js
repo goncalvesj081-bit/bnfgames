@@ -9,7 +9,7 @@ function niceT(lo,hi,n){if(lo===hi){lo-=1;hi+=1}const sp=(hi-lo)/n,m=Math.pow(10
 const miC=v=>{const a=Math.abs(v),sg=v<0?'−':'';return a>=1e6?sg+(a/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':a>=1e3?sg+Math.round(a/1e3)+' mil':sg+Math.round(a)};
 const ea=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 /* rótulo da semana para tooltip e tabela */
-const semL=p=>`${p.y} · sem. ${p.s}`;
+const semL=p=>`${p.y} · sem. ${p.s}${p.agora?' (agora)':''}`;
 /* afasta rótulos diretos que se encostam */
 function afasta(ys,min,lo,hi){const o=ys.map((y,i)=>({y,i})).sort((a,b)=>a.y-b.y);for(let k=1;k<o.length;k++)if(o[k].y-o[k-1].y<min)o[k].y=o[k-1].y+min;const over=o.length?o[o.length-1].y-hi:0;if(over>0)o.forEach(x=>x.y-=over);for(let k=0;k<o.length;k++)if(o[k].y<lo)o[k].y=lo;const r=[];o.forEach(x=>r[x.i]=x.y);return r}
 const legenda=ss=>ss.length<2?'':`<div class="lgd">${ss.map(s=>`<span><i class="${s.ref?'ref':''}" style="${s.ref?'border-color':'background'}:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`;
@@ -74,13 +74,17 @@ function grBase(js,nv){const G=S.g,W0=gW()-20,cols=Math.max(1,Math.min(4,Math.fl
     ev.forEach((e,i)=>{const prev=i?ev[i-1][1]:null;g+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="${i===ev.length-1?5:4}" class="dot" style="fill:${CC[0]}"/><circle cx="${X(e[0])}" cy="${Y(e[1])}" r="14" class="hit bh" data-tip="${ea([`${j.n} · ${e[0]}`,`${e[1]}\tforça\t${CC[0]}`].concat(prev!=null?[`${e[1]-prev>=0?'+':''}${e[1]-prev}\tna temporada`]:[]).concat(f&&i===ev.length-1?[`${f[0]}–${f[1]}\tteto provável`]:[]).join('\n'))}"/>`});
     const ganho=L[1]-ev[0][1];
     return `<div class="smc"><div class="smh"><b>${esc(j.n)}</b><span>${j.pos} · ${j.ida} anos · força <b>${j.ovr}</b>${ev.length>1?` · ${ganho>=0?'+':''}${ganho} desde ${ev[0][0]}`:''}</span></div><svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ea('Evolução de '+j.n)}">${g}</svg></div>`}).join('')}</div>`}
-function vAnalise(){const G=S.g,pts=(G.serie||[]).slice(-UI.anJan||-160);
+function vAnalise(){const G=S.g,jan=UI.anJan||160,todos=(G.serie||[]).slice();
+  /* a semana em curso entra como o ponto "agora", para a linha terminar no valor dos cartões */
+  if(S.phase==='car'&&G.sem<=SEMT()){const L=todos[todos.length-1];if(!L||L.a!==G.abs)todos.push(Object.assign(serieFoto(),{agora:1}))}
+  /* filtro por temporada: 38 = a atual, 76 = a atual e a anterior, 160 = tudo */
+  const pts=jan===38?todos.filter(p=>p.y===G.ano):jan===76?todos.filter(p=>p.y>=G.ano-1):todos;
   const per=`<div class="seg">${[[38,'Temporada'],[76,'2 temporadas'],[160,'Tudo']].map(([k,l])=>`<button class="${(UI.anJan||160)===k?'on':''}" data-a="anJan" data-v="${k}">${l}</button>`).join('')}</div>`;
   let h=`<div class="ttl"><h1>Análise</h1>${per}</div>`;
-  const s=situ(),A=pts.length>4?pts[pts.length-5]:null;
+  const s=situ(),A=todos.length>4?todos[todos.length-5]:null;
   const dlt=(a,b,f,inv)=>{if(a==null||b==null)return '';const d=a-b;if(!d)return 'igual a 4 semanas atrás';return `${d>0?'▲':'▼'} ${f(Math.abs(d))} em 4 semanas`};
   h+=`<div class="kpis">${kpi('Caixa',mi(G.cx),dlt(G.cx,A&&A.cx,mi))}${kpi('Dívida',mi(dividaT()),dlt(dividaT(),A&&A.dv,mi))}${kpi('Força do time',f1(forca()),'nível da série: '+f1(nivelDiv()))}${kpi('Posição',s.pos+'º de '+s.n,esc(meu().n)+' · '+DIVS[meu().div].n)}</div>`;
-  if(pts.length<2)return h+`<div class="pn"><div class="empty">Os gráficos aparecem depois das primeiras semanas. Jogue uma rodada e volte aqui.</div></div>`;
+  if(pts.length<2)return h+`<div class="pn"><div class="empty">${todos.length>=2?'Esta temporada ainda está no começo. Escolha "2 temporadas" ou "Tudo" para ver as anteriores.':'Os gráficos aparecem depois das primeiras semanas. Jogue uma rodada e volte aqui.'}</div></div>`;
   const cht=(t,sub,body,leg,tab)=>`<div class="pn gpn"><h3>${t} <span>${sub}</span></h3>${leg||''}<div class="gw">${body}</div>${tab}</div>`;
   /* 1. caixa e dívida: mesma unidade, mesmo eixo */
   const s1=[{n:'Caixa',c:CC[0],v:p=>p.cx,f:mi,fs:miC},{n:'Dívida',c:CC[1],v:p=>p.dv,f:mi,fs:miC}];
