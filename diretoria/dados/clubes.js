@@ -92,7 +92,7 @@ const CLUBES=[
 /* receitas mensais de referência por divisão (valores do jogo, fictícios); turnos: 2 = turno e returno */
 const DIVS={
   A:{n:'Série A',tv:6e6,pat:1.8e6,soc:1.3,pub:1.4,salK:1.5,turnos:2,cai:4,jogos:19,dica:'Elenco caro, dívida grande e cobrança por título.'},
-  B:{n:'Série B',tv:1.5e6,pat:4e5,soc:1,pub:1,salK:1,turnos:2,sobe:4,cai:4,jogos:19,dica:'A briga é pelo acesso; a cota de TV não paga tudo.'},
+  B:{n:'Série B',tv:1.5e6,pat:4e5,soc:1,pub:1,salK:1,turnos:2,sobe:4,cai:4,jogos:19,pf:{diretos:2,cruz:[[2,5],[3,4]]},dica:'A briga é pelo acesso; a cota de TV não paga tudo.'},
   C:{n:'Série C',tv:3e5,pat:1e5,soc:.6,pub:.6,salK:.55,turnos:1,sobe:4,cai:2,jogos:12,qd:{passam:8,grupos:[[0,3,4,7],[1,2,5,6]],alvo:28,caiAlvo:6},dica:'Turno único na primeira fase; só os 8 primeiros seguem jogando (e com bilheteria) no quadrangular.'},
   D:{n:'Série D',tv:6e4,pat:3e4,soc:.35,pub:.35,salK:.3,turnos:1,sobe:6,jogos:6,grp:{tam:6,passam:4,ng:16},dica:'Orçamento mínimo. Cada real conta.'}};
 const DORD=['A','B','C','D'];

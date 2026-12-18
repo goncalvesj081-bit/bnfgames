@@ -21,8 +21,12 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.11.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.12.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.12.0',d:'18/12/2026',t:'Série B no formato real',i:[
+    'Série B como a de 2027: 38 rodadas em turno e returno; sobem direto os 2 primeiros.',
+    'Playoff de acesso: 3º x 6º e 4º x 5º, em ida e volta, com a volta na casa do mais bem colocado. Os dois vencedores também sobem. Empate no agregado: passa o mais bem colocado (a conferir).',
+    'A temporada passa a ter 40 semanas (março a dezembro) para caber o playoff. Saves em andamento mudam na próxima temporada.']},
   {v:'1.11.0',d:'18/12/2026',t:'Série C no formato real',i:[
     'Série C como a de 2027: primeira fase em turno único; os 8 primeiros vão a dois quadrangulares (1º, 4º, 5º e 8º; 2º, 3º, 6º e 7º) em turno e returno.',
     'Sobem os 2 primeiros de cada quadrangular, e os líderes decidem o título numa final de ida e volta.',
