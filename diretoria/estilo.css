@@ -124,13 +124,15 @@ body.dark{background:#0A2A20}
 .cover .btn.sec{background:transparent;color:#D6E8DE;border-color:rgba(255,255,255,.25)}
 .cover .ver{margin-top:22px;font-size:12.5px;color:#7FA592;position:relative}.cover .ver button{color:#A9C6B6;text-decoration:underline}
 
+.tb .so{display:none}
 @media (max-width:820px){
   .side{position:static;width:100%;height:auto}.side .brandbox,.side .sfoot{display:none}
   .mobhd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font-size:12px}
   .nav{display:flex;overflow-x:auto;padding:0}.nav button{width:auto;white-space:nowrap;padding:10px 12px;border-left:0;border-bottom:3px solid transparent;gap:6px}.nav button.on{border-bottom-color:var(--go)}
   .main{margin-left:0}.foot{left:0}.wrap{padding:16px 12px}.grid2,.grid3{grid-template-columns:1fr}
   .ibar>div{min-width:84px;padding:6px 8px}.ibar b{font-size:16px}.foot>div{padding:8px 12px}
-  .tb .hm{display:none}
+  .tb .hm{display:none}.tb .so{display:inline}
+  .tb td,.tb th{padding-left:5px;padding-right:5px}.tb .sal,.tb .pot{white-space:nowrap}.tb .btn.sm{padding:6px 8px}.tb .srt{letter-spacing:0}
 }
 .av{flex:none;width:40px;height:40px}
 .clgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:420px;overflow:auto;padding:2px}.clgrid .pick{margin:0;padding:8px;gap:8px;align-items:center;border-width:1px}
