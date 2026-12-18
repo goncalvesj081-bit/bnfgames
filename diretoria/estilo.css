@@ -132,7 +132,7 @@ body.dark{background:#0A2A20}
   .main{margin-left:0}.foot{left:0}.wrap{padding:16px 12px}.grid2,.grid3{grid-template-columns:1fr}
   .ibar>div{min-width:84px;padding:6px 8px}.ibar b{font-size:16px}.foot>div{padding:8px 12px}
   .tb .hm{display:none}.tb .so{display:inline}
-  .tb td,.tb th{padding-left:5px;padding-right:5px}.tb .sal,.tb .pot{white-space:nowrap}.tb .btn.sm{padding:6px 8px}.tb .srt{letter-spacing:0}
+  .tb td,.tb th{padding-left:4px;padding-right:4px}.tb .btn.sm{font-size:12px}.tb .sal,.tb .pot{white-space:nowrap}.tb .btn.sm{padding:6px 8px}.tb .srt{letter-spacing:0}
 }
 .av{flex:none;width:40px;height:40px}
 .clgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:420px;overflow:auto;padding:2px}.clgrid .pick{margin:0;padding:8px;gap:8px;align-items:center;border-width:1px}
