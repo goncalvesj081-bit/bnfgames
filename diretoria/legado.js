@@ -39,7 +39,7 @@ const DESAF={
     ok:G=>dividaT()<G.divIni&&!(G.st.atrF||0),prog:G=>`dívida ${mi(dividaT())} (herdada ${mi(G.divIni)})${G.st.atrF?` · ${G.st.atrF} folha(s) atrasada(s) nesta temporada`:''}`},
   escada:{n:'Escalada',d:'Só para clubes das Séries C e D: o clube que hoje ninguém olha.',divs:['C','D'],
     obj:'Subir pelo menos duas divisões em 3 temporadas.',
-    ok:G=>DORD.indexOf(G.desaf.div0)-DORD.indexOf(meu().div)>=2,prog:G=>{const n=DORD.indexOf(G.desaf.div0)-DORD.indexOf(meu().div);return `${Math.max(0,n)} de 2 acessos · hoje na ${DIVS[meu().div].n}`}},
+    ok:G=>DORD.indexOf(G.desaf.div0)-DORD.indexOf(meu().div)>=2,okV:G=>DORD.indexOf(G.desaf.div0)-DORD.indexOf(meu().div)+(acessoGar()?1:0)>=2,prog:G=>{const n=DORD.indexOf(G.desaf.div0)-DORD.indexOf(meu().div),g=acessoGar();return `${Math.max(0,n+(g?1:0))} de 2 acessos${g?' (um garantido nesta temporada)':''} · hoje na ${DIVS[meu().div].n}`}},
   semBanco:{n:'Sem banco',d:'Nenhum banco empresta para o clube no mandato: nem pela aba Finanças, nem nas pautas.',
     obj:'Ao fim da 3ª temporada: dívida total menor que a metade da herdada.',
     ok:G=>dividaT()<G.divIni/2,prog:G=>`dívida ${mi(dividaT())} · meta: abaixo de ${mi(G.divIni/2)}`}};
@@ -49,8 +49,8 @@ function desafAplica(){const G=S.g,k=S.desafio;if(!k||!DESAF[k])return;G.desaf={
 const desafTxt=()=>{const G=S.g,D=DESAF[G.desaf.k];return D.prog(G)};
 function desafAvalia(res){const G=S.g,X=G.desaf;if(!X||X.ok!=null||G.mand!==1||G.temp<3)return;X.ok=!!DESAF[X.k].ok(G);X.ano=G.ano;
   res.desaf={n:DESAF[X.k].n,obj:DESAF[X.k].obj,ok:X.ok};if(X.ok){conq('desafio');ef({con:8,tor:5})}}
-function vDesaf(){const G=S.g,X=G.desaf;if(!X)return '';const D=DESAF[X.k];
-  return `<div class="pn" style="margin-bottom:14px"><h3>Desafio: ${esc(D.n)} <span>${X.ok==null?'até o fim da 3ª temporada':X.ok?'cumprido em '+X.ano:'não cumprido'}</span></h3><div class="li"><div class="t"><b>${esc(D.obj)}</b><span>${esc(D.prog(G))}</span></div>${bd(X.ok==null?(D.ok(G)?'no caminho':'em risco'):X.ok?'cumprido':'falhou',X.ok==null?(D.ok(G)?'ok':'er'):X.ok?'ok':'er')}</div></div>`}
+function vDesaf(){const G=S.g,X=G.desaf;if(!X)return '';const D=DESAF[X.k];const okL=(D.okV||D.ok)(G);
+  return `<div class="pn" style="margin-bottom:14px"><h3>Desafio: ${esc(D.n)} <span>${X.ok==null?'até o fim da 3ª temporada':X.ok?'cumprido em '+X.ano:'não cumprido'}</span></h3><div class="li"><div class="t"><b>${esc(D.obj)}</b><span>${esc(D.prog(G))}</span></div>${bd(X.ok==null?(okL?'no caminho':'em risco'):X.ok?'cumprido':'falhou',X.ok==null?(okL?'ok':'er'):X.ok?'ok':'er')}</div></div>`}
 
 /* ---------- recordes ---------- */
 const recG=()=>{const G=S.g;G.rec=G.rec||{crias:[],sa:0,seq:null,venda:null,pub:null,gol:null};return G.rec};

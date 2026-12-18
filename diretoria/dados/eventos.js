@@ -1,7 +1,7 @@
 'use strict';
 /* DIRETORIA · dados: eventos da semana (escolhas rápidas, sem fato escondido) e conquistas */
 const EVT=[
-  {id:'jornal',t:'O repórter da dívida',txt:'Um repórter pergunta, ao vivo, qual é o tamanho real da dívida do clube.',o:[
+  {id:'jornal',cond:()=>dividaT()>0,t:'O repórter da dívida',txt:'Um repórter pergunta, ao vivo, qual é o tamanho real da dívida do clube.',o:[
     {t:'Mostrar os números, com o plano de pagamento',ef:{con:3,cre:3,tor:-1},r:'A manchete foi dura, mas os conselheiros gostaram da transparência.'},
     {t:'"Está tudo sob controle"',ef:{con:-2},r:'Ninguém acreditou. A pergunta volta na próxima coletiva.'},
     {t:'Culpar a gestão anterior',ef:{tor:2,con:-3},r:'A torcida aplaudiu. Os conselheiros da antiga gestão, não.'}]},

@@ -21,8 +21,16 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.15.4',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.15.5',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.15.5',d:'18/12/2026',t:'Clube sem dívida',i:[
+    'Com a dívida zerada, o evento "O repórter da dívida" não aparece mais.',
+    'Assembleia de contas, pedido de afastamento e debate têm perguntas próprias para o clube sem dívida (como manter assim, por que guardar dinheiro, obra sem dívida para pagar).',
+    'Promessa de campanha sobre a dívida vira "seguir sem dívida" quando o clube não deve nada, e é cumprida se a dívida continuar zerada.',
+    'A conquista "A dívida pela metade" não é mais dada a quem herdou o clube sem dívida.',
+    'Proposta de SAF para clube sem dívida mostra "nenhuma" na dívida assumida.',
+    'Desafio Escalada: o acesso já garantido na temporada (campeão ou classificado no mata-mata) conta no progresso e tira o aviso "em risco".',
+  ]},
   {v:'1.15.4',d:'18/12/2026',t:'Fim do contrato no elenco pelo celular',i:[
     'A tabela de jogadores mostra até quando vai o contrato (coluna Até) também no celular, e dá para ordenar por ela.',
   ]},

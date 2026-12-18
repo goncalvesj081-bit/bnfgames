@@ -143,6 +143,9 @@ function pfAvanca(d){const G=S.g,P=pfDe(d);if(!P)return;const r=G.sem,F=DIVS[d].
     G.fix[d].push(P.ties.map(t=>[t.b,t.a]),P.ties.map(t=>[t.a,t.b]));P.f=0;return}
   if(P.f===0&&r===P.nG+2){P.ties.forEach(t=>{pfFecha(t);P.lv[t.w]=2});P.f=1}}
 /* situação do clube na série, para painel, avisos e metas */
+/* acesso já garantido na temporada em curso (antes da virada de divisão) */
+function acessoGar(){const G=S.g,d=meu().div,id=G.clube,M=mmDe(d),Q=qdDe(d),P=pfDe(d);if(DORD.indexOf(d)<=0)return false;
+  if(P&&P.f>=0)return (P.lv[id]||0)>=2;if(Q)return Q.f>=1&&(Q.lv[id]||0)>=2;if(M)return M.f>=0&&(M.lv[id]||0)>=5;return false}
 function situ(){const G=S.g,d=meu().div,id=G.clube,M=mmDe(d),t=G.tab[d][id],Q=qdDe(d),P=pfDe(d);
   if(P&&P.f>=0){const o=ordem(d),p=o.indexOf(id)+1,lv=P.lv[id]||0,n=o.length;if(lv===3)return {pos:p,n,txt:`${p}º lugar · acesso direto`};
     if(lv===2)return {pos:p,n,txt:`${p}º lugar · acesso no playoff`};if(lv===1)return P.f===0?{pos:p,n,txt:`${p}º lugar · playoff de acesso`}:{pos:p,n,txt:`${p}º lugar · eliminado no playoff`};return {pos:p,n,txt:p+'º lugar'}}
@@ -466,7 +469,7 @@ function fimTemporada(){const G=S.g;const res={ano:G.ano,div:meu().div,pos:posMe
   res.novaDiv=meu().div;res.subiu=DORD.indexOf(res.novaDiv)<DORD.indexOf(res.div);res.caiu=DORD.indexOf(res.novaDiv)>DORD.indexOf(res.div);res.campeao=res.pos===1;
   if(res.subiu){ef({con:15,tor:15,ves:5});conq('acesso')}if(res.caiu)ef({con:-20,tor:-15});if(res.campeao){conq(res.div==='A'?'titulo':'campeao')}
   if(res.novaDiv==='A')conq('elite');
-  if(!res.atr)conq('emdia');if(res.div1<=G.divIni/2)conq('metade');
+  if(!res.atr)conq('emdia');if(G.divIni>0&&res.div1<=G.divIni/2)conq('metade');
   promCobra(res);patBonus(res);safFimTemp(res);res.cont=G.cont?contSitu():null;contVaga(res);
   {const T0=G.tab[res.div]&&G.tab[res.div][G.clube];if(T0){res.pts=T0.p;res.der=T0.d;res.inv=T0.j>=10&&!T0.d}}
   res.contCamp=G.cont&&G.cont.camp===1?G.cont.c:null;res.mund=!!(G.mund&&G.mund.ano===G.ano&&G.mund.camp===1);res.mundTxt=G.mund&&G.mund.ano===G.ano?mundSitu():null;desafAvalia(res);
@@ -486,7 +489,7 @@ function novaTemporada(){const G=S.g;
   novaTemporadaFix();if(!G.dir)candDir();inicioMes();copaNova();contNova();safNovaTemp();planAbre();G.tecCand=null;G.metas=metasNovas();S.phase='car';save()}
 function reeleicao(){const G=S.g,pq=intencao(),C=G.camp||{b:0},O=G.opo||{f:35};
   const v=clamp(Math.round(pq+R(-12,12)),20,190);G.reel={v,c:200-v,ok:v>100,pq,camp:C.b,opo:O.f,cand:C.cand||null,prom:C.prom||null};
-  if(v>100){conq('reeleito');G.mand++;G.temp=0;if(C.prom)G.promC={k:C.prom,ano:G.ano+1};if(G.opo){G.opo.f=clamp(G.opo.f-15,0,100);G.opo.n=nomeP()}}
+  if(v>100){conq('reeleito');G.mand++;G.temp=0;if(C.prom)G.promC={k:C.prom,ano:G.ano+1,zero:C.promZ||0};if(G.opo){G.opo.f=clamp(G.opo.f-15,0,100);G.opo.n=nomeP()}}
   G.camp=null;return G.reel}
 /* ---------- política: oposição, assembleia de contas, pedido de afastamento e campanha ---------- */
 const opoNova=()=>({n:nomeP(),f:35});
@@ -513,10 +516,10 @@ function consNext(){const G=S.g,p=G.pop[0];if(!p||p.k!=='cons')return;
 /* campanha da reeleição */
 function campVisita(){const G=S.g,C=G.camp;if(!C||G.acts.visita)return;if(G.h<3){toast('Sem horas nesta semana.');return}G.h-=3;G.acts.visita=1;const g=Math.max(1,4-Math.floor(C.vis/2));C.vis++;C.b+=g;toast(`Conselheiros visitados: +${g} votos na pesquisa.`)}
 function campDebate(){const G=S.g,C=G.camp;if(!C||C.deb)return;C.deb=1;consAbre('debate')}
-function campProm(k){const G=S.g,C=G.camp;if(!C||C.prom||!PROMC.find(x=>x.k===k))return;C.prom=k;C.b+=6;toast('Promessa registrada: +6 votos. Ela será cobrada na próxima temporada.')}
+function campProm(k){const G=S.g,C=G.camp;if(!C||C.prom||!PROMC.find(x=>x.k===k))return;C.prom=k;C.promZ=dividaT()===0?1:0;C.b+=6;toast('Promessa registrada: +6 votos. Ela será cobrada na próxima temporada.')}
 function ptsReel(){const G=S.g,h=G.hist.slice(-3);if(!h.length)return 50;return G.ind.con*.5+G.ind.tor*.3+G.ind.cre*.2+h.filter(x=>x.subiu||x.campeao).length*8-h.filter(x=>x.caiu).length*12+h.reduce((s,x)=>s+(x.metas||[]).reduce((t,m)=>t+(m.ok?3:-3),0),0)+(dividaT()<h[0].div0?8:-8)}
 function intencao(){const G=S.g,O=G.opo||{f:35},C=G.camp||{b:0};return Math.round(100+(ptsReel()-50)*3+C.b-(O.f-40)*.8)}
 function promCobra(res){const G=S.g,P=G.promC;if(!P||P.ano!==G.ano)return;G.promC=null;const s=situ();
-  const ok=P.k==='folha'?!(G.st.atrF||0):P.k==='divida'?dividaT()<G.st.divIni:P.k==='joia'?!G.st.vendCria:s.pos<=Math.ceil(s.n/2);
-  res.promC={t:PROMC.find(x=>x.k===P.k).t,ok};ef(ok?{con:5,tor:2}:{con:-10,tor:-3});if(!ok&&G.opo)G.opo.f=clamp(G.opo.f+10,0,100)}
+  const ok=P.k==='folha'?!(G.st.atrF||0):P.k==='divida'?(dividaT()<G.st.divIni||dividaT()===0):P.k==='joia'?!G.st.vendCria:s.pos<=Math.ceil(s.n/2);
+  res.promC={t:promT(PROMC.find(x=>x.k===P.k),!!P.zero),ok};ef(ok?{con:5,tor:2}:{con:-10,tor:-3});if(!ok&&G.opo)G.opo.f=clamp(G.opo.f+10,0,100)}
 function fimJogo(mot){S.g.fimMot=mot;S.phase='fim';hallAdd();save()}
