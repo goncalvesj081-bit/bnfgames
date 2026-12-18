@@ -63,6 +63,7 @@ while(temps<N&&guard++<4000){s=await st();
     if(MODO==='bom'){for(const o of os)await A('patInv',o.id);const ok=os.filter(o=>!o.r).sort((a,b)=>b.v-a.v)[0];if(ok)await A('patAc',ok.id)}else await A('patAc',os.sort((a,b)=>b.v-a.v)[0].id)}
   /* técnico: uma sondagem por temporada; troca se achar um bem melhor e o caixa aguentar */
   if(MODO==='bom'&&Math.random()<.04){await A('tecBusca');const t=await p.evaluate(()=>{const G=__dir.S.g;const c=(G.tecCand||[]).sort((a,b)=>b.q-a.q)[0];return c&&c.q>=G.tec.q+1&&G.cx>G.tec.sal*6*3?c.id:null});if(t)await A('tecHire',t)}
+  for(const k of await p.evaluate(()=>__dir.S.g.agenda||[]))if(Math.random()<.5)await A('acao',k);
   if(Math.random()<.5)await A('acao','reuniao');
   if(Math.random()<.3)await A('acao','coletiva');
   /* obras: o bom investe quando o caixa cobre a obra e dois meses de folha */

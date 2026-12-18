@@ -122,6 +122,7 @@ gerais de finanças e governança.
 | `diretoria/dados/manual.js` | `MAN` (Manual do Dirigente, `mlink()`) e `QE` (perguntas da eleição) |
 | `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
+| `diretoria/dados/agenda.js` | `AGP` (compromissos da agenda: `k`, `t`, `d`, `h`, `custo`, `cond`, `uma`, `run(G)` → `{txt,e}`); três sorteados por semana em `agendaNova()` |
 | `diretoria/dados/conselho.js` | `CONS` (perguntas da assembleia de contas, da defesa no afastamento e do debate; opções com `q` 1/0/−1) e `PROMC` (promessas de campanha) |
 | `diretoria/motor.js` | Semana (`endWeek`), mês (`inicioMes`: receitas, juros, folha e parcelas), `pagar`, atrasos, jogos e tabela, pautas, ações, crédito, mercado, fim de temporada e reeleição |
 | `diretoria/mercado.js` | Vendas trazidas pelo diretor (`G.vendP`, `novaVenda`, `vendAprov` com revenda), patrocínio master negociado (`G.patOf`, `patOfertas`, `patInv`, `patNeg`, `patAceita`, `patBonus`) e técnico com perfil (`ESTT`, `estT()`, `buscaTec`, `contrataTec`) |
@@ -166,6 +167,9 @@ gerais de finanças e governança.
 - Placar: `placarF(fh,fw,neu,meLado)` aplica o estilo do técnico só no jogo do meu clube; `jogo()` e `placar2()` usam ela.
 - Entrevista e reunião: ganho encolhe com a repetição (`escala`, `G.entRec`, `G.reuRec`); a mesma pergunta só volta
   depois de 12 semanas (`G.entH`). As respostas aparecem embaralhadas (`sord`); a opção 0 do `ENTREV` é a melhor.
+- Agenda: fixas em `ACOES` (reunião, coletiva) e três de `AGP` em `G.agenda`, sorteadas em `agendaNova()` no `endWeek`,
+  sem repetir as da semana anterior; `uma` vale uma vez por temporada (`G.agU`). Eventos abertos pela agenda têm `ag:1` no `EVT`
+  e ficam fora do `spawnEv`. Na coletiva, a pergunta 'folha' também volta só depois de 4 semanas.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

@@ -21,8 +21,13 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.9.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.10.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.10.0',d:'18/12/2026',t:'Agenda viva e coletiva variada',i:[
+    'Agenda da semana: além da reunião com o elenco e da coletiva, três compromissos que mudam toda semana, conforme a situação do clube. São 16 ao todo: olheiro no interior, treinos da base (potencial mais preciso), estudo do adversário, negociação com credor, torcida organizada, rádio, ação social, patrocinadores, prefeitura, departamento médico, auditoria, homenagem aos ídolos, conselheiros indecisos, treino aberto e conversa com um titular insatisfeito.',
+    'Vários têm custo, risco ou uma escolha, e o resultado aparece num aviso.',
+    'Coletiva: dez perguntas novas (clássico, Copa do Brasil, continental, obra, patrocínio, oposição, estilo do técnico, ingresso, lesões e base). A pergunta da folha atrasada também respeita um intervalo, de 4 semanas.',
+  ]},
   {v:'1.9.0',d:'17/12/2026',t:'Clássicos, vendas, patrocínio, continentais e técnico',i:[
     'Clássicos: cada clube tem o seu rival (os clássicos conhecidos; sem par conhecido, o rival do mesmo estado). Clássico enche o estádio e mexe mais com a torcida; ganhar ou perder todos os clássicos da temporada pesa no Conselho.',
     'Vendas pelo diretor: na janela, ele traz as propostas pelos jogadores. Você aprova ou recusa. Pelas crias da base, dá para vender com 20% de uma revenda futura, recebendo menos agora.',
@@ -111,7 +116,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
-function postLoad(){if(S&&S.g&&!S.g.opo)S.g.opo=opoNova();if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
+function postLoad(){if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();if(S&&S.g&&!S.g.opo)S.g.opo=opoNova();if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
 
 /* ---------- som ---------- */
 let AC=null;

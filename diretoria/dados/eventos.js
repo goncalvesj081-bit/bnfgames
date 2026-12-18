@@ -88,4 +88,44 @@ const ENTREV=[
   {id:'torcida',cond:()=>true,t:()=>'Algum recado para a torcida?',o:()=>[
     {t:'Lotem o estádio no próximo jogo em casa.',ef:{tor:3},r:'Convite feito. A torcida respondeu bem.'},
     {t:'Obrigado pelo apoio. Peço paciência.',ef:{tor:1,con:1},r:'Morno, mas sem risco.'},
-    {t:'A torcida precisa apoiar mais e cobrar menos.',ef:{tor:-3,ves:2},r:'O elenco gostou da defesa. A arquibancada não perdoou.'}]}];
+    {t:'A torcida precisa apoiar mais e cobrar menos.',ef:{tor:-3,ves:2},r:'O elenco gostou da defesa. A arquibancada não perdoou.'}]},
+  {id:'classico',cond:G=>{const p=prox();return !!p&&classico(p.adv)},t:G=>`Semana de clássico contra o ${cl(prox().adv).n}. Qual é o recado?`,o:()=>[
+    {t:'Respeito ao rival e foco no jogo. Clássico se ganha em campo.',ef:{ves:2,con:1},r:'Sem provocação, sem manchete contra. O grupo entrou concentrado.'},
+    {t:'Eles vão sair de campo pequenos.',ef:{tor:4,ves:-1,con:-1},r:'A frase virou faixa na arquibancada e mural no vestiário do rival.'},
+    {t:'É um jogo como outro qualquer.',ef:{tor:-2},r:'Para a torcida, clássico nunca é jogo qualquer.'}]},
+  {id:'copa',cond:G=>!!copaProx(),t:()=>'Copa do Brasil ou campeonato: qual é a prioridade?',o:()=>[
+    {t:'As duas, com rodízio planejado pela comissão técnica.',ef:{con:1,ves:2},r:'Resposta de gestão. O elenco gostou de saber que todos vão jogar.'},
+    {t:'A copa paga mais: é nela que vamos com tudo.',ef:{tor:2,con:-1},r:'O Conselho lembrou que a meta da temporada é o campeonato.'},
+    {t:'O campeonato. A copa é para os reservas.',ef:{tor:-2,con:1},r:'A torcida não gostou de ouvir que a copa vale menos.'}]},
+  {id:'cont',cond:G=>!!(G.cont&&!G.cont.out&&G.cont.camp==null),t:G=>`O clube está na ${CONT[G.cont.c].n}. O elenco aguenta jogar tudo?`,o:()=>[
+    {t:'Vamos dosar: o departamento médico e a comissão definem quem joga.',ef:{ves:2,con:1},r:'O grupo gostou de ouvir que a saúde vem antes.'},
+    {t:'Aguenta. Quem está cansado que peça para sair.',ef:{tor:2,ves:-3},r:'Frase forte para a arquibancada, ruim para o vestiário.'},
+    {t:'Se precisar, contratamos.',ef:{tor:1,cre:-1},r:'O mercado anotou: o clube está disposto a gastar.'}]},
+  {id:'obra',cond:G=>!!G.obra,t:G=>G.obra?`A obra de ${OBRAS[G.obra.k].n.toLowerCase()} está no prazo?`:'A obra do clube ficou no prazo?',o:G=>[
+    {t:G.obra?`Está. Fica pronta na semana ${((G.obra.fim-1)%SEMT())+1}, e o custo já está nas contas.`:'Ficou, e dentro do custo previsto.',ef:{con:2,cre:1},r:'Prazo e custo ditos em público. O Conselho gostou.'},
+    {t:'Vai ficar pronta antes do previsto.',ef:{tor:2,con:-1},r:'Promessa de prazo menor é promessa que o jornal guarda.'},
+    {t:'Obra é assunto da engenharia.',ef:{con:-1},r:'Soou como quem não acompanha o que paga.'}]},
+  {id:'master',cond:G=>!G.pats.some(p=>/\(master\)/.test(p.n)||p.master),t:()=>'O clube está sem patrocinador na camisa. Por quê?',o:()=>[
+    {t:'Estamos avaliando propostas e investigando cada empresa antes de assinar.',ef:{con:2},r:'Cautela com patrocínio caiu bem depois de tantos casos de empresas problemáticas no futebol.'},
+    {t:'Vem um patrocínio gigante por aí.',ef:{tor:2,cre:-1},r:'Agora qualquer valor abaixo do "gigante" vai parecer derrota.'},
+    {t:'O mercado está difícil.',ef:{con:-1},r:'Verdade, mas soou como desculpa.'}]},
+  {id:'oposicao',cond:G=>!!(G.opo&&G.opo.f>=50),t:G=>`${G.opo.n}, da oposição, diz que o senhor não termina o mandato. O que responde?`,o:()=>[
+    {t:'Respondo com trabalho: as contas estão abertas a qualquer conselheiro.',ef:{con:3},r:'Sem briga e com transparência. A oposição perdeu o assunto.'},
+    {t:'A oposição só torce contra o clube.',ef:{tor:2,con:-3},run:G=>{G.opo.f=Math.min(100,G.opo.f+4);return 'oposição +4'},r:'A briga encheu os jornais e uniu a oposição.'},
+    {t:'Não comento política.',ef:{},r:'Ninguém ganhou nem perdeu.'}]},
+  {id:'estilo',cond:G=>G.tec&&G.tec.est&&G.tec.est!=='equil',t:G=>`Muita gente critica o estilo ${ESTT[G.tec.est].n.toLowerCase()} do técnico. Vai pedir mudança?`,o:()=>[
+    {t:'O estilo foi escolhido com critério. Avalio pelos resultados ao longo da temporada.',ef:{ves:2,con:1},r:'Respaldo com critério. O técnico agradeceu em particular.'},
+    {t:'Já pedi para ele mudar.',ef:{tor:2,ves:-3},r:'O técnico soube pela imprensa que o presidente interfere no time.'},
+    {t:'Futebol bonito não paga conta.',ef:{tor:-2,cre:1},r:'Frase de gestor, mas a torcida quer espetáculo.'}]},
+  {id:'ingresso',cond:G=>G.preco>=60,t:G=>`O ingresso está a R$ ${G.preco}. Não está caro para o torcedor?`,o:()=>[
+    {t:'Temos meia-entrada, sócio com desconto e setores populares. O preço médio é outro.',ef:{con:1,tor:1},r:'Explicação com números. Parte da torcida entendeu.'},
+    {t:'Quem quer ver o time paga.',ef:{tor:-4,cre:1},r:'A frase rodou as redes sociais o dia inteiro.'},
+    {t:'Vamos estudar uma redução.',ef:{tor:2,con:-1},r:'Agora a torcida espera a redução.'}]},
+  {id:'lesao',cond:G=>G.ele.filter(j=>j.les).length>=3,t:G=>`São ${G.ele.filter(j=>j.les).length} lesionados. O departamento médico falhou?`,o:()=>[
+    {t:'Vamos analisar carga de treino e calendário com o departamento médico, e mostrar o que mudar.',ef:{ves:2,con:1},r:'Resposta técnica. O elenco gostou de ver o problema tratado.'},
+    {t:'É azar. Acontece.',ef:{con:-1},r:'Ninguém acreditou que três ou mais lesões sejam só azar.'},
+    {t:'Vou trocar o departamento médico inteiro.',ef:{tor:1,ves:-2},r:'Os médicos souberam pela imprensa.'}]},
+  {id:'base',cond:G=>(G.baseLvl||0)>=1||G.ele.some(j=>j.cria),t:()=>'O investimento na base vai dar retorno quando?',o:()=>[
+    {t:'Base é prazo longo: em duas ou três temporadas, garotos no time e vendas com revenda.',ef:{con:2,tor:1},r:'Horizonte claro e realista.'},
+    {t:'Já na próxima janela vamos vender alguém caro.',ef:{cre:1,tor:-2},r:'A torcida não gostou de ver a base tratada como vitrine.'},
+    {t:'Não sei, depende dos garotos.',ef:{con:-1},r:'Sincero, mas soou sem plano.'}]}];

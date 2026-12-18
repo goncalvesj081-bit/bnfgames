@@ -44,11 +44,11 @@ function mkJog(ovr,ida,pos,base){const j={id:'j'+(S.g.nid++),n:nomeP(),pos:pos||
 function evMarca(j,y){if(!j.cria)return;j.ev=j.ev||[];const L=j.ev[j.ev.length-1];if(L&&L[0]===y)L[1]=j.ovr;else j.ev.push([y,j.ovr]);if(j.ev.length>20)j.ev=j.ev.slice(-20)}
 /* potencial: teto escondido dos jovens (até 23 anos). O jogo mostra só uma faixa provável. */
 function potNovo(ovr,ida,base){if(ida>23)return 0;return Math.min(92,Math.round(ovr+(base?RI(4,20)+(S.g.baseLvl||0)*2:RI(0,10)*(24-ida)/6)))}
-function potFaixa(j){if(!j.pot)return null;const G=S.g,w=Math.max(2,9-(G.baseLvl||0)*1.5-(G.dir?G.dir.faro-1:0)|0),a=hashS(String(j.id))%(w+1);let lo=j.pot-a,hi=j.pot+w-a;lo=Math.max(lo,j.ovr);hi=Math.min(92,Math.max(hi,lo));return [lo,hi]}
+function potFaixa(j){if(!j.pot)return null;const G=S.g,w=Math.max(2,9-(G.baseLvl||0)*1.5-(G.dir?G.dir.faro-1:0)|0),ww=j.obs?Math.max(1,w-3):w,a=hashS(String(j.id))%(ww+1);let lo=j.pot-a,hi=j.pot+ww-a;lo=Math.max(lo,j.ovr);hi=Math.min(92,Math.max(hi,lo));return [lo,hi]}
 const potSort=j=>{const f=potFaixa(j);return f?(f[0]+f[1])/2:j.ovr};
 function mkElenco(f){const e=[];POSL.forEach((p,i)=>{e.push(mkJog(clamp(f+R(-7,5),40,85),RI(21,33),p))});
   for(let i=0;i<3;i++)e.push(mkJog(f+R(-5,1),RI(17,19),pick(['MEI','ATA','LAT','ZAG']),true));return e}
-function forca(){const G=S.g,ps=G.ele.map(p=>p.les&&hashS(p.id+G.abs)%2?p.ovr*.5:p.ovr).sort((a,b)=>b-a).slice(0,11);return avg(ps)+G.tec.q*.6+(G.ind.ves-50)/20-3+((G.obras||{}).ct||0)}
+function forca(){const G=S.g,ps=G.ele.map(p=>p.les&&hashS(p.id+G.abs)%2?p.ovr*.5:p.ovr).sort((a,b)=>b-a).slice(0,11);return avg(ps)+G.tec.q*.6+(G.ind.ves-50)/20-3+((G.obras||{}).ct||0)+(G.estudo===G.abs?1.5:0)}
 const nivelDiv=()=>avg(S.g.clubs.filter(c=>c.div===meu().div&&c.id!==S.g.clube).map(c=>c.f));
 
 /* ---------- novo jogo ---------- */
@@ -57,7 +57,7 @@ function newGame(){const st=UI.setup;
 function startMandato(){const id=S.escolha,G=S.g={ano:2027,abs:1,sem:1,mand:1,temp:1,h:HSEM,clube:id,nid:1,clubs:CLUBES.map(c=>Object.assign({},c)),
   ele:[],tec:{n:nomeP(),q:2,sal:15e4,fim:2028},cx:0,divs:[],pats:[],soc:0,preco:40,antecip:0,baseLvl:0,obras:{},obra:null,prom:null,salAdj:1,opex:0,
   ind:{con:55,tor:50,ves:55,cre:40},pz:[],pautas:[],fut:[],msgs:[],dia:[],pop:[],hist:[],conq:{},merc:[],res:[],tab:{},fix:{},
-  st:{mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:0},used:{},acts:{},fimMot:null,propina:0,opo:null,camp:null,promC:null,consH:[],vendP:[],patOf:null,tecCand:null,cont:null,contProx:null};G.tec.est='equil';G.opo=opoNova();
+  st:{mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:0},used:{},acts:{},fimMot:null,propina:0,opo:null,camp:null,promC:null,consH:[],vendP:[],patOf:null,tecCand:null,cont:null,contProx:null,agenda:null,agU:{}};G.tec.est='equil';G.opo=opoNova();
   const c=cl(id),D=DIVS[c.div],por=c.por;
   G.soc=Math.round(SOCB[por-1]*D.soc);G.pats.push({n:pick(['Construtora Horizonte','Banco Regional','Rede Bom Preço','Grupo Atlântico'])+' (master)',v:Math.round(D.pat*(.6+.2*por)/1e4)*1e4,fim:G.abs+76});
   G.preco=[20,30,40,60,80][clamp(DORD.length-1-DORD.indexOf(c.div)+(por>=4?1:0),0,4)];
@@ -210,7 +210,7 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   /* propostas por jogadores à venda */
   G.ele.filter(j=>j.venda).forEach(j=>{if(chance(.55)){const v=Math.round(valOf(j.ovr,j.ida)*R(.65,1.2)/1e5)*1e5;G.pop.push({k:'oferta',j:j.id,v,cl:pick(G.clubs.filter(c=>c.id!==G.clube&&DORD.indexOf(c.div)<=DORD.indexOf(meu().div)+1)).id})}});
   serieSnap();
-  G.abs++;G.sem++;G.h=HSEM;G.acts={};
+  G.abs++;G.sem++;G.h=HSEM;G.acts={};agendaNova();
   if(G.sem<=SEMT()&&(G.sem-1)%4===0)inicioMes();
   G.fut.filter(f=>f.abs<=G.abs).forEach(f=>{const r=FUT[f.k]&&FUT[f.k](f.d);if(r)G.pop.push({k:'info',t:r.t,txt:r.txt,e:r.e})});
   G.fut=G.fut.filter(f=>f.abs>G.abs);
@@ -244,16 +244,20 @@ function perderPauta(c){const T=PAUTA[c.k],r=T.perder?T.perder(c):{txt:'O prazo 
   S.g.pz=S.g.pz.filter(z=>!(z.tp==='pauta'&&z.ref===c.id));msg('Secretaria','O prazo da pauta "'+T.nome+'" passou sem decisão.');dia('Pauta sem decisão: '+T.nome+'.')}
 
 /* ---------- eventos ---------- */
-function spawnEv(){const G=S.g,ok=EVT.filter(e=>(!G.used['e_'+e.id]||(!e.once&&G.abs-G.used['e_'+e.id]>=20))&&(!e.cond||e.cond(G)));if(!ok.length)return;const e=pick(ok);G.used['e_'+e.id]=G.abs;G.pop.push({k:'ev',id:e.id})}
+function spawnEv(){const G=S.g,ok=EVT.filter(e=>!e.ag&&(!G.used['e_'+e.id]||(!e.once&&G.abs-G.used['e_'+e.id]>=20))&&(!e.cond||e.cond(G)));if(!ok.length)return;const e=pick(ok);G.used['e_'+e.id]=G.abs;G.pop.push({k:'ev',id:e.id})}
 function evChoose(i){const G=S.g,p=G.pop[0],e=EVT.find(x=>x.id===p.id),o=e.o[i];if(p.ch!=null)return;p.ch=i;const r=o.run?o.run(G):null;p.r=(r&&r.txt)||o.r;p.e=ef(o.ef);if(r&&r.e)p.e=(p.e?p.e+' · ':'')+r.e}
 
 /* ---------- ações da semana ---------- */
 const ACOES=[
   {k:'reuniao',t:'Reunião com o elenco',h:2,d:'Vestiário +4. Uma vez por semana; feita toda semana, rende menos.',run:()=>{const G=S.g,n=(G.reuRec=(G.reuRec||[]).filter(a=>G.abs-a<4)).length;G.reuRec.push(G.abs);return {txt:n?'O grupo já ouviu o discurso.':'',e:ef({ves:[4,2,1,0][Math.min(n,3)]})}}},
   {k:'coletiva',t:'Entrevista coletiva',h:1,d:'Três perguntas dos repórteres. Você escolhe as respostas.',run:()=>{entrevista();return {}}},
-  {k:'patroc',t:'Visitar empresas da cidade',h:3,d:'Chance de um patrocínio menor.',run:()=>{const G=S.g;if(chance(.18+G.ind.tor/400)){const v=Math.max(2000,Math.round(R(4,12)*(DIVS[meu().div].pat*(.6+.2*porMeu())/5e5))*1e4);G.pats.push({n:pick(['Rede Bom Preço','Auto Center Avenida','Farmácias Saúde+','Faculdade Horizonte','Padaria Trigo de Ouro'])+' (manga)',v,fim:G.abs+38});return {txt:'Fechou um patrocínio de manga.',e:'+'+mi(v)+'/mês'}}return {txt:'Muito cafezinho e nenhuma assinatura. Desta vez.'}}},
-  {k:'base',t:'Acompanhar a base',h:2,d:'Vestiário +1, conhece as joias.',run:()=>{const G=S.g,j=G.ele.filter(x=>x.base).sort((a,b)=>b.ovr-a.ovr)[0];return {txt:j?`O treinador do sub-20 fala bem de ${j.n} (${j.pos}, ${j.ida} anos).`:'A base está vazia.',e:ef({ves:1})}}}];
-function acao(k){const G=S.g,A=ACOES.find(x=>x.k===k);if(!A||G.acts[k])return;if(G.h<A.h){toast('Sem horas nesta semana.');return}G.h-=A.h;G.acts[k]=1;const r=A.run()||{},t=(r.txt?r.txt+' ':'')+(r.e||'');if(t)toast(t)}
+  ];
+/* compromissos da semana: 3 sorteados entre os que cabem na situação, sem repetir os da semana anterior */
+function agendaNova(){const G=S.g;G.agU=G.agU||{};const prev=G.agenda||[];let ok=AGP.filter(a=>a.cond(G)&&!(a.uma&&G.agU[a.k]===G.ano)&&!prev.includes(a.k));if(ok.length<3)ok=AGP.filter(a=>a.cond(G)&&!(a.uma&&G.agU[a.k]===G.ano));G.agenda=shuffle(ok.map(a=>a.k)).slice(0,3)}
+function acao(k){const G=S.g,fx=ACOES.find(x=>x.k===k),A=fx||((G.agenda||[]).includes(k)&&AGP.find(x=>x.k===k));if(!A||G.acts[k])return;if(G.h<A.h){toast('Sem horas nesta semana.');return}
+  const c=A.custo?A.custo(G):0;if(c&&G.cx<c){toast('Caixa insuficiente.');return}if(c){G.cx-=c;G.st.desp+=c;G.st.mov.push([G.abs,-c])}
+  G.h-=A.h;G.acts[k]=1;if(A.uma){G.agU=G.agU||{};G.agU[k]=G.ano}const r=A.run(G)||{};
+  if(fx){const t=(r.txt?r.txt+' ':'')+(r.e||'');if(t)toast(t)}else if(r.txt)G.pop.unshift({k:'info',t:A.t,txt:r.txt,e:[r.e,c?'−'+mi(c):''].filter(Boolean).join(' · ')})}
 
 /* ---------- finanças ---------- */
 const limiteCred=()=>Math.round(S.g.ind.cre/40*recM()*1.2/1e5)*1e5;
@@ -336,7 +340,7 @@ function semanaObra(){const G=S.g,o=G.obra;if(!o||o.fim>G.abs)return;G.obra=null
 /* repetição cansa: só os ganhos encolhem; as perdas valem inteiras */
 const escala=(o,f)=>{if(!o)return o;const r={};Object.keys(o).forEach(k=>{r[k]=o[k]>0?Math.round(o[k]*f):o[k]});return r};
 function entrevista(){const G=S.g;G.entH=G.entH||{};G.entRec=(G.entRec||[]).filter(a=>G.abs-a<6);const rec=G.entRec.length;G.entRec.push(G.abs);
-  const ok=ENTREV.filter(q=>q.cond(G)&&(q.id==='folha'||!G.entH[q.id]||G.abs-G.entH[q.id]>=12)),pri=['folha','tec','fase','arb'];
+  const ok=ENTREV.filter(q=>q.cond(G)&&(!G.entH[q.id]||G.abs-G.entH[q.id]>=(q.id==='folha'?4:12))),pri=['folha','tec','fase','arb'];
   const a=ok.filter(q=>pri.includes(q.id)).sort((x,y)=>pri.indexOf(x.id)-pri.indexOf(y.id)),b=shuffle(ok.filter(q=>!pri.includes(q.id)));
   const qs=a.concat(b).slice(0,3).map(q=>({id:q.id,rep:pick(REPORT)}));qs.forEach(q=>G.entH[q.id]=G.abs);
   if(!qs.length){toast('Os repórteres não têm pergunta nova. Sem coletiva nesta semana.');return}
