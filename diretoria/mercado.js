@@ -60,4 +60,4 @@ function buscaTec(){const G=S.g;if(G.h<2){toast('Sem horas nesta semana.');retur
   G.tecCand=[0,1,2].map(()=>{const q=Math.round(R(1.5,4.6)*2)/2,est=pick(Object.keys(ESTT));return {id:'t'+(G.nid++),n:nomeP(),q,est,sal:Math.max(2e4,Math.round(r*.035*Math.pow(q/2.5,1.6)/1000)*1000),fim:G.ano+RI(1,2)}});snd()}
 function contrataTec(id){const G=S.g,c=(G.tecCand||[]).find(x=>x.id===id);if(!c)return;const m=multaTec();if(G.cx<m){toast('Caixa insuficiente para a multa do técnico atual.');return}
   G.cx-=m;G.st.desp+=m;G.st.mov.push([G.abs,-m]);dia(`${G.tec.n} foi demitido (multa de ${mi(m)}). ${c.n} assume.`);
-  G.tec={n:c.n,q:c.q,sal:c.sal,fim:c.fim,est:c.est};G.tecCand=null;ef({ves:-2,tor:1});snd('ok');toast(c.n+' é o novo técnico.')}
+  notic(7,`${c.n} é o novo técnico do ${meu().n}`,`${G.tec.n} sai com multa de ${mi(m)}`);G.tec={n:c.n,q:c.q,sal:c.sal,fim:c.fim,est:c.est};G.tecCand=null;ef({ves:-2,tor:1});snd('ok');toast(c.n+' é o novo técnico.')}

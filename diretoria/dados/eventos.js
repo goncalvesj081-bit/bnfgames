@@ -33,6 +33,8 @@ const EVT=[
 ];
 const CONQ=[
   {id:'copa',n:'Copa do Brasil',d:'Ganhou a Copa do Brasil.'},
+  {id:'mundial',n:'Mundo',d:'Ganhou o Mundial de Clubes.'},
+  {id:'desafio',n:'Desafio',d:'Cumpriu um modo desafio.'},
   {id:'liberta',n:'América',d:'Ganhou a Libertadores.'},
   {id:'sula',n:'Continental',d:'Ganhou a Sul-Americana.'},
   {id:'quitou',n:'Uma a menos',d:'Quitou uma dívida inteira.'},
@@ -89,7 +91,7 @@ const ENTREV=[
     {t:'Lotem o estádio no próximo jogo em casa.',ef:{tor:3},r:'Convite feito. A torcida respondeu bem.'},
     {t:'Obrigado pelo apoio. Peço paciência.',ef:{tor:1,con:1},r:'Morno, mas sem risco.'},
     {t:'A torcida precisa apoiar mais e cobrar menos.',ef:{tor:-3,ves:2},r:'O elenco gostou da defesa. A arquibancada não perdoou.'}]},
-  {id:'classico',cond:G=>{const p=prox();return !!p&&classico(p.adv)},t:G=>`Semana de clássico contra o ${cl(prox().adv).n}. Qual é o recado?`,o:()=>[
+  {id:'classico',cond:G=>{const p=prox();return !!p&&classico(p.adv)},t:G=>{const p=prox();return p?`Semana de clássico contra o ${cl(p.adv).n}. Qual é o recado?`:'Semana de clássico. Qual é o recado?'},o:()=>[
     {t:'Respeito ao rival e foco no jogo. Clássico se ganha em campo.',ef:{ves:2,con:1},r:'Sem provocação, sem manchete contra. O grupo entrou concentrado.'},
     {t:'Eles vão sair de campo pequenos.',ef:{tor:4,ves:-1,con:-1},r:'A frase virou faixa na arquibancada e mural no vestiário do rival.'},
     {t:'É um jogo como outro qualquer.',ef:{tor:-2},r:'Para a torcida, clássico nunca é jogo qualquer.'}]},

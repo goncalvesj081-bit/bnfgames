@@ -21,8 +21,16 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.13.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.14.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.14.0',d:'18/12/2026',t:'Manchetes, desafios, galeria e ambições',i:[
+    'O Apito: três manchetes por semana no Painel, a partir do que aconteceu (jogos, clássicos, vendas, reforços, atrasos, Conselho, obras). Jornal fictício.',
+    'Modo desafio na candidatura: Terra arrasada (dívida 2,5 vezes maior e folha em aberto), Escalada (subir duas divisões com clube da C ou da D) e Sem banco. Avaliado no fim do 1º mandato.',
+    'Galeria do clube (aba Clube): sala de troféus, recordes da gestão (maior venda, público, goleada, sequência de vitórias, pontos) e crias da base vendidas.',
+    'Ambições: 12 metas de longo prazo para quem já arrumou a casa (tetra, campanha invicta, 90 pontos, tríplice coroa, tri da América, Mundial, mar de sócios, venda do século e outras). Cada uma vale Conselho +5 e torcida +5.',
+    'Mundial de Clubes para o campeão da Libertadores: semifinal na semana 39 e final na 40, em campo neutro, contra clubes fictícios (formato do jogo).',
+    'Galeria de presidentes na capa e no fim do mandato, guardada no aparelho.',
+    'Corrigido: no resumo da semana, o placar de jogo fora de casa aparecia invertido.']},
   {v:'1.13.0',d:'18/12/2026',t:'Amortizar e aplicar',i:[
     'Finanças: dá para amortizar parte de uma dívida, sem precisar quitar tudo. A parcela continua a mesma, e os juros do mês seguinte já caem.',
     'Aplicação financeira: rende 0,8% ao mês, com carência de 4 semanas (resgatar antes perde o rendimento). Rende menos que a dívida dos bancos: pagar dívida cara costuma valer mais.',
@@ -136,7 +144,9 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
-function postLoad(){if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();if(S&&S.g&&!S.g.opo)S.g.opo=opoNova();if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
+function postLoad(){if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();
+  /* 1.14: taças continentais de saves antigos, para a galeria e as ambições */
+  if(S&&S.g&&S.g.hist)S.g.hist.forEach(r=>{if(r.contCamp===undefined&&r.cont){const m=/^Campeão da (Libertadores|Sul-Americana)/.exec(r.cont);r.contCamp=m?(m[1]==='Libertadores'?'lib':'sul'):null}});if(S&&S.g&&!S.g.opo)S.g.opo=opoNova();if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
 
 /* ---------- som ---------- */
 let AC=null;

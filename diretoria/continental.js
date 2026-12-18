@@ -41,7 +41,7 @@ function contSemana(){const G=S.g,C=G.cont;if(!C||C.out||C.camp!=null)return nul
     return {nos,eles,adv:o,casa,rot:`${K.n} · fase de grupos · jogo ${i+1} de 6`,st:contSitu()}}
   const F=CKO[C.fase],li=F.w.indexOf(G.sem);if(li<0)return null;const casa=F.neutro?false:li===1,[nos,eles]=placarExt(casa,C.ko.f,!!F.neutro);C.ko.j.push([nos,eles]);
   let agg=null;if(li===F.w.length-1){const gn=C.ko.j.reduce((s,x)=>s+x[0],0),ge=C.ko.j.reduce((s,x)=>s+x[1],0),pen=gn===ge,pas=pen?chance(.5):gn>ge;agg={nos:gn,eles:ge,pen,pas,unico:F.w.length===1};
-    if(F.neutro){C.camp=pas?1:0;contPaga(pas?K.camp:K.vice,`${K.n}: prêmio de ${pas?'campeão':'vice'}`);if(pas){ef({con:12,tor:12,ves:5});conq(C.c==='lib'?'liberta':'sula')}else ef({tor:2})}
+    if(F.neutro){C.camp=pas?1:0;contPaga(pas?K.camp:K.vice,`${K.n}: prêmio de ${pas?'campeão':'vice'}`);if(pas){ef({con:12,tor:12,ves:5});conq(C.c==='lib'?'liberta':'sula');if(C.c==='lib')mundNova()}else ef({tor:2})}
     else if(pas){C.fase++;C.lv=C.fase;C.ko=contKo(C.fase);contPaga(K.ko[C.fase],`${K.n}: classificação à ${CKO[C.fase].n.toLowerCase()}`);ef({tor:2,con:1})}
     else{C.out=F.n==='Semifinal'?'na semifinal':F.n==='Quartas de final'?'nas quartas de final':'nas oitavas de final';ef({tor:-2})}}
   return {nos,eles,adv:(agg&&agg.pas&&!F.neutro?C.hko:C.ko),casa:F.neutro?null:casa,rot:`${K.n} · ${F.n}${F.w.length>1?(li?' · volta':' · ida'):''}`,st:contSitu(),agg}}

@@ -177,3 +177,7 @@ svg.gr{width:100%;max-width:100%;height:auto;display:block;touch-action:pan-y}
 .smh{display:flex;flex-direction:column;font-size:13px;padding:0 4px 4px}.smh span{color:var(--mu);font-size:12px}.smh span b{color:var(--tx)}
 .gr .band{fill:#257de0;fill-opacity:.12}
 .lgd i.band{height:10px;background:rgba(37,125,224,.18)}
+
+/* jornal e galeria */
+.jornal .mch1{font-family:var(--cond);font-size:22px;font-weight:700;line-height:1.2;margin-bottom:2px}.jornal .mch2{font-size:14.5px;font-weight:600;padding-top:8px;margin-top:8px;border-top:1px solid var(--ln2)}
+.trof{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.trof .tr1{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px;border:1px solid var(--ln2);border-radius:8px;background:var(--go2)}.trof .tr1 span:first-child{font-size:26px}

@@ -76,12 +76,12 @@ emprest:{nome:'Dinheiro para a folha',quem:'Financeiro',prazo:2,cond:G=>aperto()
   intro:c=>`A folha está chegando e o caixa não cobre. Duas portas: o <b>Banco Meridional</b> empresta ${mi(c.v.P)} a ${f1(c.v.j*100)}% ao mês em 12 parcelas; ou a emissora <b>antecipa quatro meses de cota de TV</b> (${mi(c.v.tv*4)}) com desconto de ${Math.round(c.v.d*100)}%.`,
   inv:[{k:'fin',q:'Pedir ao financeiro a taxa mensal equivalente de cada opção',quem:'Financeiro',h:2,a:c=>`"Banco: ${f1(c.v.j*100)}% ao mês, custo total de ${mi(parcela(c.v.P,c.v.j,12)*12-c.v.P)}. Antecipação: equivale a ${f1(c.v.ja*100)}% ao mês, custo de ${mi(c.v.tv*4*c.v.d)}, e quatro meses sem TV."`},
        {k:'flx',q:'Projetar o caixa dos próximos meses',quem:'Financeiro',h:1,a:c=>`"Sem a TV por quatro meses, a receita recorrente cai de ${mi(recM())} para ${mi(recM()-c.v.tv)} por mês. Com o banco, a parcela é de ${mi(parcela(c.v.P,c.v.j,12))}."`}],
-  ops:c=>[{k:'ban',t:'Empréstimo no banco',d:mi(c.v.P)+' em 12x'},{k:'ant',t:'Antecipar a cota de TV',d:'+'+mi(c.v.tv*4*(1-c.v.d))+' agora'},{k:'seg',t:'Segurar os fornecedores e pagar o que der',d:'Crédito −8'}],
-  q(c,k){if(k==='seg')return .2;const b=c.v.j<=c.v.ja?'ban':'ant';return k===b?1:Math.abs(c.v.j-c.v.ja)<.004?.8:.4},
+  ops:c=>[{k:'ban',t:'Empréstimo no banco',d:mi(c.v.P)+' em 12x'},{k:'ant',t:'Antecipar a cota de TV',d:'+'+mi(c.v.tv*4*(1-c.v.d))+' agora'},{k:'seg',t:'Segurar os fornecedores e pagar o que der',d:'Crédito −8'}].filter(o=>o.k!=='ban'||!semBanco()),
+  q(c,k){if(k==='seg')return .2;if(semBanco())return k==='ant'?1:.2;const b=c.v.j<=c.v.ja?'ban':'ant';return k===b?1:Math.abs(c.v.j-c.v.ja)<.004?.8:.4},
   run(c,k){const G=S.g;if(k==='seg')return {txt:'Os fornecedores ficaram sem receber. A notícia corre.',e:ef({cre:-8,con:-2})};
     if(k==='ban'){addDiv('Empréstimo da folha',c.v.P,c.v.j,parcela(c.v.P,c.v.j,12),'emp');G.cx+=c.v.P;return {txt:`Entraram ${mi(c.v.P)}. Parcela de ${mi(parcela(c.v.P,c.v.j,12))} a partir do próximo mês.`}}
     const v=c.v.tv*4*(1-c.v.d);G.cx+=v;G.antecip+=4;return {txt:`Entraram ${mi(v)}. As próximas quatro cotas de TV já estão gastas.`}},
-  why:c=>`Comparando na mesma régua: banco a ${f1(c.v.j*100)}% ao mês contra antecipação equivalente a ${f1(c.v.ja*100)}% ao mês. A mais barata era <b>${c.v.j<=c.v.ja?'o banco':'a antecipação'}</b>. Segurar fornecedores parece grátis, mas custa crédito, que encarece tudo depois.`,
+  why:c=>semBanco()?`No desafio Sem banco, a antecipação era a única entrada de dinheiro. Ela custa o equivalente a ${f1(c.v.ja*100)}% ao mês e deixa quatro meses sem TV; segurar fornecedores parece grátis, mas custa crédito, que encarece tudo depois.`:`Comparando na mesma régua: banco a ${f1(c.v.j*100)}% ao mês contra antecipação equivalente a ${f1(c.v.ja*100)}% ao mês. A mais barata era <b>${c.v.j<=c.v.ja?'o banco':'a antecipação'}</b>. Segurar fornecedores parece grátis, mas custa crédito, que encarece tudo depois.`,
   perder:()=>({txt:'Sem decisão, nenhuma das ofertas ficou de pé.'})},
 
 trabalhista:{nome:'Ex-jogador cobra na Justiça',quem:'Jurídico',prazo:3,m:['trab','valoresp'],
