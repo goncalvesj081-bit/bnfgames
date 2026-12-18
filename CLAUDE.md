@@ -143,6 +143,9 @@ gerais de finanças e governança.
   `G.mm` (`f` fase, `ties`, `po` playoff, `lv` fase alcançada). As partidas do mata-mata
   entram no `G.fix` semana a semana (`mmAvanca`). Use `classif(d)` (não `ordem`) para a
   classificação final, `situ()` para a situação do clube e `rotRod()` para o rótulo da rodada.
+- Série C no formato real de 2027 (`DIVS.C.qd`): primeira fase em turno único, quadrangulares (1º-4º-5º-8º e 2º-3º-6º-7º) e final.
+  Estado em `G.qd[d]` (`f`: −1 1ª fase, 0 quadrangular, 1 final, 2 fim; `grp`, `qt`, `fin`, `lv`, `seed`), avançado por
+  `qdAvanca`. Rebaixados por `caiDe(d)`: 2 enquanto a C não chega a 28 clubes, depois 6 (a conferir). A D fica em 16 grupos (`grp.ng`).
 - Diretor de futebol: o presidente não contrata jogador direto. Contrata o diretor (`G.cand`,
   `G.dir`: `faro`, `est` em `ESTILOS`, `eti` escondida até as referências), define o orçamento
   (`G.dirOrc`, `ORC`) e aprova ou veta os reforços (`G.props`, gerados em `semanaDir` durante a

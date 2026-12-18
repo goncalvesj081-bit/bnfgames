@@ -21,8 +21,13 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.10.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.11.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.11.0',d:'18/12/2026',t:'Série C no formato real',i:[
+    'Série C como a de 2027: primeira fase em turno único; os 8 primeiros vão a dois quadrangulares (1º, 4º, 5º e 8º; 2º, 3º, 6º e 7º) em turno e returno.',
+    'Sobem os 2 primeiros de cada quadrangular, e os líderes decidem o título numa final de ida e volta.',
+    'Caem só os 2 últimos da primeira fase, enquanto a Série C cresce para 28 clubes. Depois disso, o jogo rebaixa 6 por temporada (a conferir).',
+    'Tabela da Série C com a final, os quadrangulares e a primeira fase; metas do Conselho com a vaga no quadrangular.']},
   {v:'1.10.0',d:'18/12/2026',t:'Agenda viva e coletiva variada',i:[
     'Agenda da semana: além da reunião com o elenco e da coletiva, três compromissos que mudam toda semana, conforme a situação do clube. São 16 ao todo: olheiro no interior, treinos da base (potencial mais preciso), estudo do adversário, negociação com credor, torcida organizada, rádio, ação social, patrocinadores, prefeitura, departamento médico, auditoria, homenagem aos ídolos, conselheiros indecisos, treino aberto e conversa com um titular insatisfeito.',
     'Vários têm custo, risco ou uma escolha, e o resultado aparece num aviso.',
