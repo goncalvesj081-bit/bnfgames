@@ -301,7 +301,12 @@ function render(){let h='';
   if(UI.man)h+=vDrawer();if(UI.modal==='news')h+=vNews();if(UI.modal==='confirm'||UI.modal==='ren')h+=vConfirm();
   if(UI.toast)h+=`<div class="toast">${esc(UI.toast)}</div>`;
   const fa=document.activeElement,fid=fa&&fa.dataset?fa.dataset.in:null,pos=fa&&fa.selectionStart;
-  $.innerHTML=h;document.body.classList.toggle('dark',UI.screen==='cover'||(S&&S.phase==='fim'&&UI.screen==='game'));
+  /* barras com rolagem lateral (abas e indicadores no celular) mantêm a posição entre renders */
+  const hsc=['.nav','.ibar'].map(q=>{const e=$.querySelector(q);return e?[e.scrollLeft,e.scrollTop]:[0,0]});
+  $.innerHTML=h;
+  ['.nav','.ibar'].forEach((q,i)=>{const e=$.querySelector(q);if(e){e.scrollLeft=hsc[i][0];e.scrollTop=hsc[i][1]}});
+  {const nv=$.querySelector('.nav'),on=nv&&nv.querySelector('button.on');if(on&&nv.scrollWidth>nv.clientWidth+2){const a=nv.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.right>a.right)nv.scrollLeft+=b.right-a.right+8;else if(b.left<a.left)nv.scrollLeft-=a.left-b.left+8}}
+  document.body.classList.toggle('dark',UI.screen==='cover'||(S&&S.phase==='fim'&&UI.screen==='game'));
   if(fid){const t=$.querySelector(`[data-in="${fid}"]`);if(t){t.focus();try{t.selectionStart=t.selectionEnd=pos}catch(e){}}}}
 
 /* ---------- ações ---------- */
