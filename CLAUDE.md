@@ -136,9 +136,12 @@ gerais de finanças e governança.
   `data-ok` no modo `#dev`. Não use sorteio dentro de `intro`, `why`, `q` ou das telas.
 - Mesmas regras do Suits para save (chave fixa, `migrate()` aditivo), versão
   (`VERSION`, `CHANGELOG` e `?v=` no `diretoria.html`) e nomes de arquivo.
-- Temporada nova tem 38 semanas (A e B em turno e returno; C e D em turno único,
-  formato simplificado). Use `SEMT()`, nunca um número fixo: saves antigos guardam
-  `S.g.sems=18`.
+- Temporada nova tem 40 semanas (`SEMS_NOVO`): A e B em 38 rodadas, mais 2 do playoff da B.
+  Use `SEMT()`, nunca um número fixo: saves antigos guardam `S.g.sems=18` ou 38 (os de 38
+  passam a 40 na temporada seguinte).
+- Série B no formato real de 2027 (`DIVS.B.pf`): 2 sobem direto; playoff 3º x 6º e 4º x 5º em
+  ida e volta (`G.pf[d]`, `pfAvanca`, `pfFecha`; `lv` 3 direto, 2 playoff vencido, 1 playoff).
+  Empate no agregado: passa o mais bem colocado (a conferir).
 - Série D em grupos (`DIVS.D.grp`): 16 grupos regionais de 6 (`G.grp`), e o mata-mata em
   `G.mm` (`f` fase, `ties`, `po` playoff, `lv` fase alcançada). As partidas do mata-mata
   entram no `G.fix` semana a semana (`mmAvanca`). Use `classif(d)` (não `ordem`) para a
