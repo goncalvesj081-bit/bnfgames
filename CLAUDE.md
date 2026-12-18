@@ -129,6 +129,7 @@ gerais de finanças e governança.
 | `diretoria/continental.js` | Clássicos (`RIVAIS`, `rivaisDe`, `classico`), Libertadores e Sul-Americana (`CONT`, `G.cont`, `contNova`, `contSemana`, `contVaga`; adversários estrangeiros fictícios em `EXT`) |
 | `diretoria/legado.js` | Manchetes (`notic`, `jornalSemana`, `G.jorn`), modo desafio (`DESAF`, `S.desafio`, `G.desaf`, `desafAvalia`), recordes (`G.rec`), ambições (`AMB`, `G.amb`, `ambCheck`), Mundial (`G.mund`, `mundSemana`) e galeria de presidentes (`HALL_KEY`, fora do save) |
 | `diretoria/saf.js` | Proposta de SAF: `G.safOf` (oferta, fato escondido `sol` 0 sem lastro / 1 atrasa / 2 sólido), `semanaSaf`, `safInv`, `safNeg`, `safVoto` (pop `cons` tipo `saf`, perguntas em `CONS.saf`), `safAprova`, `G.saf` (parcelas em `safNovaTemp`, meta e dividendo em `safFimTemp`), `vSafOf` e `vSaf` |
+| `diretoria/historia.js` | Diário da presidência (`G.diario`, `decisao`, `fato`, `futDispara`, `regDec` embrulha as funções de decisão dos outros arquivos, `vDiario`), ídolos (`idolosTemp`, `G.idolos`, despedida no pop `desp`) e assédio pelo craque (`semanaAss`, pop `ass`, vontade escondida `vo`) |
 | `diretoria/graficos.js` | Aba Análise: gráficos em SVG sem biblioteca (`grLinha`, `grBarras`, `grHoriz`), tooltip (`gTip`) e `vAnalise()`. Carregado antes do `telas.js` |
 | `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
 
@@ -183,6 +184,7 @@ gerais de finanças e governança.
 - Legado: fato notável da semana entra com `notic(prioridade,título,linha)`; `jornalSemana()` junta com os jogos da semana e guarda 3
   manchetes. O fim de temporada grava `pts`, `der`, `inv`, `contCamp` e `mund` no `G.hist`, usados nas ambições e na galeria.
 - Desafios em sequência (em `legado.js`): terminado um desafio (`G.desaf.ok` não nulo), o painel oferece `desafOpcoes()`; o novo tem `k:'nv'` com `n`, `obj`, `alvo` (índice em `DORD`), `pos`, `semDiv`, `ano0` e `ate`, avaliado por `nvOk` no `desafAvalia` (pode cumprir antes do prazo). Use `dN(X)`/`dObj(X)` para nome e objetivo; histórico em `G.desafH`.
+- Diário: durante um `act()`, `DEC` guarda a decisão em curso e `fut()` grava `orig`; quando a consequência vence, `futDispara` mostra "Por causa de" e liga a entrada no diário. Decisão nova com efeito atrasado: registre-a com `regDec` em `historia.js` (ou chame `decisao(txt)` antes do `fut`).
 - Reunião de planejamento (em `mercado.js`): `planAbre()` na posse, na nova temporada e na semana 18 abre o pop `plan`; `planTec()` lista as carências pelo `carRank`, `planOk()` grava `G.plan` (`jid` da janela, `verba`, `gasto`, `auto`) e ajusta `G.dirOrc`. Com `auto`, `planAuto(p)` aprova a proposta do diretor dentro da verba (`planResta()`).
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.

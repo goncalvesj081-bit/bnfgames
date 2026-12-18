@@ -21,8 +21,15 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.16.2',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.17.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.17.0',d:'18/12/2026',t:'Diário da presidência, ídolos e assédio',i:[
+    'Diário da presidência (aba Clube): cada decisão importante fica registrada (pautas, eventos, diretor, reforços, vendas, patrocínio, técnico, empréstimos, obras, SAF, promessas) com o que veio dela.',
+    'Consequências que chegam semanas depois agora dizem de onde vieram: "Por causa de: aprovou fulano sem exame médico, semana 4 de 2027". O fim de temporada mostra as decisões que voltaram.',
+    'Ídolos: jogador que passa três temporadas ou mais entre os melhores do elenco, ajudando em acessos e títulos, vira ídolo (cria da base vira mais rápido). Vender um ídolo revolta a torcida; deixá-lo sair sem renovar também.',
+    'Despedida: quando um ídolo pendura as chuteiras, você escolhe a homenagem (jogo de despedida, embaixador do clube ou só uma nota).',
+    'Assédio pelo craque: na janela, um clube maior ou de fora quer o seu melhor jogador. Converse com ele para saber se quer ir (o empresário sempre diz que sim) e decida: vender, pedir mais, segurar com aumento ou recusar. Segurar quem quer ir tem preço.',
+  ]},
   {v:'1.16.2',d:'18/12/2026',t:'Parcelas depois da amortização',i:[
     'Corrigido: depois de amortizar, as parcelas em aberto de uma dívida podiam somar mais que o saldo (três parcelas de R$ 330 mil para uma dívida de R$ 336 mil). Agora elas são cortadas até o saldo, e as que zeram somem.',
     'A parcela nova do mês desconta as parcelas que ainda estão em aberto da mesma dívida.',
@@ -164,10 +171,10 @@ const CHANGELOG=[
     'Manual do Dirigente, citado no feedback de cada decisão',
     'Mandato de três temporadas, reeleição, afastamento pelo Conselho e conquistas']}];
 const ROADMAP=[
-  {t:'Copa nacional',d:'Mata-mata no meio da semana, com premiação por fase.'},
-  {t:'SAF',d:'Proposta de investidor para comprar o futebol do clube: quanto vale a sua história?'},
-  {t:'Estádio',d:'Reforma, naming rights e o drama de jogar longe de casa.'},
-  {t:'Categorias de base',d:'Peneiras, alojamento e a revelação que todo mundo quer.'}];
+  {t:'Jogo grande',d:'Clássico, final e jogo de acesso com decisão presidencial no intervalo.'},
+  {t:'Estádio',d:'Naming rights, shows no gramado e o drama de jogar longe de casa.'},
+  {t:'Conselho com grupos',d:'Conselheiros com interesses próprios: resultado, finanças, tradição.'},
+  {t:'Seleção',d:'Convocações, desfalques e o prêmio por jogador cedido.'}];
 
 /* ---------- save ---------- */
 const store={mem:{},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}},get(k){try{const r=localStorage.getItem(k);return r===null?(this.mem[k]||null):r}catch(e){return this.mem[k]||null}},del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]}};

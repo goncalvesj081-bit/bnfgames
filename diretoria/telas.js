@@ -180,7 +180,7 @@ function vElenco(){const G=S.g,e=ordEle(),jan=janela();
 `;
   h+=vDir()+`<div style="height:14px"></div>`+vVendas()+`
   <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length} · potencial é a força provável que um jovem (até 23 anos) pode atingir · toque no título da coluna para ordenar</span></h3><table class="tb"><tr>${thO('n','Jogador')}${thO('pos','Pos')}${thO('ida','<span class="hm">Idade</span><span class="so">Id.</span>','n')}${thO('ovr','Força','n')}${thO('pot','<span class="hm">Potencial</span><span class="so">Pot.</span>','n')}${thO('sal','Salário','n')}${thO('fim','Até','n')}${thO('val','Valor','n hm')}<th></th></tr>
-  ${e.map(j=>`<tr><td><b>${esc(j.n)}</b> ${j.base?bd('base','go'):''} ${j.les?bd(j.cron?'lesão crônica':'lesionado','er'):''} ${j.venda?bd('à venda','wa'):''}</td><td>${j.pos}</td><td class="n">${j.ida}</td><td class="n"><b>${j.ovr}</b></td><td class="n pot">${potTxt(j)||'<span class="mu">—</span>'}</td><td class="n sal"><span class="hm">R$ </span>${mi(j.sal).replace('R$ ','')}</td><td class="n">${j.fim}</td><td class="n hm">${mi(valOf(j.ovr,j.ida))}</td><td class="r"><button class="btn sm sec" data-a="venda" data-v="${j.id}" ${!jan&&!j.venda?'disabled':''}>${j.venda?'Tirar da venda':'<span class="hm">Pôr à venda</span><span class="so">Vender</span>'}</button></td></tr>`).join('')}</table></div>
+  ${e.map(j=>`<tr><td><b>${esc(j.n)}</b> ${j.base?bd('base','go'):''}${j.idolo?bd('ídolo','ok'):''} ${j.les?bd(j.cron?'lesão crônica':'lesionado','er'):''} ${j.venda?bd('à venda','wa'):''}</td><td>${j.pos}</td><td class="n">${j.ida}</td><td class="n"><b>${j.ovr}</b></td><td class="n pot">${potTxt(j)||'<span class="mu">—</span>'}</td><td class="n sal"><span class="hm">R$ </span>${mi(j.sal).replace('R$ ','')}</td><td class="n">${j.fim}</td><td class="n hm">${mi(valOf(j.ovr,j.ida))}</td><td class="r"><button class="btn sm sec" data-a="venda" data-v="${j.id}" ${!jan&&!j.venda?'disabled':''}>${j.venda?'Tirar da venda':'<span class="hm">Pôr à venda</span><span class="so">Vender</span>'}</button></td></tr>`).join('')}</table></div>
 `;
   return h}
 function tabela(d,lim){const G=S.g,o=ordem(d),T=G.tab[d],at=divsAtivas(),ia=at.indexOf(d),Q=qdDe(d),P=pfDe(d),ku=P?DIVS[d].pf.diretos:Q?DIVS[d].qd.passam:ia>0?Math.min(DIVS[d].sobe||SOBE,Math.floor(o.length/4)):0,kd=ia>=0&&ia<at.length-1?Math.min(caiDe(d),Math.floor(o.length/4)):0;
@@ -234,7 +234,7 @@ function vObras(){const G=S.g,o=G.obra;
 function vClube(){const G=S.g,c=meu();
   return `<div class="ttl"><h1>${esc(c.n)}</h1><span class="sub">${G.mand}º mandato · temporada ${G.temp} de 3</span></div>
   <div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · torcida ${PORTE[(c.por||2)-1]} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
-  ${vObras()}${vGaleria()}
+  ${vObras()}${vGaleria()}${vIdolos()}${vDiario()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
   <div class="pn" style="margin-bottom:14px"><h3>Conquistas <span>${Object.keys(G.conq).length}/${CONQ.length}</span></h3><div class="pb cq">${CONQ.map(q=>`<div class="${G.conq[q.id]?'on':''}"><b>${G.conq[q.id]?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}</div>`).join('')}</div></div>
   <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`}
@@ -261,7 +261,8 @@ function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data
     <p class="xs mu" style="margin:6px 0 10px">${p.verba?'A verba é para os valores de transferência; os salários entram na folha.':'Sem verba, o diretor só traz jogadores livres, que custam só o salário.'}</p>
     <label class="lbl">Quem fecha as contratações</label><div class="seg"><button class="${p.auto?'on':''}" data-a="planA" data-v="1">O diretor, dentro da verba</button><button class="${p.auto?'':'on'}" data-a="planA" data-v="0">Eu aprovo cada nome</button></div>`;
     f=`<button class="btn" data-a="planOk">Encerrar a reunião</button>`}
-  else if(p.k==='info'){t=p.t;b=`<p>${esc(p.txt)}</p>${p.e?`<p class="sm b">${esc(p.e)}</p>`:''}`}
+  else if(p.k==='info'){t=p.t;b=`<p>${esc(p.txt)}</p>${p.e?`<p class="sm b">${esc(p.e)}</p>`:''}${p.orig?`<div class="alert" style="margin-top:8px"><b>Por causa de:</b> ${esc(p.orig)}</div>`:''}`}
+  else if(p.k==='desp'||p.k==='ass'){const x=vPopHist(p);if(!x.t)return '';t=x.t;b=x.b;f=x.f}
   else if(p.k==='oferta'){const j=G.ele.find(x=>x.id===p.j);if(!j){G.pop.shift();return ''}t='Proposta por '+j.n;b=`<p>O <b>${esc(cl(p.cl).n)}</b> oferece <b>${mi(p.v)}</b> por ${esc(j.n)} (${j.pos}, ${j.ida} anos, força ${j.ovr}). Valor de referência: ${mi(valOf(j.ovr,j.ida))}.</p>`;f=`<button class="btn sec" data-a="ofNo">Recusar</button><button class="btn" data-a="ofSim">Vender</button>`}
   else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=e.t;b=`<p>${esc(e.txt)}</p>`+(p.ch==null?e.o.map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
   return `<div class="ov"><div class="modal"><div class="mh">${esc(t)}</div><div class="mb">${b}</div>${f?`<div class="mf">${f}</div>`:''}</div></div>`}
@@ -273,6 +274,7 @@ function vTemp(){const G=S.g,r=G.tempRes,todos=G.venc.every(v=>v.dec);
   h+=`<div class="grid2"><div class="pn"><h3>Classificação final</h3>${r.copa?`<div class="pb sm">🏆 ${esc(r.copa)}${r.copaCamp!=null&&r.copaCamp!==G.clube?' · campeão: '+esc(cl(r.copaCamp).n):''}</div>`:''}${mmDe(r.div)?classifTab(r.div,10):pfDe(r.div)&&pfDe(r.div).f>0?classifTabP(r.div,10):qdDe(r.div)?classifTabQ(r.div,10):tabela(r.div,10)}</div><div class="pn"><h3>Balanço</h3><div class="pb"><div class="kv"><span>Entradas</span><b class="ok">${mi(r.rec)}</b></div><div class="kv"><span>Saídas pagas</span><b class="er">${mi(r.desp)}</b></div><div class="kv"><span>Dívida no início</span><b>${mi(r.div0)}</b></div><div class="kv"><span>Dívida no fim</span><b>${mi(r.div1)}</b></div><div class="kv"><span>Vencimentos atrasados</span><b>${r.atr}</b></div><div class="kv"><span>Campeões</span><b>${Object.keys(r.camp).map(d=>esc(cl(r.camp[d]).n)+' ('+d+')').join(' · ')}</b></div></div></div></div><div style="height:14px"></div>`;
   if(r.cont||r.vaga||r.cla)h+=`<div class="pn" style="margin-bottom:14px"><div class="pb sm">${r.cont?'🌎 '+esc(r.cont)+'<br>':''}${r.cla?`Clássicos: ${r.cla.v} vitória(s), ${r.cla.j-r.cla.v-r.cla.d} empate(s), ${r.cla.d} derrota(s)${r.cla.v===r.cla.j?' · ganhou todos: Torcida +5, Conselho +3':!r.cla.v&&r.cla.d?' · nenhuma vitória: Torcida −4, Conselho −4':''}<br>`:''}${r.vaga?`<b>Vaga na ${esc(r.vaga)} de ${r.ano+1}.</b>`:''}</div></div>`;
   if(r.mundTxt)h+=`<div class="alert ${r.mund?'ok':''}" style="margin-bottom:14px"><b>🌍 ${esc(r.mundTxt)}</b></div>`;
+  h+=vDiarioTemp(r.ano);
   if(r.desaf)h+=`<div class="alert ${r.desaf.ok?'ok':'er'}" style="margin-bottom:14px"><b>Desafio ${esc(r.desaf.n)}: ${r.desaf.ok?'cumprido!':'não cumprido.'}</b> ${esc(r.desaf.obj)}${r.desaf.ok?' Conselho +8, torcida +5.':''}</div>`;
   if(r.saf)h+=`<div class="alert ${r.saf.ok?'ok':'er'}" style="margin-bottom:14px"><b>SAF · ${esc(r.saf.inv)}:</b> ${r.saf.meta?`meta da temporada (${esc(r.saf.meta)}) ${r.saf.ok?'cumprida':'não cumprida: a próxima parcela vem pela metade'}. `:''}${r.saf.dv?`Dividendo do investidor: ${mi(r.saf.dv)}.`:'Sem lucro, sem dividendo.'}</div>`;
   if(r.promC)h+=`<div class="alert ${r.promC.ok?'ok':'er'}" style="margin-bottom:14px"><b>Promessa de campanha ${r.promC.ok?'cumprida':'quebrada'}:</b> ${esc(r.promC.t)}. ${r.promC.ok?'Conselho +5, torcida +2.':'Conselho −10, torcida −3, e a oposição ganha força.'}</div>`;
@@ -311,7 +313,7 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;if(a!=='safVoto')UI.safConf=0;
+function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;
   switch(a){
   case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
@@ -345,6 +347,7 @@ function act(a,v){const G=S&&S.g;if(a!=='safVoto')UI.safConf=0;
   case 'planA':if(G.pop[0]&&G.pop[0].k==='plan')G.pop[0].auto=v==='1';break;
   case 'planOk':planOk();save();break;
   case 'evC':evChoose(+v);save();break;
+  case 'assC':assChoose(v);save();break;case 'assI':assInv(v);save();break;case 'despC':despChoose(v);save();break;case 'diaA':UI.diaA=+v;break;case 'diaC':UI.diaC=v==='1';break;
   case 'ofSim':{const p=G.pop.shift();vender(p.j,p.v,p.cl);snd('ok');save();break}
   case 'ofNo':{const p=G.pop.shift();const j=G.ele.find(x=>x.id===p.j);if(j)j.venda=false;save();break}
   case 'emp':emprestimo(+v);save();break;

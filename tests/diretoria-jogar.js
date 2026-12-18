@@ -26,6 +26,8 @@ while(temps<N&&guard++<4000){s=await st();
   if(s.pop){if(shots<4&&s.ch==null){await shot('aviso-'+s.pop+'-'+shots);shots++}
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
+    if(s.pop==='ass'&&s.ch==null){if(Math.random()<.6)await A('assI','j');const v=await p.evaluate(m=>{const b=m==='ruim'?null:document.querySelector('[data-a=assC][data-ok]');return b?b.dataset.v:String(Math.floor(Math.random()*4))},MODO);await A('assC',v);console.log('ASS:',await p.evaluate(()=>{const q=__dir.S.g.pop[0];return q.ch+' '+q.r}));continue}
+    if(s.pop==='desp'&&s.ch==null){await A('despC',MODO==='ruim'?'2':'0');console.log('DESP');continue}
     if(s.pop==='cons'){if(s.ch==null&&!(await p.evaluate(()=>!!__dir.S.g.pop[0].res))){const v=await p.evaluate(m=>{const b=document.querySelector(m==='ruim'?'[data-a=consC]:not([data-ok])':'[data-a=consC][data-ok]')||document.querySelector('[data-a=consC]');return b.dataset.v},MODO);await A('consC',v)}else await A('consN');continue}
     if(s.pop==='plan'){const vs=await p.evaluate(()=>planVals());await A('planV',String(vs[Math.floor(Math.random()*vs.length)]));await A('planA',Math.random()<.7?'1':'0');await A('planOk');continue}
     if(s.pop==='entrev'){if(s.ch==null)await A('entC',MODO==='ruim'?'1':'0');else await A('entN');continue}
@@ -82,6 +84,7 @@ for(const t of ['fin','elenco','tabela','analise','clube','prazos','manual']){aw
 const final=await p.evaluate(()=>{const S=__dir.S,G=S.g;return {fase:S.phase,mand:G.mand,hist:G.hist.length,pautas:G.pautas.length,certas:G.certas}});
 console.log('final',JSON.stringify(final));
 console.log('saf',JSON.stringify(await p.evaluate(()=>{const G=__dir.S.g;return G&&G.saf?{inv:G.saf.inv,sol:G.saf.sol,pago:G.saf.pago,falhas:G.saf.falhas,rompida:G.saf.rompida}:null})));
+console.log('historia',JSON.stringify(await p.evaluate(()=>{const G=__dir.S.g;if(!G)return null;const D=G.diario||[];return {diario:D.length,dec:D.filter(e=>e.t==='d').length,cons:D.filter(e=>e.t==='c').length,ligadas:D.filter(e=>e.t==='c'&&e.orig).length,idolos:G.idolos||[],ex:D.filter(e=>e.t==='c'&&e.orig).slice(0,2).map(c=>c.txt.slice(0,60)+' <= '+(D.find(x=>x.id===c.orig)||{}).txt)}})));
 console.log('legado',JSON.stringify(await p.evaluate(()=>{const G=__dir.S.g;return G?{desaf:G.desaf,amb:G.amb,rec:G.rec&&{venda:G.rec.venda&&G.rec.venda.v,seq:G.rec.seq,gol:G.rec.gol,crias:G.rec.crias.length},jorn:G.jorn,mund:G.mund&&{camp:G.mund.camp,out:G.mund.out}}:null})));
 console.log(errs.length?'ERROS:\n'+[...new Set(errs)].join('\n'):'sem erros');
 await b.close();process.exit(errs.length?1:0)})().catch(e=>{console.error(e);process.exit(1)});
