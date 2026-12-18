@@ -16,7 +16,7 @@ const AGP=[
   {k:'credor',t:'Sentar com o maior credor',d:'Tentar baixar os juros da dívida mais cara. Pode não dar em nada.',h:3,uma:1,cond:G=>G.divs.some(d=>d.saldo>0&&d.j>0),
     run:G=>{const d=G.divs.filter(x=>x.saldo>0&&x.j>0).sort((a,b)=>b.j-a.j)[0];if(chance(.3+G.ind.cre/150)){d.j=Math.round(d.j*.8*10000)/10000;return {txt:`${d.n}: juros reduzidos para ${f1(d.j*100)}% ao mês.`,e:ef({cre:2})}}return {txt:`${d.n}: o credor ouviu, tomou o café e não mudou nada.`,e:ef({cre:-1})}}},
   {k:'organizada',t:'Receber a torcida organizada',d:'Eles têm pedidos. Você decide o que responder.',h:2,cond:()=>true,run:G=>{G.pop.unshift({k:'ev',id:'ag_org'});return {}}},
-  {k:'radio',t:'Programa de rádio esportivo',d:'Uma hora no ar com o radialista mais ouvido da cidade.',h:1,cond:()=>true,run:G=>{G.pop.unshift({k:'ev',id:'ag_radio'});return {}}},
+  {k:'radio',t:'Programa de rádio esportivo',d:'Uma hora no ar com o radialista mais ouvido da cidade.',h:1,cond:()=>true,run:G=>{G.pop.unshift({k:'ev',id:radioPerg(G)});return {}}},
   {k:'social',t:'Ação social do clube',d:'Escolinha gratuita no bairro, com jogadores do elenco.',h:2,custo:()=>custoP(.003),cond:()=>true,
     run:G=>{const n=Math.round(G.soc*.01+50);G.soc+=n;return {txt:`A ação lotou a quadra do bairro. ${n} novos sócios-torcedores na semana.`,e:ef({tor:2,ves:1})}}},
   {k:'patroc',t:'Visitar empresas da cidade',d:'Chance de fechar um patrocínio de manga.',h:3,cond:()=>true,
@@ -36,6 +36,9 @@ const AGP=[
   {k:'treino',t:'Treino aberto à torcida',d:'A torcida no CT. Anima, mas treino cheio tem risco.',h:2,cond:()=>true,
     run:G=>{let t='O CT lotou e o elenco treinou com a arquibancada cantando.';if(chance(.15)){const j=pick(G.ele.filter(x=>!x.les));if(j){j.les=true;t+=` No fim, ${j.n} sentiu a coxa.`}}return {txt:t,e:ef({tor:3})}}},
   {k:'estrela',t:'Conversa com um titular insatisfeito',d:'Ele quer mais minutos e um aumento.',h:1,cond:G=>G.ind.ves<50,run:G=>{G.pop.unshift({k:'ev',id:'ag_estrela'});return {}}}];
+/* programa de rádio: sorteia uma pergunta que não saiu nas últimas vezes */
+function radioPerg(G){const ps=EVT.filter(e=>/^ag_radio/.test(e.id)&&(!e.cond||e.cond(G)));G.radH=G.radH||[];
+  const nov=ps.filter(e=>!G.radH.includes(e.id)),e=pick(nov.length?nov:ps);G.radH=[e.id].concat(G.radH.filter(x=>x!==e.id)).slice(0,Math.max(1,Math.min(5,ps.length-2)));return e.id}
 /* compromissos que pedem escolha: entram no EVT, mas fora do sorteio de eventos (ag:1) */
 EVT.push(
   {id:'ag_org',ag:1,t:'A torcida organizada na sua sala',txt:'Os líderes da organizada querem ingressos de graça para a caravana do próximo jogo fora e um espaço fixo no estádio.',o:[
@@ -46,6 +49,38 @@ EVT.push(
     {t:'Falar do planejamento do clube, com números',ef:{con:2,cre:1},r:'Programa sem polêmica. Os ouvintes mais velhos elogiaram.'},
     {t:'Provocar o rival',ef:{tor:4,con:-1,ves:-1},r:'A provocação virou meme. O rival colou a frase no vestiário.'},
     {t:'Elogiar o elenco e pedir apoio',ef:{ves:2,tor:1},r:'Os jogadores ouviram no ônibus e gostaram.'}]},
+  {id:'ag_radio2',ag:1,t:'No ar, ao vivo',txt:'"O técnico fica até o fim do ano, presidente? Sim ou não?"',o:[
+    {t:'Bancar o técnico publicamente: o trabalho dele tem a confiança da diretoria',ef:{ves:2,con:1},r:'O vestiário ouviu e gostou. Agora a frase fica gravada se o time desandar.'},
+    {t:'"Depende dos resultados"',ef:{ves:-3,con:1},r:'O técnico ouviu no carro. No treino do dia seguinte, o clima estava pesado.'},
+    {t:'Fugir da pergunta e falar de outro assunto',ef:{tor:-1},r:'O radialista insistiu três vezes. Os ouvintes notaram.'}]},
+  {id:'ag_radio3',ag:1,t:'No ar, ao vivo',cond:()=>dividaT()>0,txt:'"Quanto o clube deve hoje, presidente? Fala o número."',o:[
+    {t:'Dar o número exato e explicar o plano para pagar',ef:{con:2,cre:2,tor:-1},r:'A torcida levou um susto com o valor, mas os bancos e o Conselho gostaram da transparência.'},
+    {t:'Dizer que a situação "está sob controle", sem números',ef:{cre:-2,tor:1},r:'No dia seguinte, um jornal publicou o número. A frase voltou para assombrar.'},
+    {t:'Culpar as gestões anteriores',ef:{tor:1,con:-2},r:'Parte do Conselho é dessas gestões. Não gostaram nem um pouco.'}]},
+  {id:'ag_radio4',ag:1,t:'No ar, ao vivo',cond:()=>janela(),txt:'"A janela está aberta. Vem reforço de peso ou não vem?"',o:[
+    {t:'Dizer que só vem quem couber no orçamento',ef:{con:2,cre:1},r:'Resposta sem brilho, mas coerente. O Conselho gostou.'},
+    {t:'Prometer um nome de peso até o fim da janela',ef:{tor:4,con:-2,cre:-1},r:'A torcida foi à loucura. Os empresários ligaram no dia seguinte já pedindo mais.'},
+    {t:'Dizer que o elenco atual é suficiente',ef:{ves:2,tor:-2},r:'Os jogadores gostaram da confiança. Parte da torcida, nem tanto.'}]},
+  {id:'ag_radio5',ag:1,t:'No ar, ao vivo',txt:'"O ingresso está caro, presidente. O torcedor pobre não entra mais no estádio."',o:[
+    {t:'Explicar os custos do jogo e mostrar os planos de sócio-torcedor',ef:{con:1,tor:1},r:'Nem todos concordaram, mas a explicação foi bem recebida.'},
+    {t:'Anunciar na hora um setor popular com desconto no próximo jogo',ef:{tor:4,con:-1},run:G=>{const v=custoP(.002);G.cx-=v;G.st.desp+=v;return {e:'−'+mi(v)+' de bilheteria'}},r:'O setor esgotou em uma hora. O financeiro fez as contas do que deixou de entrar.'},
+    {t:'Dizer que o preço está na média do mercado',ef:{tor:-2},r:'A frase repercutiu mal nas redes.'}]},
+  {id:'ag_radio6',ag:1,t:'No ar, ao vivo',txt:'"A arbitragem anda prejudicando o time? O senhor vai reclamar?"',o:[
+    {t:'Pedir critério igual para todos, sem atacar ninguém',ef:{con:1,cre:1},r:'Fala equilibrada. A federação anotou o tom respeitoso.'},
+    {t:'Atacar a arbitragem e falar em perseguição',ef:{tor:3,con:-2,cre:-1},r:'A torcida adorou. A federação abriu um procedimento para ouvir o clube.'},
+    {t:'Dizer que o time precisa errar menos antes de reclamar',ef:{con:2,ves:-2},r:'Os jogadores sentiram a cobrança pública.'}]},
+  {id:'ag_radio7',ag:1,t:'No ar, ao vivo',txt:'"E a garotada da base, presidente? Vai ter chance?"',o:[
+    {t:'Prometer oportunidades aos garotos que estiverem prontos',ef:{tor:2,ves:1},r:'Os pais dos garotos ligaram para agradecer. O técnico tomou nota.'},
+    {t:'Dizer que base é investimento de longo prazo e pedir paciência',ef:{con:2},r:'Resposta de gestor. Os conselheiros gostaram.'},
+    {t:'Dizer que agora a prioridade é resultado, não garoto',ef:{tor:-2,ves:1},r:'Os veteranos gostaram. A torcida, que adora cria da casa, não.'}]},
+  {id:'ag_radio8',ag:1,t:'No ar, ao vivo',txt:'Um ouvinte entra ao vivo: "Presidente, o senhor é um incompetente!"',o:[
+    {t:'Agradecer a crítica com calma e convidar o ouvinte para conhecer o CT',ef:{tor:2,con:2},r:'O ouvinte aceitou o convite. A resposta rodou as redes como exemplo de educação.'},
+    {t:'Rebater no mesmo tom',ef:{tor:-3,con:-3},r:'O bate-boca virou o assunto da semana, e não pelos motivos certos.'},
+    {t:'Deixar o radialista cortar a ligação',ef:{tor:-1},r:'A ligação caiu. Ficou a impressão de que o presidente fugiu.'}]},
+  {id:'ag_radio9',ag:1,t:'No ar, ao vivo',txt:'"Presidente, o senhor pensa em vender o melhor jogador do time?"',o:[
+    {t:'Dizer que ninguém é inegociável, mas que só sai por proposta justa',ef:{con:2,cre:1,tor:-1},r:'Resposta honesta. O mercado entendeu o recado.'},
+    {t:'Jurar que ele não sai de jeito nenhum',ef:{tor:3,con:-1},r:'A torcida comemorou. Se uma proposta grande chegar, a frase vai pesar.'},
+    {t:'Dizer que isso é com o diretor de futebol',ef:{ves:-1},r:'Soou como se o presidente não mandasse no próprio clube.'}]},
   {id:'ag_estrela',ag:1,t:'Um titular quer conversar',txt:'Um dos titulares diz que está insatisfeito: quer jogar mais e ganhar mais. O vestiário está atento.',o:[
     {t:'Ouvir, explicar que minutos são do técnico e que aumento só na renovação',ef:{ves:2,con:1},r:'Ele não saiu feliz, mas saiu respeitado. O grupo viu coerência.'},
     {t:'Dar o aumento agora para acalmar',ef:{ves:-2},run:G=>{const j=G.ele.slice().sort((a,b)=>b.ovr-a.ovr)[0];if(j){j.sal=Math.round(j.sal*1.2/1000)*1000;return {e:`salário de ${j.n} +20%`}}return null},r:'Ele ficou feliz. No dia seguinte, outros três pediram o mesmo.'},
