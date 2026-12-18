@@ -64,6 +64,9 @@ while(temps<N&&guard++<4000){s=await st();
   /* técnico: uma sondagem por temporada; troca se achar um bem melhor e o caixa aguentar */
   if(MODO==='bom'&&Math.random()<.04){await A('tecBusca');const t=await p.evaluate(()=>{const G=__dir.S.g;const c=(G.tecCand||[]).sort((a,b)=>b.q-a.q)[0];return c&&c.q>=G.tec.q+1&&G.cx>G.tec.sal*6*3?c.id:null});if(t)await A('tecHire',t)}
   for(const k of await p.evaluate(()=>__dir.S.g.agenda||[]))if(Math.random()<.5)await A('acao',k);
+  /* finanças: amortiza a dívida mais cara, aplica a sobra e resgata */
+  if(Math.random()<.15){const f=await p.evaluate(()=>{const G=__dir.S.g,d=G.divs.filter(x=>x.saldo>0).sort((a,b)=>b.j-a.j)[0],av=d?amortVals(d):[],ap=aplVals();return {d:d&&d.id,av:av[0],ap:ap[0],apl:!!(G.apl&&G.apl.v)}});
+    if(f.av)await A('amort',f.d+':'+f.av);else if(f.ap&&Math.random()<.5)await A('aplicar',String(f.ap));if(f.apl&&Math.random()<.3)await A('resgatar')}
   if(Math.random()<.5)await A('acao','reuniao');
   if(Math.random()<.3)await A('acao','coletiva');
   /* obras: o bom investe quando o caixa cobre a obra e dois meses de folha */

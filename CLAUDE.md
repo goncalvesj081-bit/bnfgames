@@ -176,6 +176,8 @@ gerais de finanças e governança.
 - Agenda: fixas em `ACOES` (reunião, coletiva) e três de `AGP` em `G.agenda`, sorteadas em `agendaNova()` no `endWeek`,
   sem repetir as da semana anterior; `uma` vale uma vez por temporada (`G.agU`). Eventos abertos pela agenda têm `ag:1` no `EVT`
   e ficam fora do `spawnEv`. Na coletiva, a pergunta 'folha' também volta só depois de 4 semanas.
+- Finanças: `amortizar(id,v)` paga parte de uma dívida (valores em `amortVals`); aplicação em `G.apl` (`v`, `ren`, `car`), `aplicar`,
+  `resgatar` e `aplMes()` no `inicioMes` (taxa `APL_TX`, carência `APL_CAR`, valores do jogo). A aplicação fica fora do caixa.
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

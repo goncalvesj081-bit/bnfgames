@@ -196,7 +196,7 @@ function inicioMes(){const G=S.g;let rec=0;
   G.cx+=rec;G.st.rec+=rec;G.st.mov.push([G.abs,rec]);
   dia(`${mesN(G.sem)}: entraram ${mi(rec)} (TV ${mi(tv)}, patrocínio ${mi(patM())}, sócios ${mi(G.soc*45)}${lj?', loja '+mi(lj):''}).`);
   if(G.cx<0){const j=Math.round(-G.cx*.04);G.cx-=j;G.st.desp+=j;G.ind.cre=clamp(G.ind.cre-3,0,100);dia(`Cheque especial: ${mi(j)} de juros sobre o caixa negativo.`)}
-  G.divs.forEach(d=>{if(d.saldo>0){const j=Math.round(d.saldo*d.j);d.saldo+=j}});
+  G.divs.forEach(d=>{if(d.saldo>0){const j=Math.round(d.saldo*d.j);d.saldo+=j}});aplMes();
   addPz('Folha de '+mesN(G.sem),folhaM(),G.abs+3,'folha');
   G.divs.filter(d=>d.saldo>0).forEach(d=>addPz('Parcela · '+d.n,Math.min(d.parc,d.saldo),G.abs+3,'parc',d.id));
   G.soc=Math.round(G.soc*(1+(G.ind.tor-50)/800+.008*((G.obras||{}).soc||0)));if(estT()===ESTT.motiv)ef({ves:1});
@@ -308,6 +308,23 @@ function emprestimo(v){const G=S.g;if(v>limiteCred()-G.divs.filter(d=>d.tp==='em
 function reneg(id){const G=S.g,d=G.divs.find(x=>x.id===id);if(!d||d.reneg>=G.hist.length+1)return;if(G.h<3){toast('Sem horas nesta semana.');return}G.h-=3;d.reneg=G.hist.length+1;
   if(chance(.25+G.ind.cre/150)){d.j=Math.round(d.j*.75*10000)/10000;d.parc=Math.round(d.parc*.85);ef({cre:2});toast('Renegociado: juros e parcela menores.');dia('Renegociação aceita: '+d.n)}else toast('O credor não aceitou. Pague em dia e tente na próxima temporada.')}
 
+/* amortização parcial: paga parte do saldo; a parcela mensal continua a mesma, então o prazo encurta */
+function amortVals(d){const G=S.g,max=Math.min(G.cx,d.saldo);const e=Math.pow(10,Math.floor(Math.log10(Math.max(1e4,d.saldo))));
+  return [1,2,5,10,20,50].map(k=>k*e/10).filter(v=>v>=5e4&&v<d.saldo&&v<=max).slice(-2)}
+function amortizar(id,v){const G=S.g,d=G.divs.find(x=>x.id===id);v=Math.round(v);if(!d||d.saldo<=0||v<=0)return;if(v>=d.saldo)return quitar(id);if(G.cx<v){toast('Caixa insuficiente.');return}
+  G.cx-=v;G.st.desp+=v;G.st.mov.push([G.abs,-v]);d.saldo-=v;G.pz.forEach(z=>{if(z.tp==='parc'&&z.ref===id&&z.val>d.saldo)z.val=d.saldo});
+  const ec=Math.round(v*d.j);dia(`Amortização de ${mi(v)}: ${d.n}. Juros evitados no próximo mês: ${mi(ec)}.`);toast(`Amortizado ${mi(v)}. Saldo: ${mi(d.saldo)}.`);if(d.j>=.015)ef({cre:1})}
+/* aplicação financeira: rende APL_TX ao mês (valor do jogo), carência de APL_CAR semanas; resgate antes da carência perde o rendimento.
+   G.apl = {v: saldo aplicado, ren: rendimento acumulado, car: semana (abs) em que o resgate fica livre} */
+const APL_TX=.008,APL_CAR=4;
+function aplVals(){const G=S.g;if(G.cx<5e4)return [];const e=Math.pow(10,Math.floor(Math.log10(G.cx)));return [1,2,5,10,20,50].map(k=>k*e/10).filter(v=>v>=5e4&&v<=G.cx).slice(-3)}
+function aplicar(v){const G=S.g;v=Math.round(v);if(v<=0||G.cx<v){toast('Caixa insuficiente.');return}
+  G.cx-=v;G.apl=G.apl||{v:0,ren:0,car:0};G.apl.v+=v;G.apl.car=G.abs+APL_CAR;dia(`Aplicação de ${mi(v)}. Resgate sem perda ${semTxt(G.apl.car)}.`);toast(`Aplicado ${mi(v)}.`)}
+function resgatar(){const G=S.g,A=G.apl;if(!A||A.v<=0)return;const cedo=G.abs<A.car,v=cedo?A.v-A.ren:A.v;
+  G.cx+=v;dia(cedo?`Resgate antes da carência: ${mi(v)} de volta, perdendo ${mi(A.ren)} de rendimento.`:`Resgate da aplicação: ${mi(v)}.`);toast(`Resgatado ${mi(v)}.`);G.apl=null}
+function aplMes(){const G=S.g,A=G.apl;if(!A||A.v<=0)return;const r=Math.round(A.v*APL_TX);A.v+=r;A.ren+=r;G.st.rec+=r;G.st.mov.push([G.abs,r]);dia(`Aplicação rendeu ${mi(r)} no mês.`);
+  const atr=G.pz.filter(z=>z.tp==='folha'&&z.atr).length;
+  if(atr){ef({con:-3,ves:-2});msg('Conselho deliberativo',`O clube tem ${mi(A.v)} aplicado e ${atr>1?atr+' folhas atrasadas':'folha atrasada'}. Dinheiro rendendo no banco enquanto o salário atrasa não se explica.`)}}
 function quitar(id){const G=S.g,d=G.divs.find(x=>x.id===id);if(!d||d.saldo<=0)return;if(G.cx<d.saldo){toast('Caixa insuficiente.');return}G.cx-=d.saldo;G.st.desp+=d.saldo;G.st.mov.push([G.abs,-d.saldo]);d.saldo=0;G.pz=G.pz.filter(z=>!(z.tp==='parc'&&z.ref===id));ef({cre:3});dia('Dívida quitada: '+d.n);conq('quitou');toast('Dívida quitada: '+d.n)}
 /* ---------- elenco e mercado ---------- */
 /* ---------- diretor de futebol: o presidente contrata o diretor; o diretor traz os reforços; o presidente aprova ou veta ----------
