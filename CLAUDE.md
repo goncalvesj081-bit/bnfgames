@@ -128,6 +128,7 @@ gerais de finanças e governança.
 | `diretoria/mercado.js` | Vendas trazidas pelo diretor (`G.vendP`, `novaVenda`, `vendAprov` com revenda), patrocínio master negociado (`G.patOf`, `patOfertas`, `patInv`, `patNeg`, `patAceita`, `patBonus`) e técnico com perfil (`ESTT`, `estT()`, `buscaTec`, `contrataTec`) |
 | `diretoria/continental.js` | Clássicos (`RIVAIS`, `rivaisDe`, `classico`), Libertadores e Sul-Americana (`CONT`, `G.cont`, `contNova`, `contSemana`, `contVaga`; adversários estrangeiros fictícios em `EXT`) |
 | `diretoria/legado.js` | Manchetes (`notic`, `jornalSemana`, `G.jorn`), modo desafio (`DESAF`, `S.desafio`, `G.desaf`, `desafAvalia`), recordes (`G.rec`), ambições (`AMB`, `G.amb`, `ambCheck`), Mundial (`G.mund`, `mundSemana`) e galeria de presidentes (`HALL_KEY`, fora do save) |
+| `diretoria/saf.js` | Proposta de SAF: `G.safOf` (oferta, fato escondido `sol` 0 sem lastro / 1 atrasa / 2 sólido), `semanaSaf`, `safInv`, `safNeg`, `safVoto` (pop `cons` tipo `saf`, perguntas em `CONS.saf`), `safAprova`, `G.saf` (parcelas em `safNovaTemp`, meta e dividendo em `safFimTemp`), `vSafOf` e `vSaf` |
 | `diretoria/graficos.js` | Aba Análise: gráficos em SVG sem biblioteca (`grLinha`, `grBarras`, `grHoriz`), tooltip (`gTip`) e `vAnalise()`. Carregado antes do `telas.js` |
 | `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
 
@@ -181,6 +182,7 @@ gerais de finanças e governança.
   `resgatar` e `aplMes()` no `inicioMes` (taxa `APL_TX`, carência `APL_CAR`, valores do jogo). A aplicação fica fora do caixa.
 - Legado: fato notável da semana entra com `notic(prioridade,título,linha)`; `jornalSemana()` junta com os jogos da semana e guarda 3
   manchetes. O fim de temporada grava `pts`, `der`, `inv`, `contCamp` e `mund` no `G.hist`, usados nas ambições e na galeria.
+- Reunião de planejamento (em `mercado.js`): `planAbre()` na posse, na nova temporada e na semana 18 abre o pop `plan`; `planTec()` lista as carências pelo `carRank`, `planOk()` grava `G.plan` (`jid` da janela, `verba`, `gasto`, `auto`) e ajusta `G.dirOrc`. Com `auto`, `planAuto(p)` aprova a proposta do diretor dentro da verba (`planResta()`).
 - Metas do Conselho: `metasNovas()` no início de cada temporada, `metaOk()`, e o efeito no
   `fimTemporada` e na `reeleicao`.
 

@@ -59,6 +59,23 @@ afast:[
     {t:'Política é assim: quem me apoiar terá espaço.',q:-1,r:'Os indecisos não gostaram de ser tratados como moeda.',ef:{con:-2}},
     {t:'Não vou comentar.',q:0,r:'O silêncio foi lido de várias formas.'}]},
 ],
+saf:[
+  {id:'quem',cond:G=>!!G.safOf,t:G=>`Quem é o ${G.safOf.inv}? De onde vem esse dinheiro? O senhor investigou?`,o:G=>{const O=G.safOf;return [
+    {t:O.inv1?'Mostro a auditoria independente, com o que ela achou, de bom e de ruim.':'Ainda não auditei, mas o grupo tem boa reputação no mercado.',q:O.inv1?1:-1,r:O.inv1?'Auditoria na mesa vale mais que discurso. O plenário respeitou.':'"Boa reputação" não é garantia. Os conselheiros torceram o nariz.',ef:{con:O.inv1?2:-2}},
+    {t:'Confio no investidor. O resto é detalhe de advogado.',q:-1,r:'Confiança não é argumento. A oposição anotou.',ef:{con:-2}},
+    {t:O.inv2?'Ouvi quem já negociou com eles e conto aqui o que ouvi.':'Vou buscar referências antes de assinar qualquer coisa.',q:0,r:'Prudente, mas o plenário queria mais do que isso.',ef:{}}]}},
+  {id:'controle',cond:G=>!!G.safOf,t:G=>`Com ${Math.round(G.safOf.pct*100)}%, quem manda no futebol passa a ser o investidor. O que sobra para o clube?`,o:G=>[
+    {t:'Fica tudo no contrato: metas por temporada, dividendos limitados, dívida assumida por escrito. Leio as cláusulas aqui.',q:1,r:'Contrato lido em plenário. Até a oposição ficou quieta.',ef:{con:2}},
+    {t:'Na prática, o clube continua mandando. Isso é só papel.',q:-1,r:'Não é só papel, e o plenário sabe. Pegou mal.',ef:{con:-3}},
+    {t:'Vamos ajustando com o tempo, conforme a relação andar.',q:0,r:'Resposta vaga para uma decisão desse tamanho.',ef:{}}]},
+  {id:'porque',cond:G=>!!G.safOf,t:G=>'Por que vender o futebol agora?',o:G=>{const ap=dividaT()>recM()*10;return [
+    {t:ap?`Porque a dívida passou de ${mi(dividaT())} e o clube sozinho não paga. O investidor assume ${mi(G.safOf.ass)}.`:'Porque o clube está em ordem e o investimento é para dar um salto, com metas claras.',q:ap?1:0,r:ap?'Conta clara: o plenário entendeu o tamanho do buraco.':'Argumento honesto. Mas clube em ordem vender o controle divide o plenário.',ef:{con:ap?2:0}},
+    {t:'Porque dinheiro novo resolve tudo.',q:-1,r:'Dinheiro novo também acaba. O plenário não comprou.',ef:{con:-2}},
+    {t:'Porque se não for agora, o investidor vai para outro clube.',q:0,r:'Pressa não é argumento, mas é verdade que propostas passam.',ef:{}}]}},
+  {id:'torcida',cond:G=>!!G.safOf,t:G=>'A torcida vai aceitar ver o clube nas mãos de um fundo?',o:G=>[
+    {t:`Explico em público: o clube fica com ${100-Math.round(G.safOf.pct*100)}%, a camisa, o nome e o voto nas decisões grandes.`,q:1,r:'Transparência com a torcida. Os conselheiros ligados às organizadas gostaram.',ef:{con:1,tor:1}},
+    {t:'A torcida quer título. Contrato não interessa a ela.',q:-1,r:'Subestimar a torcida em plenário costuma custar caro.',ef:{con:-2,tor:-2}},
+    {t:'Vamos ver como ela reage e conversamos depois.',q:0,r:'Esperar para ver não é plano.',ef:{}}]}],
 debate:[
   {id:'legado',cond:G=>true,t:()=>'O candidato da oposição pergunta: o que o senhor entrega depois de três temporadas?',o:G=>{const h=G.hist.slice(-2),sub=h.filter(x=>x.subiu||x.campeao).length,dv=h.length?dividaT()<h[0].div0:false;return [
     {t:`Números: ${sub?sub+' acesso(s) ou título(s)':'o time competitivo'}, dívida ${dv?'menor':'sob controle'} e contas publicadas. E mostro o que falta.`,q:1,r:'Resposta objetiva, com o que deu certo e o que falta.',ef:{}},

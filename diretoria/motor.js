@@ -72,7 +72,7 @@ function startMandato(){const id=S.escolha,G=S.g={ano:2027,abs:1,sem:1,mand:1,te
   msg('Seu Abílio, conselheiro mais antigo','Parabéns pela vitória. Agora começa a parte difícil. Ninguém aqui sabe o tamanho real da dívida; descubra antes que ela descubra você.');
   msg('Conselho de futebol','O clube está sem diretor de futebol: sem ele, ninguém traz reforço. Escolha um na aba Elenco antes que a janela feche.');
   msg('Diretoria financeira','Os vencimentos da folha e das parcelas estão na aba Prazos. Pagar é com você: o sistema não paga sozinho.');
-  desafAplica();G.metas=metasNovas();S.phase='car';spawnPauta('ingresso');spawnPauta('aposta');save()}
+  desafAplica();planAbre();G.metas=metasNovas();S.phase='car';spawnPauta('ingresso');spawnPauta('aposta');save()}
 
 /* ---------- calendário e tabela ---------- */
 function fixtures(ids,turnos){if(ids.length%2)ids=ids.concat([-1]);const n=ids.length,a=ids.slice(),rs=[];for(let r=0;r<n-1;r++){const ro=[];for(let i=0;i<n/2;i++){const h=a[i],w=a[n-1-i];ro.push(r%2?[w,h]:[h,w])}rs.push(ro);a.splice(1,0,a.pop())}const rr=rs.map(ro=>ro.filter(m=>m[0]>=0&&m[1]>=0));return turnos===1?rr:rr.concat(rr.map(ro=>ro.map(([h,w])=>[w,h])))}
@@ -248,11 +248,11 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   /* propostas por jogadores à venda */
   G.ele.filter(j=>j.venda).forEach(j=>{if(chance(.55)){const v=Math.round(valOf(j.ovr,j.ida)*R(.65,1.2)/1e5)*1e5;G.pop.push({k:'oferta',j:j.id,v,cl:pick(G.clubs.filter(c=>c.id!==G.clube&&DORD.indexOf(c.div)<=DORD.indexOf(meu().div)+1)).id})}});
   recJogos();jornalSemana();serieSnap();
-  G.abs++;G.sem++;G.h=HSEM;G.acts={};agendaNova();
+  G.abs++;G.sem++;G.h=HSEM;G.acts={};agendaNova();if(G.sem===18&&G.sem<=SEMT())planAbre();
   if(G.sem<=SEMT()&&(G.sem-1)%4===0)inicioMes();
   G.fut.filter(f=>f.abs<=G.abs).forEach(f=>{const r=FUT[f.k]&&FUT[f.k](f.d);if(r)G.pop.push({k:'info',t:r.t,txt:r.txt,e:r.e})});
   G.fut=G.fut.filter(f=>f.abs>G.abs);
-  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();
+  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();
   if(G.sem<=SEMT()){if(G.pautas.filter(c=>!c.res).length<3&&chance(.42))spawnPauta();if(G.sem>=3&&chance(.25))spawnEv()}
   if(G.cx<-recM()*1.5)ef({con:-4,cre:-3});
   if(G.ind.con<=8){fimJogo('afastado');return}
@@ -353,17 +353,18 @@ function posProp(){const G=S.g,pend=(G.props||[]).map(p=>p.pos),rk=carRank().fil
   if(!rk.length)return pick(Object.keys(NEED));if(chance(.2))return pick(livres);const w=[.5,.3,.2],t=rk.slice(0,3);let x=Math.random()*w.slice(0,t.length).reduce((a,b)=>a+b,0);for(let i=0;i<t.length;i++){x-=w[i];if(x<=0)return t[i]}return t[0]}
 const mediaPos=p=>{const js=S.g.ele.filter(j=>j.pos===p).sort((a,b)=>b.ovr-a.ovr).slice(0,Math.ceil(NEED[p]/2));return js.length?Math.round(avg(js.map(j=>j.ovr))):0};
 function novaProp(){const G=S.g,D=G.dir,E=ESTILOS[D.est],O=ORC[G.dirOrc||'eq'],pos=posProp(),ida=RI(E.ida[0],E.ida[1]);
-  const ovr=Math.round(clamp(nivelDiv()+2+(D.faro-3)*1.5+O.of+E.of+R(-4,4),40,88)),livre=chance(O.livre);
+  const cap=planResta();let ovr=Math.round(clamp(nivelDiv()+2+(D.faro-3)*1.5+O.of+E.of+R(-4,4),40,88)),livre=chance(O.livre)||cap===0;
+  if(!livre&&cap!=null&&Math.round(valOf(ovr,ida)*.8*O.fee*E.fee/1e4)*1e4>cap){livre=true;ovr=Math.max(40,ovr-2)}
   const real=livre?0:Math.round(valOf(ovr,ida)*R(.7,1.1)*O.fee*E.fee*(1.1-.04*D.faro)/1e4)*1e4;
   const com=D.eti===0&&!livre?Math.round(real*R(.2,.35)/1e4)*1e4:0,cron=D.eti===0?chance(.3):D.eti===1?chance(.1):false;
   const sal=Math.round(salOf(ovr)*R(.95,1.25)*E.sal/1000)*1000;
   const p={id:'r'+(G.nid++),n:nomeP(),pos,ida,ovr,pot:potNovo(ovr,ida,false)||undefined,sal,fee:real+com,com,cron,exame:0,ate:G.abs+2,de:pick(G.clubs.filter(c=>c.id!==G.clube&&Math.abs(DORD.indexOf(c.div)-DORD.indexOf(meu().div))<=1)).id};
   p.txt=`${pos===carencia()?pos+' é a nossa maior carência. ':''}${p.n} tem ${ida} anos${livre?' e está livre: custa só o salário':`; o ${cl(p.de).n} pede ${mi(p.fee)}`}.${D.eti===2?' Fiz o exame médico completo antes de trazer.':''}`;
-  G.props.unshift(p);D.traz++;msg(D.n+' · diretor de futebol','Trouxe um nome para a janela: '+p.n+' ('+pos+'). Está na aba Elenco, esperando a sua decisão.')}
+  G.props.unshift(p);D.traz++;if(planAuto(p))return;msg(D.n+' · diretor de futebol','Trouxe um nome para a janela: '+p.n+' ('+pos+'). Está na aba Elenco, esperando a sua decisão.')}
 function exameProp(id){const G=S.g,p=G.props.find(x=>x.id===id),c=custoExame();if(!p||p.exame)return;if(G.cx<c){toast('Caixa insuficiente.');return}G.cx-=c;G.st.desp+=c;G.st.mov.push([G.abs,-c]);p.exame=1;toast(p.cron?'O exame achou uma lesão crônica.':'Exame limpo.')}
 const custoExame=()=>Math.max(5000,Math.round(recM()*.01/1000)*1000);
 function aprovarProp(id){const G=S.g,p=G.props.find(x=>x.id===id);if(!p)return;if(!janela()){toast('A janela está fechada.');return}if(G.cx<p.fee){toast('Caixa insuficiente.');return}
-  G.cx-=p.fee;G.st.desp+=p.fee;G.st.mov.push([G.abs,-p.fee]);G.props=G.props.filter(x=>x!==p);
+  G.cx-=p.fee;G.st.desp+=p.fee;G.st.mov.push([G.abs,-p.fee]);G.props=G.props.filter(x=>x!==p);if(G.plan&&G.plan.jid===janId()&&!G.plan.auto)G.plan.gasto+=p.fee;
   G.ele.push({id:p.id,n:p.n,pos:p.pos,ida:p.ida,ovr:p.ovr,pot:p.pot,sal:p.sal,fim:G.ano+(p.ida>30?0:1),base:false,les:false,cron:!!p.cron,venda:false});
   notic(5,`${p.n} é o novo reforço do ${meu().n}`,`${p.pos}, força ${p.ovr}`);if(G.dir)G.dir.aprov++;ef({tor:1});if(p.com)fut(RI(6,14),'dirCom',{n:G.dir?G.dir.n:'o diretor',v:p.com,j:p.n});snd('ok');toast('Aprovado: '+p.n)}
 function vetarProp(id){const G=S.g;G.props=G.props.filter(x=>x.id!==id)}
@@ -466,7 +467,7 @@ function fimTemporada(){const G=S.g;const res={ano:G.ano,div:meu().div,pos:posMe
   if(res.subiu){ef({con:15,tor:15,ves:5});conq('acesso')}if(res.caiu)ef({con:-20,tor:-15});if(res.campeao){conq(res.div==='A'?'titulo':'campeao')}
   if(res.novaDiv==='A')conq('elite');
   if(!res.atr)conq('emdia');if(res.div1<=G.divIni/2)conq('metade');
-  promCobra(res);patBonus(res);res.cont=G.cont?contSitu():null;contVaga(res);
+  promCobra(res);patBonus(res);safFimTemp(res);res.cont=G.cont?contSitu():null;contVaga(res);
   {const T0=G.tab[res.div]&&G.tab[res.div][G.clube];if(T0){res.pts=T0.p;res.der=T0.d;res.inv=T0.j>=10&&!T0.d}}
   res.contCamp=G.cont&&G.cont.camp===1?G.cont.c:null;res.mund=!!(G.mund&&G.mund.ano===G.ano&&G.mund.camp===1);res.mundTxt=G.mund&&G.mund.ano===G.ano?mundSitu():null;desafAvalia(res);
   const ca=G.st.cla;if(ca&&ca.j){res.cla=ca;if(ca.v===ca.j){ef({tor:5,con:3})}else if(!ca.v&&ca.d){ef({tor:-4,con:-4})}}
@@ -482,7 +483,7 @@ function novaTemporada(){const G=S.g;
   G.venc.forEach(v=>{const j=G.ele.find(x=>x.id===v.id);if(!j)return;if(v.dec==='r'){j.sal=v.pede;j.fim=G.ano+RI(1,2)+1}else{G.ele=G.ele.filter(x=>x!==j);dia(j.n+' deixou o clube ao fim do contrato.')}});
   if(G.tec.fim<=G.ano){G.tec.fim=G.ano+2;G.tec.sal=Math.round(G.tec.sal*1.1/1000)*1000;msg('Diretoria de futebol','Renovamos com '+G.tec.n+' por mais duas temporadas.')}
   G.venc=[];G.ano++;G.sem=1;if((G.sems||38)>=38)G.sems=SEMS_NOVO;G.temp++;G.opex=Math.round(Math.max(opex()*.8,recM()*.03)/1000)*1000;G.res=[];G.st={mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:dividaT()};G.tempRes=null;
-  novaTemporadaFix();if(!G.dir)candDir();inicioMes();copaNova();contNova();G.tecCand=null;G.metas=metasNovas();S.phase='car';save()}
+  novaTemporadaFix();if(!G.dir)candDir();inicioMes();copaNova();contNova();safNovaTemp();planAbre();G.tecCand=null;G.metas=metasNovas();S.phase='car';save()}
 function reeleicao(){const G=S.g,pq=intencao(),C=G.camp||{b:0},O=G.opo||{f:35};
   const v=clamp(Math.round(pq+R(-12,12)),20,190);G.reel={v,c:200-v,ok:v>100,pq,camp:C.b,opo:O.f,cand:C.cand||null,prom:C.prom||null};
   if(v>100){conq('reeleito');G.mand++;G.temp=0;if(C.prom)G.promC={k:C.prom,ano:G.ano+1};if(G.opo){G.opo.f=clamp(G.opo.f-15,0,100);G.opo.n=nomeP()}}
@@ -507,6 +508,7 @@ function consNext(){const G=S.g,p=G.pop[0];if(!p||p.k!=='cons')return;
     p.res={fav,con:200-fav,ok,txt:ok?'Contas aprovadas. A oposição perde fôlego até a próxima assembleia.':'Contas reprovadas. Não tira você do cargo, mas a oposição ganha discurso e o mercado percebe.',e:ok?ef({con:3}):ef({con:-6,cre:-2})};O.f=clamp(O.f+(ok?-8:10),0,100);G.consH.unshift({ano:G.ano,t:'Contas '+(ok?'aprovadas':'reprovadas'),fav,ok});notic(8,`Conselho ${ok?'aprova':'reprova'} as contas do presidente: ${fav} a ${200-fav}`,'Conselho')}
   else if(p.tipo==='afast'){const sim=clamp(Math.round(O.f*1.4+(50-G.ind.con)*1.6-p.pts*16+R(-10,10)),10,190),fora=sim>=134;
     p.res={fav:200-sim,con:sim,ok:!fora,fora,txt:fora?`${sim} votos pelo afastamento: mais de dois terços. O mandato acaba aqui.`:`O afastamento precisava de 134 votos (dois terços) e teve ${sim}. Você fica, e a oposição sai menor.`,e:fora?'':ef({con:6})};if(!fora)O.f=clamp(O.f-15,0,100);G.consH.unshift({ano:G.ano,t:fora?'Afastado pelo Conselho':'Afastamento rejeitado',fav:200-sim,ok:!fora});notic(9,fora?'Conselho afasta o presidente':`Presidente sobrevive: afastamento tem só ${sim} votos`,'Conselho')}
+  else if(p.tipo==='saf'){p.res=safVotacao(p);G.consH.unshift({ano:G.ano,t:'SAF '+(p.res.ok?'aprovada':'rejeitada'),fav:p.res.fav,ok:p.res.ok})}
   else{const b=p.pts*6;G.camp.b+=b;p.res={deb:1,ok:b>=0,txt:`${b>0?'Você ganhou o debate':b<0?'Você perdeu o debate':'Debate empatado'}: ${b>=0?'+':''}${b} votos na pesquisa.`,e:''}}}
 /* campanha da reeleição */
 function campVisita(){const G=S.g,C=G.camp;if(!C||G.acts.visita)return;if(G.h<3){toast('Sem horas nesta semana.');return}G.h-=3;G.acts.visita=1;const g=Math.max(1,4-Math.floor(C.vis/2));C.vis++;C.b+=g;toast(`Conselheiros visitados: +${g} votos na pesquisa.`)}

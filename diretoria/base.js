@@ -21,8 +21,16 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.14.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.15.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.15.0',d:'18/12/2026',t:'Proposta de SAF e reunião de planejamento',i:[
+    'Proposta de SAF: de vez em quando um grupo investidor quer comprar o futebol do clube. Ele aporta dinheiro em parcelas anuais e assume parte da dívida, em troca de uma participação, de metas e de dividendos.',
+    'Dá para pedir uma auditoria e referências (o investidor pode não ter fôlego, pagar atrasado ou ser sólido), negociar o valor, recusar ou levar ao Conselho, que vota depois de uma sabatina com alternativas.',
+    'SAF aprovada: dívidas mais caras quitadas, parcelas no início de cada temporada, meta do investidor e dividendo sobre o lucro. Investidor sem lastro pode romper o acordo e devolver parte da dívida.',
+    'Reunião de planejamento antes de cada janela de transferências: o técnico diz o que precisa, em ordem, você define a verba e quem fecha as contratações (o diretor, dentro da verba, ou você, nome a nome).',
+    'Com o diretor fechando, ele contrata sozinho as carências do técnico até a verba acabar e avisa cada contratação. A aba Elenco mostra quanto da verba já foi gasto.',
+    'Manual: verbetes sobre SAF e amortização.',
+  ]},
   {v:'1.14.0',d:'18/12/2026',t:'Manchetes, desafios, galeria e ambições',i:[
     'O Apito: três manchetes por semana no Painel, a partir do que aconteceu (jogos, clássicos, vendas, reforços, atrasos, Conselho, obras). Jornal fictício.',
     'Modo desafio na candidatura: Terra arrasada (dívida 2,5 vezes maior e folha em aberto), Escalada (subir duas divisões com clube da C ou da D) e Sem banco. Avaliado no fim do 1º mandato.',

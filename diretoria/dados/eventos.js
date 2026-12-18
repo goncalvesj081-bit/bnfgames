@@ -34,6 +34,7 @@ const EVT=[
 const CONQ=[
   {id:'copa',n:'Copa do Brasil',d:'Ganhou a Copa do Brasil.'},
   {id:'mundial',n:'Mundo',d:'Ganhou o Mundial de Clubes.'},
+  {id:'saf',n:'Sociedade anônima',d:'Transformou o futebol do clube em SAF.'},
   {id:'desafio',n:'Desafio',d:'Cumpriu um modo desafio.'},
   {id:'liberta',n:'América',d:'Ganhou a Libertadores.'},
   {id:'sula',n:'Continental',d:'Ganhou a Sul-Americana.'},

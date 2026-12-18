@@ -27,6 +27,7 @@ while(temps<N&&guard++<4000){s=await st();
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
     if(s.pop==='cons'){if(s.ch==null&&!(await p.evaluate(()=>!!__dir.S.g.pop[0].res))){const v=await p.evaluate(m=>{const b=document.querySelector(m==='ruim'?'[data-a=consC]:not([data-ok])':'[data-a=consC][data-ok]')||document.querySelector('[data-a=consC]');return b.dataset.v},MODO);await A('consC',v)}else await A('consN');continue}
+    if(s.pop==='plan'){const vs=await p.evaluate(()=>planVals());await A('planV',String(vs[Math.floor(Math.random()*vs.length)]));await A('planA',Math.random()<.7?'1':'0');await A('planOk');continue}
     if(s.pop==='entrev'){if(s.ch==null)await A('entC',MODO==='ruim'?'1':'0');else await A('entN');continue}
     await A('popOk');continue}
   /* diretor de futebol: o bom pede referências e evita o que cobra por fora; o ruim contrata o de mais faro */
@@ -64,6 +65,9 @@ while(temps<N&&guard++<4000){s=await st();
   /* técnico: uma sondagem por temporada; troca se achar um bem melhor e o caixa aguentar */
   if(MODO==='bom'&&Math.random()<.04){await A('tecBusca');const t=await p.evaluate(()=>{const G=__dir.S.g;const c=(G.tecCand||[]).sort((a,b)=>b.q-a.q)[0];return c&&c.q>=G.tec.q+1&&G.cx>G.tec.sal*6*3?c.id:null});if(t)await A('tecHire',t)}
   for(const k of await p.evaluate(()=>__dir.S.g.agenda||[]))if(Math.random()<.5)await A('acao',k);
+  /* SAF: investiga e decide pelo botão certo (modo bom) ou ao acaso (modo ruim) */
+  if(await p.evaluate(()=>!!__dir.S.g.safOf)){await A('safInv','ref');if(Math.random()<.6)await A('safInv','aud');if(Math.random()<.3)await A('safNeg');
+    if(await p.evaluate(()=>!!__dir.S.g.safOf)){await A('tab','painel');const k=await p.evaluate(m=>{const b=m==='ruim'?null:document.querySelector('[data-a=safVoto][data-ok],[data-a=safRec][data-ok]');return b?b.dataset.a:(Math.random()<.5?'safVoto':'safRec')},MODO);await A(k);console.log('SAF:',k)}}
   /* finanças: amortiza a dívida mais cara, aplica a sobra e resgata */
   if(Math.random()<.15){const f=await p.evaluate(()=>{const G=__dir.S.g,d=G.divs.filter(x=>x.saldo>0).sort((a,b)=>b.j-a.j)[0],av=d?amortVals(d):[],ap=aplVals();return {d:d&&d.id,av:av[0],ap:ap[0],apl:!!(G.apl&&G.apl.v)}});
     if(f.av)await A('amort',f.d+':'+f.av);else if(f.ap&&Math.random()<.5)await A('aplicar',String(f.ap));if(f.apl&&Math.random()<.3)await A('resgatar')}
@@ -77,6 +81,7 @@ while(temps<N&&guard++<4000){s=await st();
 for(const t of ['fin','elenco','tabela','analise','clube','prazos','manual']){await A('tab',t);await shot('aba-'+t)}
 const final=await p.evaluate(()=>{const S=__dir.S,G=S.g;return {fase:S.phase,mand:G.mand,hist:G.hist.length,pautas:G.pautas.length,certas:G.certas}});
 console.log('final',JSON.stringify(final));
+console.log('saf',JSON.stringify(await p.evaluate(()=>{const G=__dir.S.g;return G&&G.saf?{inv:G.saf.inv,sol:G.saf.sol,pago:G.saf.pago,falhas:G.saf.falhas,rompida:G.saf.rompida}:null})));
 console.log('legado',JSON.stringify(await p.evaluate(()=>{const G=__dir.S.g;return G?{desaf:G.desaf,amb:G.amb,rec:G.rec&&{venda:G.rec.venda&&G.rec.venda.v,seq:G.rec.seq,gol:G.rec.gol,crias:G.rec.crias.length},jorn:G.jorn,mund:G.mund&&{camp:G.mund.camp,out:G.mund.out}}:null})));
 console.log(errs.length?'ERROS:\n'+[...new Set(errs)].join('\n'):'sem erros');
 await b.close();process.exit(errs.length?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -61,3 +61,23 @@ function buscaTec(){const G=S.g;if(G.h<2){toast('Sem horas nesta semana.');retur
 function contrataTec(id){const G=S.g,c=(G.tecCand||[]).find(x=>x.id===id);if(!c)return;const m=multaTec();if(G.cx<m){toast('Caixa insuficiente para a multa do técnico atual.');return}
   G.cx-=m;G.st.desp+=m;G.st.mov.push([G.abs,-m]);dia(`${G.tec.n} foi demitido (multa de ${mi(m)}). ${c.n} assume.`);
   notic(7,`${c.n} é o novo técnico do ${meu().n}`,`${G.tec.n} sai com multa de ${mi(m)}`);G.tec={n:c.n,q:c.q,sal:c.sal,fim:c.fim,est:c.est};G.tecCand=null;ef({ves:-2,tor:1});snd('ok');toast(c.n+' é o novo técnico.')}
+
+/* ---------- reunião de planejamento antes de cada janela ----------
+   O técnico diz as carências, o presidente define a verba da janela e se o diretor fecha sozinho ou traz para aprovação.
+   G.plan = {jid (janela), verba, gasto, auto}. Sem G.plan (saves antigos), o diretor só traz nomes para aprovar, sem teto. */
+const janId=()=>S.g.ano+'-'+(S.g.sem<=6?1:2);
+function planVals(){const G=S.g,r=recM(),base=Math.max(1e5,Math.round(r*1.5/1e5)*1e5);return [0,base,base*2,base*4].map(v=>Math.round(v/1e4)*1e4)}
+function planAbre(){const G=S.g;if(G.pop.some(p=>p.k==='plan'))return;const vs=planVals();G.pop.unshift({k:'plan',jid:G.ano+'-'+(G.sem<=6?1:2),verba:vs[1],auto:true})}
+function planTec(){const G=S.g,ms=Object.keys(NEED).map(mediaPos).filter(x=>x),fa=Math.round(avg(ms));return carRank().slice(0,3).map((p,i)=>{const js=G.ele.filter(j=>j.pos===p&&!j.cron),m=mediaPos(p);
+  return {p,txt:js.length<NEED[p]?`${POSN[p]||p}: só ${js.length} no elenco, preciso de ${NEED[p]}${m?`, e o melhor nível é ${m}`:''}.`:`${POSN[p]||p}: os titulares têm força ${m}${m<fa?`, abaixo da média dos titulares do time (${fa})`:m===fa?`, só na média do time (${fa})`:`; dá para subir o nível e ganhar opção no banco`}.`}})}
+const POSN={GOL:'Goleiro',ZAG:'Zagueiro',LAT:'Lateral',VOL:'Volante',MEI:'Meia',ATA:'Atacante'};
+function planOk(){const G=S.g,p=G.pop[0];if(!p||p.k!=='plan')return;G.pop.shift();
+  G.plan={jid:p.jid,verba:p.verba,gasto:0,auto:!!p.auto};const vs=planVals();G.dirOrc=p.verba===0?'eco':p.verba>=vs[3]?'inv':p.verba>=vs[2]?'eq':'eco';
+  msg((G.dir?G.dir.n:'Diretoria de futebol')+' · diretor de futebol',G.dir?(p.verba?`Entendido: ${mi(p.verba)} para a janela. ${p.auto?'Eu fecho os nomes dentro da verba e aviso cada contratação.':'Trago os nomes e o senhor decide cada um.'}`:'Sem verba: só procuro jogadores livres, que custam só o salário.'):'Sem diretor de futebol, a verba fica parada. Contrate um na aba Elenco.');
+  notic(4,`Diretoria define ${p.verba?mi(p.verba):'verba zero'} para a janela de transferências`,'Mercado')}
+const planResta=()=>{const P=S.g.plan;return P&&P.jid===janId()?Math.max(0,P.verba-P.gasto):null};
+/* contratação automática pelo diretor, dentro da verba */
+function planAuto(p){const G=S.g,P=G.plan;if(!P||P.jid!==janId()||!P.auto)return false;const D=G.dir;
+  if(p.fee>planResta()||G.cx<p.fee){G.props=G.props.filter(x=>x!==p);msg(D.n+' · diretor de futebol',`Deixei passar ${p.n} (${p.pos}): ${G.cx<p.fee?'o caixa não cobria':'estourava a verba da janela'}.`);return true}
+  if(D.eti===2)p.exame=1;if(p.exame&&p.cron){G.props=G.props.filter(x=>x!==p);msg(D.n+' · diretor de futebol',`Ia fechar com ${p.n}, mas o exame achou lesão crônica. Desisti.`);return true}
+  aprovarProp(p.id);P.gasto+=p.fee;msg(D.n+' · diretor de futebol',`Fechei com ${p.n} (${p.pos}, força ${p.ovr}, ${p.ida} anos)${p.fee?` por ${mi(p.fee)}`:', sem custo de transferência'}. Sobra ${mi(planResta())} da verba.`);return true}
