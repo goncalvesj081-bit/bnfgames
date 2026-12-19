@@ -21,8 +21,13 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.18.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.19.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.19.0',d:'19/12/2026',t:'Estádio novo',i:[
+    'Estádio novo (aba Clube): estudo de viabilidade, escolha entre três terrenos (reformar o atual, terreno da prefeitura ou terreno comprado), com consulta à prefeitura sobre a licença.',
+    'Financiamento com o caixa, com o banco de fomento ou com uma construtora parceira, e naming rights opcionais (luvas na assinatura e mensalidade por 10 temporadas).',
+    'Obra de mais de uma temporada, com medições mensais na aba Prazos, aditivos, greve e embargo pela licença. Medição atrasada para a obra.',
+    'Na inauguração: capacidade maior, mais público, camarotes, mais sócios e a festa de estreia.']},
   {v:'1.18.0',d:'19/12/2026',t:'Exigência e convites',i:[
     'Patamar do clube (Clube grande, Campeão, Dinastia): quanto mais você ganha, mais duras as metas do Conselho e mais cara a meta perdida. Na Dinastia, o Conselho cobra uma taça por temporada.',
     'A torcida cobra posição na Série A quando o clube está fora do topo, e os 3 rivais mais fortes da divisão se reforçam a cada temporada.',
@@ -189,7 +194,7 @@ const CHANGELOG=[
     'Mandato de três temporadas, reeleição, afastamento pelo Conselho e conquistas']}];
 const ROADMAP=[
   {t:'Jogo grande',d:'Clássico, final e jogo de acesso com decisão presidencial no intervalo.'},
-  {t:'Estádio',d:'Naming rights, shows no gramado e o drama de jogar longe de casa.'},
+  {t:'Shows no estádio',d:'Alugar o estádio para shows: renda extra contra o desgaste do gramado.'},
   {t:'Conselho com grupos',d:'Conselheiros com interesses próprios: resultado, finanças, tradição.'},
   {t:'Seleção',d:'Convocações, desfalques e o prêmio por jogador cedido.'}];
 

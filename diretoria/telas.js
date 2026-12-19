@@ -236,7 +236,7 @@ function vObras(){const G=S.g,o=G.obra;
 function vClube(){const G=S.g,c=meu();
   return `<div class="ttl"><h1>${esc(c.n)}</h1><span class="sub">${G.mand}º mandato · temporada ${G.temp} de 3</span></div>
   <div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · torcida ${PORTE[(c.por||2)-1]} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
-  ${vObras()}${vCarr()}${vGaleria()}${vIdolos()}${vDiario()}
+  ${vObras()}${vArena()}${vCarr()}${vGaleria()}${vIdolos()}${vDiario()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
   <div class="pn" style="margin-bottom:14px"><h3>Conquistas <span>${Object.keys(G.conq).length}/${CONQ.length}</span></h3><div class="pb cq">${CONQ.map(q=>`<div class="${G.conq[q.id]?'on':''}"><b>${G.conq[q.id]?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}</div>`).join('')}</div></div>
   <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`}
@@ -265,6 +265,7 @@ function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data
     f=`<button class="btn" data-a="planOk">Encerrar a reunião</button>`}
   else if(p.k==='info'){t=p.t;b=`<p>${esc(p.txt)}</p>${p.e?`<p class="sm b">${esc(p.e)}</p>`:''}${p.orig?`<div class="alert" style="margin-top:8px"><b>Por causa de:</b> ${esc(p.orig)}</div>`:''}`}
   else if(p.k==='desp'||p.k==='ass'){const x=vPopHist(p);if(!x.t)return '';t=x.t;b=x.b;f=x.f}
+  else if(p.k==='arena'){const x=vPopArena(p);t=x.t;b=x.b;f=x.f}
   else if(p.k==='parado'||p.k==='premio'){const x=vPopCar(p);t=x.t;b=x.b;f=x.f}
   else if(p.k==='oferta'){const j=G.ele.find(x=>x.id===p.j);if(!j){G.pop.shift();return ''}t='Proposta por '+j.n;b=`<p>O <b>${esc(cl(p.cl).n)}</b> oferece <b>${mi(p.v)}</b> por ${esc(j.n)} (${j.pos}, ${j.ida} anos, força ${j.ovr}). Valor de referência: ${mi(valOf(j.ovr,j.ida))}.</p>`;f=`<button class="btn sec" data-a="ofNo">Recusar</button><button class="btn" data-a="ofSim">Vender</button>`}
   else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=e.t;b=`<p>${esc(e.txt)}</p>`+(p.ch==null?e.o.map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
@@ -317,7 +318,7 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;
+function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;
   switch(a){
   case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
@@ -351,7 +352,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;
   case 'planA':if(G.pop[0]&&G.pop[0].k==='plan')G.pop[0].auto=v==='1';break;
   case 'planOk':planOk();save();break;
   case 'evC':evChoose(+v);save();break;
-  case 'assC':assChoose(v);save();break;case 'parC':paradoChoose(v);save();break;case 'premC':premioChoose(v);save();break;case 'convA':convAceita(v);save();break;case 'assI':assInv(v);save();break;case 'despC':despChoose(v);save();break;case 'diaA':UI.diaA=+v;break;case 'diaC':UI.diaC=v==='1';break;
+  case 'assC':assChoose(v);save();break;case 'arEst':arEstudo();save();break;case 'arCons':arConsulta(v);save();break;case 'arTer':arTerreno(v);save();break;case 'arMet':if(G.arena&&ARMET[v])G.arena.met=v;UI.arConf=0;break;case 'arNm':if(G.arena)G.arena.nm=+v;UI.arConf=0;break;case 'arGo':arAssina();save();break;case 'arC':arChoose(v);save();break;case 'parC':paradoChoose(v);save();break;case 'premC':premioChoose(v);save();break;case 'convA':convAceita(v);save();break;case 'assI':assInv(v);save();break;case 'despC':despChoose(v);save();break;case 'diaA':UI.diaA=+v;break;case 'diaC':UI.diaC=v==='1';break;
   case 'ofSim':{const p=G.pop.shift();vender(p.j,p.v,p.cl);snd('ok');save();break}
   case 'ofNo':{const p=G.pop.shift();const j=G.ele.find(x=>x.id===p.j);if(j)j.venda=false;save();break}
   case 'emp':emprestimo(+v);save();break;

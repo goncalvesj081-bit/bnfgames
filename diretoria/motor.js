@@ -10,7 +10,7 @@ const meu=()=>cl(S.g.clube);
 const PRES=()=>S.sx==='f'?'Presidenta':'Presidente';
 const mesN=sem=>MESES[(2+Math.floor((Math.min(sem,SEMT())-1)/4))%12];
 const porMeu=()=>meu().por||2;
-const capOf=()=>Math.round(CAPS[porMeu()-1]*(1+.15*(((S.g&&S.g.obras)||{}).est||0)));
+const capOf=()=>Math.round(CAPS[porMeu()-1]*(1+.15*(((S.g&&S.g.obras)||{}).est||0))*(typeof arenaCapX==='function'?arenaCapX():1));
 const opex=()=>S.g.opex||9e4;
 const divsAtivas=()=>DORD.filter(d=>S.g.fix[d]&&S.g.fix[d].length);
 const folhaM=()=>S.g.ele.reduce((s,p)=>s+p.sal,0)+S.g.tec.sal+(S.g.dir?S.g.dir.sal:0);
@@ -188,7 +188,7 @@ function placarF(fh,fw,neu,meLado){const d=12*Math.tanh((fh-fw)/12);let lh=(neu?
   if(meLado){const T=estT(),gf=T.gf||1,gs=T.gs||1;if(meLado==='h'){lh*=gf;lw*=gs}else{lw*=gf;lh*=gs}}return [poisson(lh),poisson(lw)]}
 function jogo(h,w,neu){const G=S.g;return placarF(fOf(h)+(neu?0:2.5),fOf(w),neu,h===G.clube?'h':w===G.clube?'w':null)}
 const placar2=(fa,fb)=>placarF(fa+2.5,fb,false,null);
-const publico=pr=>Math.round(Math.min(capOf(),PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+S.g.ind.tor/100)*(1+S.g.res.slice(0,3).filter(x=>x==='v').length*.08)*Math.pow(40/pr,.8)));
+const publico=pr=>Math.round(Math.min(capOf(),PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+S.g.ind.tor/100)*(1+S.g.res.slice(0,3).filter(x=>x==='v').length*.08)*Math.pow(40/pr,.8)*(typeof arenaDem==='function'?arenaDem():1)));
 function rodada(){const G=S.g,r=G.sem-1;let mine=null;
   const at=divsAtivas();at.forEach(d=>{const M=mmDe(d),mm=M&&M.f>=0,Q=qdDe(d),qq=Q&&Q.f>=0,P=pfDe(d),pp=P&&P.f===0;(G.fix[d][r]||[]).forEach(([h,w])=>{const [a,b]=jogo(h,w),T=G.tab[d];
     if(pp){const t=pfTie(P,h);if(t)t.j.push([h,w,a,b])}else if(qq)qdJogo(Q,h,w,a,b);else if(mm){const t=M.ties.concat(M.po).find(x=>x.a===h&&x.b===w||x.a===w&&x.b===h);if(t)t.j.push([h,w,a,b])}
@@ -260,7 +260,7 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   if(G.sem<=SEMT()&&(G.sem-1)%4===0)inicioMes();
   G.fut.filter(f=>f.abs<=G.abs).forEach(futDispara);
   G.fut=G.fut.filter(f=>f.abs>G.abs);
-  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();semanaAss();semanaExig();
+  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();semanaAss();semanaExig();semanaArena();
   if(G.sem<=SEMT()){if(G.pautas.filter(c=>!c.res).length<3&&chance(.42))spawnPauta();if(G.sem>=3&&chance(.25))spawnEv()}
   if(G.cx<-recM()*1.5)ef({con:-4,cre:-3});
   if(G.ind.con<=8){fimJogo('afastado');return}

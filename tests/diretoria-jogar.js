@@ -28,6 +28,7 @@ while(temps<N&&guard++<4000){s=await st();
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
     if(s.pop==='ass'&&s.ch==null){if(Math.random()<.6)await A('assI','j');const v=await p.evaluate(m=>{const b=m==='ruim'?null:document.querySelector('[data-a=assC][data-ok]');return b?b.dataset.v:String(Math.floor(Math.random()*5))},MODO);await A('assC',v);console.log('ASS:',await p.evaluate(()=>{const q=__dir.S.g.pop[0];return q.ch+' '+q.r}));continue}
+    if(s.pop==='arena'&&s.ch==null){const n=await p.$$eval('[data-a=arC]',a=>a.length);const v=String(Math.floor(Math.random()*n));await A('arC',v);if(await p.evaluate(()=>__dir.S.g.pop[0].ch==null))await A('arC',String(n-1));console.log('ARENA',await p.evaluate(()=>{const q=__dir.S.g.pop[0];return q.t+' '+q.r}));continue}
     if(s.pop==='parado'&&s.ch==null){const v=String(Math.floor(Math.random()*3));await A('parC',v);console.log('PARADO',v);continue}
     if(s.pop==='premio'&&s.ch==null){const v=MODO==='ruim'?'2':String(Math.floor(Math.random()*2));await A('premC',v);if(await p.evaluate(()=>__dir.S.g.pop[0].ch==null))await A('premC','2');console.log('PREMIO',v);continue}
     if(s.pop==='desp'&&s.ch==null){await A('despC',MODO==='ruim'?'2':'0');console.log('DESP');continue}
@@ -73,6 +74,11 @@ while(temps<N&&guard++<4000){s=await st();
   /* SAF: investiga e decide pelo botão certo (modo bom) ou ao acaso (modo ruim) */
   if(await p.evaluate(()=>!!__dir.S.g.safOf)){await A('safInv','ref');if(Math.random()<.6)await A('safInv','aud');if(Math.random()<.3)await A('safNeg');
     if(await p.evaluate(()=>!!__dir.S.g.safOf)){await A('tab','painel');const k=await p.evaluate(m=>{const b=m==='ruim'?null:document.querySelector('[data-a=safVoto][data-ok],[data-a=safRec][data-ok]');return b?b.dataset.a:(Math.random()<.5?'safVoto':'safRec')},MODO);await A(k);console.log('SAF:',k)}}
+  /* estádio novo */
+  {const ar=await p.evaluate(()=>{const G=__dir.S.g,A=G.arena;return A?A.f:(G.cx>arEstC()*8?-1:-2)});
+    if(ar===-1&&Math.random()<.05)await A('arEst');else if(ar===1&&Math.random()<.3)await A('arTer',String(Math.floor(Math.random()*3)));
+    else if(ar===2){await A('arMet',['cx','fin','bot'][Math.floor(Math.random()*3)]);await A('arNm',String(Math.floor(Math.random()*4)-1));await A('arGo');await A('arGo');console.log('ARENA assinou',await p.evaluate(()=>JSON.stringify((({k,met,custo,dur})=>({k,met,custo,dur}))(__dir.S.g.arena))))}
+    const mz=await p.evaluate(()=>__dir.S.g.pz.filter(z=>z.tp==='medicao'&&z.val<=__dir.S.g.cx).map(z=>z.id));for(const id of mz)await A('pagar',id)}
   /* finanças: amortiza a dívida mais cara, aplica a sobra e resgata */
   if(Math.random()<.15){const f=await p.evaluate(()=>{const G=__dir.S.g,d=G.divs.filter(x=>x.saldo>0).sort((a,b)=>b.j-a.j)[0],av=d?amortVals(d):[],ap=aplVals();return {d:d&&d.id,av:av[0],ap:ap[0],apl:!!(G.apl&&G.apl.v)}});
     if(f.av)await A('amort',f.d+':'+f.av);else if(f.ap&&Math.random()<.5)await A('aplicar',String(f.ap));if(f.apl&&Math.random()<.3)await A('resgatar')}
