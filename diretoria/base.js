@@ -21,8 +21,11 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.17.3',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.17.4',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.17.4',d:'19/12/2026',t:'Jogos da última semana',i:[
+    'Os jogos da última semana (final do Mundial e outros) aparecem antes do resumo da temporada, em vez de serem pulados.',
+    'Jogo único vencido no tempo normal não aparece mais como "decidido nos pênaltis".']},
   {v:'1.17.3',d:'19/12/2026',t:'Mundial no painel',i:[
     'O Mundial de Clubes aparece no Próximo jogo do Painel: adversário, semana, força e os resultados da semifinal e da final.']},
   {v:'1.17.2',d:'19/12/2026',t:'Aplicação mais clara e resgate parcial',i:[
