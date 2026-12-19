@@ -115,9 +115,13 @@ function mundNova(){const G=S.g;if(SEMT()<40)return;const a=pick(MUNDS),b=pick(M
   G.mund={ano:G.ano,f:0,camp:null,adv:[{n:a[0],pais:a[1],c1:a[2],c2:a[3],f:RI(70,76)},{n:b[0],pais:b[1],c1:b[2],c2:b[3],f:RI(82,87)}]};
   msg('Secretaria de futebol',`Campeão da América, o ${meu().n} vai ao Mundial de Clubes: semifinal na semana 39 contra o ${a[0]} (${a[1]}) e, se passar, final na semana 40.`)}
 function mundSitu(){const M=S.g.mund;if(!M)return '';return M.camp===1?'Campeão do Mundial de Clubes':M.camp===0?'Vice-campeão do Mundial de Clubes':M.out?'Eliminado na semifinal do Mundial':M.f===0?'Mundial: semifinal':'Mundial: final'}
+/* linha do Mundial no painel: próximo jogo e resultados */
+function mundLinha(){const G=S.g,M=G.mund;if(!M||M.ano!==G.ano)return '';const fim=M.camp!=null||M.out,o=fim?null:M.adv[M.f],w=fim?0:[39,40][M.f];
+  const rs=(M.r||[]).map(x=>`${x.fase}: ${x.nos} x ${x.eles} ${esc(x.n)}${x.pen?(x.pas?' (venceu nos pênaltis)':' (perdeu nos pênaltis)'):''}`).join(' · ');
+  return `<div class="pb sm" style="border-top:1px solid var(--ln2)">🌍 <b>Mundial de Clubes</b> · ${fim?esc(mundSitu()):''}${o?`${M.f===0?'semifinal':'final'}: ${w===G.sem?'nesta semana':'semana '+w} contra ${esc(o.n)} (${esc(o.pais)}, força ${o.f}), em campo neutro`:''}${rs?`<br><span class="xs mu">${rs}</span>`:''}</div>`}
 function mundSemana(){const G=S.g,M=G.mund;if(!M||M.ano!==G.ano||M.camp!=null||M.out)return null;const w=[39,40][M.f];if(G.sem!==w)return null;
   const o=M.adv[M.f];let [nos,eles]=placarExt(false,o.f,true);const pen=nos===eles,pas=pen?chance(.5):nos>eles;
-  const fase=M.f===0?'semifinal':'final',agg={nos,eles,pen,pas,unico:1};
+  const fase=M.f===0?'semifinal':'final',agg={nos,eles,pen,pas,unico:1};(M.r=M.r||[]).push({fase,n:o.n,pais:o.pais,nos,eles,pen,pas});
   if(pas){contPaga(MUND_P[M.f],`Mundial: prêmio da ${fase}`);if(M.f===1){M.camp=1;conq('mundial');ef({con:15,tor:15,ves:5})}else{M.f=1;ef({tor:3})}}
   else{if(M.f===1){M.camp=0;ef({tor:2})}else{M.out=1;ef({tor:-2})}}
   return {nos,eles,adv:o,casa:null,rot:`Mundial de Clubes · ${fase}`,st:mundSitu(),agg,comp:'Mundial de Clubes'}}
