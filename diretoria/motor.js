@@ -59,7 +59,7 @@ const nivelDiv=()=>avg(S.g.clubs.filter(c=>c.div===meu().div&&c.id!==S.g.clube).
 /* ---------- novo jogo ---------- */
 function newGame(){const st=UI.setup;
   S={sv:SAVE_VERSION,nome:st.nome.trim()||'Fulano de Tal',sx:st.sx,phase:'tut',tut:0,el:null,tent:0,man:{},seenV:VERSION,escolha:st.clube,desafio:st.des&&st.des!=='normal'?st.des:null};save()}
-function startMandato(){const id=S.escolha,G=S.g={ano:2027,abs:1,sem:1,mand:1,temp:1,h:HSEM,clube:id,nid:1,clubs:CLUBES.map(c=>Object.assign({},c)),
+function startMandato(){const id=S.escolha,W=S.mundo,G=S.g={ano:W?W.ano:2027,abs:1,sem:1,mand:1,temp:1,h:HSEM,clube:id,nid:1,clubs:W?W.clubs:CLUBES.map(c=>Object.assign({},c)),
   ele:[],tec:{n:nomeP(),q:2,sal:15e4,fim:2028},cx:0,divs:[],pats:[],soc:0,preco:40,antecip:0,baseLvl:0,obras:{},obra:null,prom:null,salAdj:1,opex:0,
   ind:{con:55,tor:50,ves:55,cre:40},pz:[],pautas:[],fut:[],msgs:[],dia:[],pop:[],hist:[],conq:{},merc:[],res:[],tab:{},fix:{},
   st:{mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:0},used:{},acts:{},fimMot:null,propina:0,opo:null,camp:null,promC:null,consH:[],vendP:[],patOf:null,tecCand:null,cont:null,contProx:null,agenda:null,agU:{},sems:SEMS_NOVO};G.tec.est='equil';G.opo=opoNova();
@@ -70,7 +70,7 @@ function startMandato(){const id=S.escolha,G=S.g={ano:2027,abs:1,sem:1,mand:1,te
   G.tec.sal=Math.round(rec*.04/1000)*1000;G.tec.q=2+(por>=4?.5:0);
   const fol0=G.ele.reduce((s,p)=>s+p.sal,0),bil0=publico(G.preco)*G.preco*(D.jogos||19)/9;G.salAdj=((rec+bil0)*.66)/fol0;G.ele.forEach(p=>{p.sal=Math.max(3000,Math.round(p.sal*G.salAdj/1000)*1000)});
   G.opex=Math.round(rec*.03/1000)*1000;G.cx=Math.round(rec*.9/1e4)*1e4;
-  const DV=rec*R(...({C:[8,11],D:[5,7]}[c.div]||[10,14])),r5=x=>Math.round(x/1e4)*1e4;
+  const DV=rec*R(...({C:[8,11],D:[5,7]}[c.div]||[10,14]))*(W&&W.dvx||1),r5=x=>Math.round(x/1e4)*1e4;
   addDiv('Bancos',r5(DV*.6),.019,r5(DV*.6*.03),'banco');addDiv('Fornecedores e prestadores',r5(DV*.15),.01,r5(DV*.15*.08),'forn');addDiv('Acordos trabalhistas antigos',r5(DV*.25),.005,r5(DV*.25*.05),'trab');
   G.st.divIni=dividaT();G.divIni=dividaT();
   novaTemporadaFix();candDir();G.props=[];G.dirOrc='eq';inicioMes();copaNova();
@@ -260,7 +260,7 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   if(G.sem<=SEMT()&&(G.sem-1)%4===0)inicioMes();
   G.fut.filter(f=>f.abs<=G.abs).forEach(futDispara);
   G.fut=G.fut.filter(f=>f.abs>G.abs);
-  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();semanaAss();
+  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();semanaAss();semanaExig();
   if(G.sem<=SEMT()){if(G.pautas.filter(c=>!c.res).length<3&&chance(.42))spawnPauta();if(G.sem>=3&&chance(.25))spawnEv()}
   if(G.cx<-recM()*1.5)ef({con:-4,cre:-3});
   if(G.ind.con<=8){fimJogo('afastado');return}
@@ -470,7 +470,7 @@ function metasNovas(){const G=S.g,d=meu().div,D=DIVS[d],i=DORD.indexOf(d),fo=for
   return ms}
 function metaOk(m){const G=S.g;return m.k==='pos'?posMeu()<=m.max:m.k==='folha'?!(G.st.atrF||0):m.k==='div'?dividaT()<G.st.divIni:false}
 function fimTemporada(){const G=S.g;const res={ano:G.ano,div:meu().div,pos:posMeu(),posTxt:mmDe(meu().div)||qdDe(meu().div)||pfDe(meu().div)?situ().txt:null,copa:copaSitu(),copaCamp:G.copa?G.copa.camp:null,metas:(G.metas||[]).map(m=>({txt:m.txt,k:m.k,ok:metaOk(m)})),mov:[],rec:G.st.rec,desp:G.st.desp,div0:G.st.divIni,div1:dividaT(),atr:G.st.atr,camp:{}};
-  res.metas.forEach(m=>ef({con:m.ok?4:m.k==='pos'?-6:-4}));
+  {const xn=exigN();res.exig=xn;res.metas.forEach(m=>ef({con:m.ok?4:(m.k==='pos'||m.k==='tit'?-6:-4)-xn*2}))}
   const at=divsAtivas();at.forEach(d=>{const o=classif(d);res.camp[d]=o[0];G.clubs[o[0]].tit=(G.clubs[o[0]].tit||0)+1});
   const mv=[];for(let i=0;i<at.length-1;i++){const up=at[i],dn=at[i+1],o1=classif(up),o2=classif(dn),kd=Math.max(1,Math.min(caiDe(up),Math.floor(o1.length/4))),ku=Math.max(1,Math.min(DIVS[dn].sobe||SOBE,Math.floor(o2.length/4)));
     o1.slice(-kd).forEach(id=>mv.push([id,dn,-2]));o2.slice(0,ku).forEach(id=>mv.push([id,up,2]))}

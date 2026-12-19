@@ -121,6 +121,7 @@ body.dark{background:#0A2A20}
 .cover .tag{font-family:var(--cond);font-size:24px;margin:8px 0 20px;position:relative}
 .cover .lines{max-width:560px;font-size:16px;line-height:1.6;margin-bottom:26px;position:relative}
 .cover .btns{display:flex;flex-direction:column;gap:10px;width:min(320px,100%);position:relative}
+.cover .convf .btn.sec{background:#fff;color:var(--tx);border-color:var(--ln)}
 .cover .btn.sec{background:transparent;color:#D6E8DE;border-color:rgba(255,255,255,.25)}
 .cover .ver{margin-top:22px;font-size:12.5px;color:#7FA592;position:relative}.cover .ver button{color:#A9C6B6;text-decoration:underline}
 

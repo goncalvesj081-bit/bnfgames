@@ -21,12 +21,15 @@ while(temps<N&&guard++<4000){s=await st();
   if(s.ph==='temp'){const r=await p.evaluate(()=>{const G=__dir.S.g,r=G.tempRes;return `${r.ano} ${r.div} ${r.pos}º [${r.copa}${r.copaCamp!=null?' · campeão '+G.clubs[r.copaCamp].n:''}] ${r.subiu?'SUBIU':''}${r.caiu?'CAIU':''}${r.campeao?' CAMPEÃO':''} | caixa ${Math.round(G.cx/1e5)/10}mi dívida ${Math.round(__dir.dividaT()/1e5)/10}mi | con ${G.ind.con} tor ${G.ind.tor} ves ${G.ind.ves} cre ${G.ind.cre} | força ${Math.round(__dir.forca())} | conq ${Object.keys(G.conq).join(',')}`});console.log(r);
     if(temps===0)await shot('fim-temporada');
     const ids=await p.$$eval('[data-a=venc]',a=>a.map(x=>x.dataset.v).filter(v=>v.endsWith(':r')));for(const v of ids)await A('venc',v);
+    {const cv=await p.evaluate(()=>{const C=__dir.S.g.conv;return C?C.l.map(o=>o.id+':'+__dir.S.g.clubs[o.id].n+':'+o.k).join(' | '):''});if(cv){console.log('CONVITES',cv);if(process.env.CONV&&Math.random()<.6){const id=cv.split(':')[0];await A('convA',id);await A('convA',id);temps++;console.log('MUDOU para',await p.evaluate(()=>__dir.S.g.clubs[__dir.S.g.clube].n+' '+__dir.S.g.ano+' div '+__dir.S.g.clubs[__dir.S.g.clube].div+' divida '+Math.round(__dir.dividaT()/1e6)+'mi con '+__dir.S.g.ind.con));continue}}}
     temps++;await A('proxTemp');continue}
   if(s.ph==='reel'){const r=await p.evaluate(()=>__dir.S.g.reel);console.log('REELEIÇÃO',r.v,'x',r.c);await A(r.ok?'pReel':'pFim');continue}
   if(s.pop){if(shots<4&&s.ch==null){await shot('aviso-'+s.pop+'-'+shots);shots++}
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
     if(s.pop==='ass'&&s.ch==null){if(Math.random()<.6)await A('assI','j');const v=await p.evaluate(m=>{const b=m==='ruim'?null:document.querySelector('[data-a=assC][data-ok]');return b?b.dataset.v:String(Math.floor(Math.random()*5))},MODO);await A('assC',v);console.log('ASS:',await p.evaluate(()=>{const q=__dir.S.g.pop[0];return q.ch+' '+q.r}));continue}
+    if(s.pop==='parado'&&s.ch==null){const v=String(Math.floor(Math.random()*3));await A('parC',v);console.log('PARADO',v);continue}
+    if(s.pop==='premio'&&s.ch==null){const v=MODO==='ruim'?'2':String(Math.floor(Math.random()*2));await A('premC',v);if(await p.evaluate(()=>__dir.S.g.pop[0].ch==null))await A('premC','2');console.log('PREMIO',v);continue}
     if(s.pop==='desp'&&s.ch==null){await A('despC',MODO==='ruim'?'2':'0');console.log('DESP');continue}
     if(s.pop==='cons'){if(s.ch==null&&!(await p.evaluate(()=>!!__dir.S.g.pop[0].res))){const v=await p.evaluate(m=>{const b=document.querySelector(m==='ruim'?'[data-a=consC]:not([data-ok])':'[data-a=consC][data-ok]')||document.querySelector('[data-a=consC]');return b.dataset.v},MODO);await A('consC',v)}else await A('consN');continue}
     if(s.pop==='plan'){const vs=await p.evaluate(()=>planVals());await A('planV',String(vs[Math.floor(Math.random()*vs.length)]));await A('planA',Math.random()<.7?'1':'0');await A('planOk');continue}
