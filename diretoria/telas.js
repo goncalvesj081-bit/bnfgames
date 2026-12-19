@@ -7,7 +7,7 @@ const toTop=()=>{try{window.scrollTo(0,0)}catch(e){}};
 const semTxt=abs=>{const n=abs-S.g.abs;return n<0?'ATRASADO':n===0?'esta semana':n===1?'próxima semana':`em ${n} semanas`};
 const semCls=(z)=>{const n=z.ate-S.g.abs;return n<0?'er':n===0?'er pulse':n===1?'wa':'ok'};
 const qTxt=q=>q>=1?['Ótima decisão','ok']:q>=.6?['Decisão razoável','wa']:['Decisão ruim','er'];
-const LET='ABCD';
+const LET='ABCDE';
 
 function vCover(){const s=load();
   return `<div class="cover"><div class="pitch"></div><div class="kick">BNF GAMES apresenta</div>

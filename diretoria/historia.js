@@ -81,7 +81,8 @@ function despChoose(i){const G=S.g,p=G.pop[0],o=DESPO[+i];if(!p||p.k!=='desp'||p
 
 /* ---------- assédio pelo craque ---------- */
 const ASS_FORA=['um clube de Portugal','um clube da Arábia Saudita','um clube da MLS','um clube do Japão','um clube da Turquia','um clube do México'];
-const ASS_O=[{t:'Vender pelo valor oferecido'},{t:'Pedir 30% a mais'},{t:'Segurar com aumento de 40% e contrato mais longo'},{t:'Recusar: ele não está à venda'}];
+const ASS_O=[{t:'Vender pelo valor oferecido'},{t:'Pedir 30% a mais'},{t:'Segurar com aumento de 40% e contrato mais longo'},{t:'Recusar: ele não está à venda'},{t:'Vender por menos e ficar com parte de uma revenda futura'}];
+const ASS_ORD=[0,4,1,2,3],assRev=p=>Math.round(p.v*REV_DESC/1e4)*1e4;
 function assAlvo(){const G=S.g,j=G.ele.filter(x=>!x.les&&x.ida<=31).sort((a,b)=>b.ovr-a.ovr)[0];return j&&j.ovr>=nivelDiv()+4?j:null}
 function semanaAss(){const G=S.g;if(!janela()||G.sem<2||G.assU===janId()||G.pop.some(p=>p.k==='ass'))return;const j=assAlvo();if(!j||!chance(.16))return;
   G.assU=janId();const di=DORD.indexOf(meu().div),mai=Object.keys(G.clubs).filter(id=>DORD.indexOf(G.clubs[id].div)<di&&+id!==G.clube);
@@ -89,12 +90,13 @@ function semanaAss(){const G=S.g;if(!janela()||G.sem<2||G.assU===janId()||G.pop.
   const pr=j.idolo?[.45,.35]:[.2,.35],x=Math.random(),vo=x<pr[0]?0:x<pr[0]+pr[1]?1:2;
   G.pop.push({k:'ass',j:j.id,cl:cid,fora,v,vo,ij:0,ie:0,ch:null,r:'',e:''});notic(6,`${cid!=null?cl(cid).n:fora.replace('um clube','Clube')} quer ${j.n}`,'Mercado')}
 const assQuem=p=>p.cl!=null&&cl(p.cl)?'O '+cl(p.cl).n:p.fora.charAt(0).toUpperCase()+p.fora.slice(1);
-const assQ=(p,i)=>p.vo===0?(i===3?1:i===2?0:-1):p.vo===1?(i===1||i===2?1:0):(i===0||i===1?1:i===2?0:-1);
+const assQ=(p,i)=>(i===4&&(i=0),p.vo===0?(i===3?1:i===2?0:-1):p.vo===1?(i===1||i===2?1:0):(i===0||i===1?1:i===2?0:-1));
 function assInv(k){const G=S.g,p=G.pop[0];if(!p||p.k!=='ass'||p.ch!=null)return;if((k==='j'&&p.ij)||(k==='e'&&p.ie))return;if(G.h<1){toast('Sem horas nesta semana.');return}G.h-=1;if(k==='j')p.ij=1;else p.ie=1;snd()}
 const ASS_FALA=['"Presidente, eu sou feliz aqui. Se o clube quiser, eu fico."','"Não vou mentir: balancei. É muito dinheiro para a minha família."','"É o sonho da minha vida. Peço que o senhor me libere."'];
 function assChoose(i){const G=S.g,p=G.pop[0];i=+i;if(!p||p.k!=='ass'||p.ch!=null||!ASS_O[i])return;const j=G.ele.find(x=>x.id===p.j);if(!j){G.pop.shift();return}
   decisao(`Assédio por ${j.n}: ${p.cl!=null&&cl(p.cl)?'o '+cl(p.cl).n:p.fora} ofereceu ${mi(p.v)}. ${ASS_O[i].t}${p.ij?'':' (sem conversar com ele)'}`);p.ch=i;let r='',e={},x='';const vo=p.vo,vend=v=>{vender(j.id,v,p.cl);x='+'+mi(v)};
-  if(i===0){vend(p.v);if(vo===0){e={tor:-3,ves:-1};r=`${j.n} saiu triste: ele queria ficar. O vestiário sentiu.`}else if(vo===2){e={ves:2};r=`${j.n} agradeceu: era o sonho dele. O grupo entendeu.`}else r=`Negócio fechado. ${j.n} se despediu do elenco no CT.`}
+  if(i===4){vend(assRev(p));fut(RI(30,70),'revenda',{n:j.n,pot:j.pot||j.ovr,ida:j.ida});r=`Venda fechada por ${mi(assRev(p))}, com ${Math.round(REV_PCT*100)}% de uma revenda futura de ${j.n} para o clube.`+(vo===0?' Ele saiu triste: queria ficar.':vo===2?' Ele agradeceu: era o sonho dele.':'');e=vo===0?{tor:-3,ves:-1}:vo===2?{ves:2}:{}}
+  else if(i===0){vend(p.v);if(vo===0){e={tor:-3,ves:-1};r=`${j.n} saiu triste: ele queria ficar. O vestiário sentiu.`}else if(vo===2){e={ves:2};r=`${j.n} agradeceu: era o sonho dele. O grupo entendeu.`}else r=`Negócio fechado. ${j.n} se despediu do elenco no CT.`}
   else if(i===1){if(chance(vo===2?.7:.5)){const v=Math.round(p.v*1.3/1e4)*1e4;vend(v);r=`${assQuem(p)} topou pagar ${mi(v)}. Venda fechada.`;if(vo===0)e={tor:-2}}
     else{r=`${assQuem(p)} achou caro e retirou a proposta.`;if(vo===2){e={ves:-3};j.ovr=Math.max(40,j.ovr-2);r+=` ${j.n} ficou chateado: queria ir.`}}}
   else if(i===2){j.sal=Math.round(j.sal*1.4/1000)*1000;j.fim=Math.max(j.fim,G.ano+2);x=`salário de ${j.n} agora ${mi(j.sal)}/mês`;
@@ -117,7 +119,7 @@ function vPopHist(p){const G=S.g;
     if(p.ij)b+=`<div class="alert" style="margin:8px 0 0"><b>${esc(n)}:</b> ${esc(ASS_FALA[p.vo])}</div>`;
     if(p.ie)b+=`<div class="alert wa" style="margin:8px 0 0"><b>O empresário:</b> "Ele quer sair, presidente, e essa é a melhor proposta que vai aparecer." <span class="xs mu">(Empresário ganha comissão na venda.)</span></div>`;
     if(p.ch==null){b+=`<div class="row" style="margin:10px 0">${p.ij?'':`<button class="btn sm sec" data-a="assI" data-v="j">Conversar com ${esc(n.split(' ')[0])} · 1 h</button>`}${p.ie?'':`<button class="btn sm sec" data-a="assI" data-v="e">Ouvir o empresário · 1 h</button>`}</div>`;
-      b+=ASS_O.map((o,i)=>`<button class="opt" data-a="assC" data-v="${i}" ${DEV&&assQ(p,i)===1?'data-ok':''}><span class="k">${LET[i]}</span><span>${esc(o.t)}${i===1?' ('+mi(Math.round(p.v*1.3/1e4)*1e4)+')':''}</span></button>`).join('')}
+      b+=ASS_ORD.map((i,k)=>`<button class="opt" data-a="assC" data-v="${i}" ${DEV&&assQ(p,i)===1?'data-ok':''}><span class="k">${LET[k]}</span><span>${i===4?`Vender por ${mi(assRev(p))} e ficar com ${Math.round(REV_PCT*100)}% de uma revenda futura`:esc(ASS_O[i].t)}${i===1?' ('+mi(Math.round(p.v*1.3/1e4)*1e4)+')':''}</span></button>`).join('')}
     else b+=`<p class="sm">Você: "${esc(ASS_O[p.ch].t)}"</p><div class="alert ${p.q>0?'ok':p.q<0?'er':''}">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`;
     return {t:'Assédio: '+quem.replace(/^O /,'')+' quer '+n,b,f:p.ch==null?'':`<button class="btn" data-a="popOk">Continuar</button>`}}
   return null}
