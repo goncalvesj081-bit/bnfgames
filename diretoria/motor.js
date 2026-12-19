@@ -327,10 +327,15 @@ function amortizar(id,v){const G=S.g,d=G.divs.find(x=>x.id===id);v=Math.round(v)
 const APL_TX=.008,APL_CAR=4;
 function aplVals(){const G=S.g;if(G.cx<5e4)return [];const e=Math.pow(10,Math.floor(Math.log10(G.cx)));return [1,2,5,10,20,50].map(k=>k*e/10).filter(v=>v>=5e4&&v<=G.cx).slice(-3)}
 function aplicar(v){const G=S.g;v=Math.round(v);if(v<=0||G.cx<v){toast('Caixa insuficiente.');return}
-  G.cx-=v;G.apl=G.apl||{v:0,ren:0,car:0};G.apl.v+=v;G.apl.car=G.abs+APL_CAR;dia(`Aplicação de ${mi(v)}. Resgate sem perda ${semTxt(G.apl.car)}.`);toast(`Aplicado ${mi(v)}.`)}
-function resgatar(){const G=S.g,A=G.apl;if(!A||A.v<=0)return;const cedo=G.abs<A.car,v=cedo?A.v-A.ren:A.v;
-  G.cx+=v;dia(cedo?`Resgate antes da carência: ${mi(v)} de volta, perdendo ${mi(A.ren)} de rendimento.`:`Resgate da aplicação: ${mi(v)}.`);toast(`Resgatado ${mi(v)}.`);G.apl=null}
-function aplMes(){const G=S.g,A=G.apl;if(!A||A.v<=0)return;const r=Math.round(A.v*APL_TX);A.v+=r;A.ren+=r;G.st.rec+=r;G.st.mov.push([G.abs,r]);dia(`Aplicação rendeu ${mi(r)} no mês.`);
+  G.cx-=v;G.apl=G.apl||{v:0,ren:0,car:0};const A=G.apl;A.pr=aplPr(A)+v;A.v+=v;A.rl=0;A.car=G.abs+APL_CAR;dia(`Aplicação de ${mi(v)}. Resgate sem perda ${semTxt(G.apl.car)}.`);toast(`Aplicado ${mi(v)}.`)}
+/* pr: quanto foi aplicado (sem o rendimento); rl: rendimento ganho desde o último aporte, que se perde no resgate antes da carência */
+const aplPr=A=>A.pr!=null?A.pr:Math.max(0,A.v-(A.ren||0));
+const aplPerda=(A,v)=>S.g.abs<A.car?Math.round((A.rl||0)*Math.min(1,v/A.v)):0;
+function rsgVals(){const A=S.g.apl;if(!A||A.v<=0)return [];const e=Math.pow(10,Math.floor(Math.log10(A.v)));return [1,2,5,10,20,50].map(k=>k*e/10).filter(v=>v>=5e4&&v<A.v*.9).slice(-3)}
+function resgatar(v){const G=S.g,A=G.apl;if(!A||A.v<=0)return;v=+v>0?Math.min(+v,A.v):A.v;const tudo=v>=A.v-1000,perda=aplPerda(A,tudo?A.v:v),pr=aplPr(A);if(tudo)v=A.v;
+  G.cx+=v-perda;A.pr=Math.max(0,pr-pr*v/A.v);A.rl=Math.max(0,(A.rl||0)-perda);A.v-=v;A.ren=Math.max(0,A.v-A.pr);
+  dia(perda?`Resgate antes da carência: ${mi(v-perda)} de volta, perdendo ${mi(perda)} de rendimento.`:`Resgate da aplicação: ${mi(v)}.`);toast(`Resgatado ${mi(v-perda)}.`);if(A.v<1000)G.apl=null}
+function aplMes(){const G=S.g,A=G.apl;if(!A||A.v<=0)return;const r=Math.round(A.v*APL_TX);A.pr=aplPr(A);A.v+=r;A.ren=A.v-A.pr;A.um=r;if(G.abs<A.car)A.rl=(A.rl||0)+r;G.st.rec+=r;G.st.mov.push([G.abs,r]);dia(`Aplicação rendeu ${mi(r)} no mês.`);
   const atr=G.pz.filter(z=>z.tp==='folha'&&z.atr).length;
   if(atr){ef({con:-3,ves:-2});msg('Conselho deliberativo',`O clube tem ${mi(A.v)} aplicado e ${atr>1?atr+' folhas atrasadas':'folha atrasada'}. Dinheiro rendendo no banco enquanto o salário atrasa não se explica.`)}}
 function quitar(id){const G=S.g,d=G.divs.find(x=>x.id===id);if(!d||d.saldo<=0)return;if(G.cx<d.saldo){toast('Caixa insuficiente.');return}G.cx-=d.saldo;G.st.desp+=d.saldo;G.st.mov.push([G.abs,-d.saldo]);d.saldo=0;G.pz=G.pz.filter(z=>!(z.tp==='parc'&&z.ref===id));ef({cre:3});dia('Dívida quitada: '+d.n);conq('quitou');notic(6,`${meu().n} quita a dívida com ${d.n}`,'Finanças');toast('Dívida quitada: '+d.n)}
