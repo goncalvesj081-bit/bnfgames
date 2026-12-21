@@ -21,8 +21,9 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.22.0',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.22.1',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.22.1',d:'21/12/2026',t:'Despedida redesenhada',i:['A despedida do clube foi refeita em pixel art, com letras desenhadas à mão.','Na aba Clube, em Carreira do presidente, cada clube antigo tem o botão "Rever a despedida".']},
   {v:'1.22.0',d:'21/12/2026',t:'Fim de ciclo',i:['Na tela de fim de temporada, se nenhum clube fez convite, dá para anunciar o fim do ciclo: três clubes te procuram, e você pode aceitar um ou recusar todos e continuar.']},
   {v:'1.21.4',d:'21/12/2026',t:'A surpresa ficou mais bonita',i:['Ainda é surpresa. Mas agora em pixel art.']},
   {v:'1.21.3',d:'21/12/2026',t:'Uma surpresa',i:['Uma surpresa para quem deixa um clube pela porta da frente. Só vendo.']},
