@@ -75,11 +75,19 @@ function convGera(fim){const G=S.g,p=presTot();if(p<12||(!fim&&!chance(.55)))ret
 function vConv(fim){const G=S.g,C=G.conv;if(!C||!C.l.length)return '';
   return `<div class="pn" style="margin-bottom:14px"><h3>Convites de outros clubes <span>prestígio ${presTot()}</span></h3><div class="pb sm" style="padding-bottom:0">${fim?'O seu nome continua no mercado. ':''}Aceitar encerra a passagem pelo ${esc(meu().n)} (ela vai para a galeria) e começa um mandato novo no outro clube, na temporada ${G.ano+1}. O caixa e o elenco ficam no clube atual; o seu prestígio vai junto e ajuda no Conselho e no banco.</div>
   ${C.l.map(o=>{const c=cl(o.id),on=UI.convConf===o.id;return `<div class="li"><div class="av">${escudo(c,30)}</div><div class="t"><b>${esc(c.n)} · ${DIVS[c.div].n}</b><span>${esc(CONVT[o.k])} · dívida ${o.dvx>=1.4?'muito alta':o.dvx>=1.1?'alta':'média'}</span></div><button class="btn sm ${on?'':'sec'}" data-a="convA" data-v="${o.id}">${on?'Confirmar a mudança':'Aceitar'}</button></div>`}).join('')}</div>`}
+/* legado: o clube que você deixou vive do caixa e do elenco que ficaram, e a força cai devagar até o dinheiro acabar */
+const LEG_GASTO=c=>Math.max(8e7,c.leg.cx*.15);
+{const _ft=fimTemporada;window.fimTemporada=function(){_ft();const G=S.g;G.clubs.forEach(c=>{if(!c.leg||c.id===G.clube||c.leg.cx<=0)return;
+  const piso=Math.round(c.leg.f-.7*(G.ano-c.leg.ano));c.f=Math.min(90,Math.max(c.f,piso));c.leg.cx=Math.max(0,c.leg.cx-LEG_GASTO(c));
+  if(c.leg.cx<=0)notic(4,`${c.n} gastou o último real do caixa deixado por ${c.leg.n}`,'Mercado')})}}
+const legTxt=x=>{const G=S.g,c=x.id!=null?G.clubs[x.id]:G.clubs.find(k=>k.n===x.n);if(!c||c.id===G.clube)return '';const o=classif(c.div),p=o.indexOf(c.id)+1;
+  return ` · hoje: ${DIVS[c.div].n}${p?', '+p+'º':''}, força ${Math.round(c.f)}${c.leg?c.leg.cx>0?', ainda com '+mi(c.leg.cx)+' do caixa que você deixou':', o caixa que você deixou acabou':''}`};
 function vCarr(){const L=S.carr||[];if(!L.length)return '';
-  return `<div class="pn" style="margin-bottom:14px"><h3>Carreira do presidente <span>${L.length+1} clube(s) · prestígio ${presTot()}</span></h3>${L.map(x=>`<div class="li"><div class="av">${escudo(x,26)}</div><div class="t"><b>${esc(x.n)} · ${x.a0}–${x.a1}</b><span>${x.temps} temporada(s)${x.tit.length?' · '+x.tit.map(esc).join(', '):' · sem taças'}</span></div></div>`).join('')}<div class="li"><div class="av">${escudo(meu(),26)}</div><div class="t"><b>${esc(meu().n)} · ${S.g.hist.length?S.g.hist[0].ano:S.g.ano}–</b><span>mandato atual</span></div></div></div>`}
+  return `<div class="pn" style="margin-bottom:14px"><h3>Carreira do presidente <span>${L.length+1} clube(s) · prestígio ${presTot()}</span></h3>${L.map(x=>`<div class="li"><div class="av">${escudo(x,26)}</div><div class="t"><b>${esc(x.n)} · ${x.a0}–${x.a1}</b><span>${x.temps} temporada(s)${x.tit.length?' · '+x.tit.map(esc).join(', '):' · sem taças'}${esc(legTxt(x))}</span></div></div>`).join('')}<div class="li"><div class="av">${escudo(meu(),26)}</div><div class="t"><b>${esc(meu().n)} · ${S.g.hist.length?S.g.hist[0].ano:S.g.ano}–</b><span>mandato atual</span></div></div></div>`}
 function convAceita(id){const old=S.g,C=old.conv,o=C&&C.l.find(x=>x.id===+id);if(!o)return;if(UI.convConf!==o.id){UI.convConf=o.id;return}UI.convConf=null;
   const c0=meu(),T=trofeus(old);if(!old.hallOk){old.fimMot='convite';hallAdd()}
-  S.carr=(S.carr||[]).concat([{n:c0.n,sg:c0.sg,c1:c0.c1,c2:c0.c2,a0:old.hist.length?old.hist[0].ano:old.ano,a1:old.ano,temps:old.hist.length,tit:T.map(t=>t.n+' '+t.ano)}]);
+  {const oc=old.clubs[old.clube],fo=Math.round(Math.min(90,forca()));oc.f=Math.max(oc.f,fo);oc.leg={f:oc.f,cx:Math.max(0,old.cx)+(old.apl?old.apl.v:0),ano:old.ano,n:S.nome,torc:old.torc||0}}
+  S.carr=(S.carr||[]).concat([{id:old.clube,n:c0.n,sg:c0.sg,c1:c0.c1,c2:c0.c2,a0:old.hist.length?old.hist[0].ano:old.ano,a1:old.ano,temps:old.hist.length,tit:T.map(t=>t.n+' '+t.ano)}]);
   S.rep=(S.rep||0)+prestigio(old);const rep=S.rep;
   S.mundo={clubs:old.clubs,ano:old.ano+1,dvx:o.dvx};S.escolha=o.id;S.desafio=null;startMandato();delete S.mundo;
   const G=S.g,b=Math.min(20,Math.round(rep/4));G.ind.con=clamp(G.ind.con+b,0,100);G.ind.cre=clamp(G.ind.cre+Math.round(b/2),0,100);G.ind.tor=clamp(G.ind.tor+Math.round(b/2),0,100);
