@@ -66,6 +66,7 @@ while(temps<N&&guard++<4000){s=await st();
   /* vendas trazidas pelo diretor: o bom vende só o que vale a pena; com revenda se for cria */
   for(const v of await p.evaluate(()=>(__dir.S.g.vendP||[]).map(x=>x.id)))await A(MODO==='bom'?(Math.random()<.5?'vendR':'vendN'):'vendS',v);
   /* patrocínio master: o bom investiga e assina o seguro; o ruim assina o maior */
+  {const pd=await p.evaluate(()=>{const x=patDef();return x?(x.rq===__dir.S.g.ano?2:1):0});if(pd===1&&MODO==='bom')await A('patReaj');else if(pd===2&&MODO==='bom'){await A('patRompe');await A('patRompe');console.log('ROMPEU master')}}
   if(await p.evaluate(()=>!!__dir.S.g.patOf)){const os=await p.evaluate(()=>__dir.S.g.patOf.os.map(o=>({id:o.id,v:o.v,r:o.risco})));
     if(MODO==='bom'){for(const o of os)await A('patInv',o.id);const ok=os.filter(o=>!o.r).sort((a,b)=>b.v-a.v)[0];if(ok)await A('patAc',ok.id)}else await A('patAc',os.sort((a,b)=>b.v-a.v)[0].id)}
   /* técnico: uma sondagem por temporada; troca se achar um bem melhor e o caixa aguentar */

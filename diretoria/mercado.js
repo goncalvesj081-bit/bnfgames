@@ -30,7 +30,10 @@ function semanaVendas(){const G=S.g;G.vendP=(G.vendP||[]).filter(p=>{if(p.ate<G.
 const EMPN=['Construtora Horizonte','Banco Regional','Grupo Atlântico','Rede Bom Preço','Seguradora Pampa','Energia Cerrado','Telecom Litoral','Cooperativa Vale Verde','Atacadão Central','Vitta Planos de Saúde'],
   BETN=['PalpiteMax','GolBet Brasil','ApostaJá','SorteFC'];
 const isMaster=p=>p.master||/\(master\)/.test(p.n);
-function patOfertas(){const G=S.g,c=meu(),D=DIVS[c.div],b=D.pat*(.6+.2*c.por)*(.8+G.ind.tor/250);
+/* valor de mercado da camisa: divisão, porte (pela torcida), humor da torcida, exigência (títulos recentes) e vitrine continental */
+const patMerc=()=>{const G=S.g,D=DIVS[meu().div],x=typeof exigN==='function'?exigN():0,ct=G.cont&&G.cont.ano===G.ano?(G.cont.c==='lib'?.15:.07):0;
+  return Math.round(D.pat*(.6+.2*porMeu())*(.8+G.ind.tor/250)*(1+.2*x+ct)/1e4)*1e4};
+function patOfertas(){const G=S.g,b=patMerc();
   const em=shuffle(EMPN.slice()),r=chance(.6)?2:1;
   const os=[{n:em[0],v:b*R(.9,1.05),dur:38,bon:0,risco:0},{n:em[1],v:b*R(1.05,1.2),dur:76,bon:b*R(1.5,2.5),risco:0},{n:r===2?pick(BETN):em[2],v:b*R(1.35,1.6),dur:38,bon:0,risco:r}]
     .map(o=>({id:'po'+(G.nid++),n:o.n,v:Math.round(o.v/1e4)*1e4,dur:o.dur,bon:Math.round(o.bon/1e4)*1e4,risco:o.risco,inv:0,neg:0}));

@@ -58,7 +58,7 @@ function vEleRes(){const E=S.el,ok=E.ans.filter((x,i)=>x===QE[E.q[i]].c).length,
 
 /* ---------- casca ---------- */
 const TABS=[['painel','Painel'],['pautas','Pautas'],['prazos','Prazos'],['fin','Finanças'],['elenco','Elenco'],['tabela','Tabela'],['analise','Análise'],['clube','Clube'],['manual','Manual']];
-function navCount(k){const G=S.g;if(k==='pautas')return G.pautas.filter(c=>!c.res).length;if(k==='elenco')return (G.props||[]).length+(G.vendP||[]).length+(G.dir?0:1);if(k==='fin')return G.patOf?1:0;if(k==='prazos')return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1).length;return 0}
+function navCount(k){const G=S.g;if(k==='pautas')return G.pautas.filter(c=>!c.res).length;if(k==='elenco')return (G.props||[]).length+(G.vendP||[]).length+(G.dir?0:1);if(k==='fin')return G.patOf||(patDef()&&patDef().rq!==G.ano)?1:0;if(k==='prazos')return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1).length;return 0}
 function shell(inner){const G=S.g,c=meu(),last=S.nome.split(' ').slice(-1)[0],dt=dividaT();
   let h=`<div class="side"><div class="brandbox">${escudo(c,34)}<div><div class="lg" style="font-size:20px">DIRETO<i>R</i>IA</div><div class="who"><b>${esc(PRES())} ${esc(last)}</b><br>${esc(c.n)}</div></div></div>
   <div class="mobhd"><div class="lg" style="font-size:18px">DIRETO<i>R</i>IA</div><span>${esc(c.n)}<br>Semana ${Math.min(G.sem,SEMT())}/${SEMT()} · ${G.h}h</span></div>
@@ -139,9 +139,9 @@ function vFin(){const G=S.g,rec=recM(),fol=folhaM(),parc=G.divs.filter(d=>d.sald
   <p class="xs mu" style="margin:8px 0 0">${cara&&cara.j>APL_TX?`A dívida mais cara (${esc(cara.n)}) cobra ${f1(cara.j*100)}% ao mês: amortizá-la rende mais do que aplicar. `:''}Dinheiro aplicado não paga a folha. Taxa e carência são valores do jogo.</p></div></div>`}
   h+=`<div class="grid2"><div class="pn"><h3>Crédito no banco <span>${mlink(['credito'])}</span></h3><div class="pb"><div class="kv"><span>Limite disponível</span><b>${mi(Math.max(0,lim))}</b></div><div class="kv"><span>Taxa oferecida</span><b>${f1(tx*100)}% ao mês, 12 parcelas</b></div>
   <div class="row" style="margin-top:10px">${valsEmp().map(v=>`<button class="btn sm sec" data-a="emp" data-v="${v}" ${v>lim?'disabled':''}>Pegar ${mi(v)}</button>`).join('')}</div><p class="xs mu" style="margin:8px 0 0">Quanto melhor o seu crédito, maior o limite e menor a taxa.</p></div></div>
-  <div class="pn"><h3>Ingresso padrão <span>${mlink(['elastic'])}</span></h3><div class="pb"><div class="seg">${[20,30,40,60,80].map(p=>`<button class="${G.preco===p?'on':''}" data-a="preco" data-v="${p}">R$ ${p}</button>`).join('')}</div>
-  <p class="sm" style="margin:10px 0 0">Público estimado: <b>${publico(G.preco).toLocaleString('pt-BR')}</b> · renda de <b>${mi(publico(G.preco)*G.preco)}</b> por jogo em casa.</p></div></div></div><div style="height:14px"></div>`;
-  h+=vPatOf()+vSaf();
+  <div class="pn"><h3>Ingresso padrão <span>${mlink(['elastic'])}</span></h3><div class="pb"><div class="seg" style="flex-wrap:wrap">${PRECOS.map(p=>`<button class="${G.preco===p?'on':''}" data-a="preco" data-v="${p}">R$ ${p}</button>`).join('')}</div>
+  <p class="sm" style="margin:10px 0 0">Público estimado: <b>${publico(G.preco).toLocaleString('pt-BR')}</b> · renda de <b>${mi(publico(G.preco)*G.preco)}</b> por jogo em casa.${lotado(G.preco)?' <b>Estádio lotado:</b> há gente sobrando na fila, dá para cobrar mais.':''}</p></div></div></div><div style="height:14px"></div>`;
+  h+=vPatOf()+vPatDef()+vSaf();
   h+=`<div class="grid2"><div class="pn"><h3>Patrocínios</h3><div class="pb">${G.pats.map(p=>`<div class="kv"><span>${esc(p.n)}${p.parado?' '+bd('sem pagar','er'):''}${p.bon?` <span class="xs mu">bônus de ${mi(p.bon)} por acesso ou título</span>`:''}</span><b>${mi(p.v)}/mês</b></div>`).join('')||'<span class="mu sm">Nenhum.</span>'}<div class="kv"><span>Sócios-torcedores (${G.soc.toLocaleString('pt-BR')} × R$ 45)</span><b>${mi(G.soc*45)}/mês</b></div><div class="kv"><span>Cota de TV · ${DIVS[meu().div].n}${G.antecip>0?` (antecipada: ${G.antecip} mês/meses sem receber)`:''}</span><b>${mi(G.antecip>0?0:tvM())}/mês</b></div></div></div>
   <div class="pn"><h3>Temporada ${G.ano}</h3><div class="pb"><div class="kv"><span>Entradas</span><b class="ok">${mi(G.st.rec)}</b></div><div class="kv"><span>Saídas pagas</span><b class="er">${mi(G.st.desp)}</b></div><div class="kv"><span>Vendas de jogadores</span><b>${mi(G.st.vendas)}</b></div><div class="kv"><span>Custo operacional</span><b>${mi(opex())}/semana</b></div></div></div></div>`;
   return h}
@@ -274,6 +274,7 @@ function vTemp(){const G=S.g,r=G.tempRes,todos=G.venc.every(v=>v.dec);
   let h=preBar('Fim de temporada')+'<div class="wrap" style="margin:0 auto;max-width:860px">';
   h+=`<div class="ttl"><h1>Temporada ${r.ano}</h1><span class="sub">${DIVS[r.div].n} · ${r.posTxt?esc(r.posTxt):r.pos+'º lugar'}</span></div>`;
   h+=r.campeao?`<div class="alert ok"><b>CAMPEÃO!</b> O ${esc(meu().n)} levantou a taça da ${DIVS[r.div].n}.</div>`:'';
+  if(r.prem)h+=`<div class="alert ok"><b>Premiação da ${DIVS[r.prem.d].n}:</b> ${mi(r.prem.v)} pelo ${r.prem.pos}º lugar.</div>`;
   h+=r.subiu?`<div class="alert ok"><b>Acesso!</b> Na próxima temporada, ${DIVS[r.novaDiv].n}. A cota de TV muda de patamar.</div>`:r.caiu?`<div class="alert er"><b>Rebaixado.</b> Próxima temporada na ${DIVS[r.novaDiv].n}, com receita menor e a mesma folha.</div>`:'';
   h+=`<div class="grid2"><div class="pn"><h3>Classificação final</h3>${r.copa?`<div class="pb sm">🏆 ${esc(r.copa)}${r.copaCamp!=null&&r.copaCamp!==G.clube?' · campeão: '+esc(cl(r.copaCamp).n):''}</div>`:''}${mmDe(r.div)?classifTab(r.div,10):pfDe(r.div)&&pfDe(r.div).f>0?classifTabP(r.div,10):qdDe(r.div)?classifTabQ(r.div,10):tabela(r.div,10)}</div><div class="pn"><h3>Balanço</h3><div class="pb"><div class="kv"><span>Entradas</span><b class="ok">${mi(r.rec)}</b></div><div class="kv"><span>Saídas pagas</span><b class="er">${mi(r.desp)}</b></div><div class="kv"><span>Dívida no início</span><b>${mi(r.div0)}</b></div><div class="kv"><span>Dívida no fim</span><b>${mi(r.div1)}</b></div><div class="kv"><span>Vencimentos atrasados</span><b>${r.atr}</b></div><div class="kv"><span>Campeões</span><b>${Object.keys(r.camp).map(d=>esc(cl(r.camp[d]).n)+' ('+d+')').join(' · ')}</b></div></div></div></div><div style="height:14px"></div>`;
   if(r.cont||r.vaga||r.cla)h+=`<div class="pn" style="margin-bottom:14px"><div class="pb sm">${r.cont?'🌎 '+esc(r.cont)+'<br>':''}${r.cla?`Clássicos: ${r.cla.v} vitória(s), ${r.cla.j-r.cla.v-r.cla.d} empate(s), ${r.cla.d} derrota(s)${r.cla.v===r.cla.j?' · ganhou todos: Torcida +5, Conselho +3':!r.cla.v&&r.cla.d?' · nenhuma vitória: Torcida −4, Conselho −4':''}<br>`:''}${r.vaga?`<b>Vaga na ${esc(r.vaga)} de ${r.ano+1}.</b>`:''}</div></div>`;
@@ -318,7 +319,7 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;
+function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;
   switch(a){
   case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
@@ -352,7 +353,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'planA':if(G.pop[0]&&G.pop[0].k==='plan')G.pop[0].auto=v==='1';break;
   case 'planOk':planOk();save();break;
   case 'evC':evChoose(+v);save();break;
-  case 'assC':assChoose(v);save();break;case 'arEst':arEstudo();save();break;case 'arCons':arConsulta(v);save();break;case 'arTer':arTerreno(v);save();break;case 'arMet':if(G.arena&&ARMET[v])G.arena.met=v;UI.arConf=0;break;case 'arNm':if(G.arena)G.arena.nm=+v;UI.arConf=0;break;case 'arGo':arAssina();save();break;case 'arC':arChoose(v);save();break;case 'parC':paradoChoose(v);save();break;case 'premC':premioChoose(v);save();break;case 'convA':convAceita(v);save();break;case 'assI':assInv(v);save();break;case 'despC':despChoose(v);save();break;case 'diaA':UI.diaA=+v;break;case 'diaC':UI.diaC=v==='1';break;
+  case 'assC':assChoose(v);save();break;case 'arEst':arEstudo();save();break;case 'arCons':arConsulta(v);save();break;case 'arTer':arTerreno(v);save();break;case 'arMet':if(G.arena&&ARMET[v])G.arena.met=v;UI.arConf=0;break;case 'arNm':if(G.arena)G.arena.nm=+v;UI.arConf=0;break;case 'arGo':arAssina();save();break;case 'arC':arChoose(v);save();break;case 'parC':paradoChoose(v);save();break;case 'premC':premioChoose(v);save();break;case 'convA':convAceita(v);save();break;case 'patReaj':patReaj();save();break;case 'patRompe':patRompe();save();break;case 'assI':assInv(v);save();break;case 'despC':despChoose(v);save();break;case 'diaA':UI.diaA=+v;break;case 'diaC':UI.diaC=v==='1';break;
   case 'ofSim':{const p=G.pop.shift();vender(p.j,p.v,p.cl);snd('ok');save();break}
   case 'ofNo':{const p=G.pop.shift();const j=G.ele.find(x=>x.id===p.j);if(j)j.venda=false;save();break}
   case 'emp':emprestimo(+v);save();break;
