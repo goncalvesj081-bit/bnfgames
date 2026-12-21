@@ -210,7 +210,9 @@ Simulador da carreira de um jogador de futebol, no molde do Diretoria: criação
 exterior, seleção e aposentadoria (opcional a partir dos 33, obrigatória aos 40), com despedida em
 cartões e galeria de carreiras. Clubes brasileiros reais (cópia própria em `boleiro/dados/clubes.js`,
 não carrega o arquivo do Diretoria), escudo genérico só com as cores. Pessoas, empresas, marcas,
-jornais e clubes estrangeiros são fictícios. Toda decisão é por botão ou alternativa.
+jornais e clubes estrangeiros são fictícios. Toda decisão é por botão ou alternativa; a única
+exceção, pedida pelo usuário, é o nome do jogador (primeiro nome, sobrenome e nome na camisa podem ser
+digitados em `vSetup`, limpos por `limpaNome`; os botões continuam como sugestão).
 
 | Arquivo | Conteúdo |
 | --- | --- |

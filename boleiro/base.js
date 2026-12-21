@@ -24,8 +24,11 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.0.0',SAVE_VERSION=1,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
+const VERSION='1.0.1',SAVE_VERSION=1,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
 const CHANGELOG=[
+  {v:'1.0.1',d:'21/12/2026',t:'O nome é seu',i:[
+    'Agora dá para digitar o primeiro nome, o sobrenome e o nome na camisa. Os botões continuam como sugestão.',
+    'Apelido de nome terminado em "ão" corrigido (João vira Joãozinho).']},
   {v:'1.0.0',d:'21/12/2026',t:'Primeira carreira',i:[
     'Comece aos 16 anos na base de um clube real: escolha nome, posição, estado de origem e estilo, e passe na peneira.',
     'Semana a semana: foco de treino, agenda com horas e energia (academia, fisioterapia, festa, redes sociais, família, estudo, imprensa) e o técnico decide se você é titular, reserva ou fica fora.',
@@ -77,7 +80,7 @@ const nomeX=()=>pick(EXTN)+' '+pick(EXTS);
 const hNome=k=>hpick(NOMES,k+'n')+' '+hpick(SOBRE,k+'s');
 const hNomeF=k=>hpick(NOMESF,k+'n')+' '+hpick(SOBRE,k+'s');
 /* nome de boleiro: Pedro → Pedrinho, Thiago → Thiaguinho, Gabriel → Gabrielzinho */
-function diminut(n){n=String(n);if(/go$/.test(n))return n.slice(0,-1)+'uinho';if(/co$/.test(n))return n.slice(0,-2)+'quinho';if(/[oa]$/.test(n))return n.slice(0,-1)+'inho';if(/[áéíóú]$|ão$/.test(n))return n+'zinho';if(/s$/.test(n))return n.slice(0,-1)+'zinho';return n+'zinho'}
+function diminut(n){n=String(n);if(/ão$/.test(n))return n+'zinho';if(/[ãõ]e$/.test(n))return n.slice(0,-1)+'zinho';if(/go$/.test(n))return n.slice(0,-1)+'uinho';if(/co$/.test(n))return n.slice(0,-2)+'quinho';if(/[oa]$/.test(n))return n.slice(0,-1)+'inho';if(/[áéíóú]$|ão$/.test(n))return n+'zinho';if(/s$/.test(n))return n.slice(0,-1)+'zinho';return n+'zinho'}
 
 /* ---------- escudo e rosto (SVG) ---------- */
 function escudo(c,sz){sz=sz||34;if(!c)return '';const sg=(c.sg||c.n.split(/\s+/).map(w=>w[0]).join('').slice(0,3)).toUpperCase();

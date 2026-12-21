@@ -17,16 +17,24 @@ function vCover(){const s=load();
   <div class="btns">${s?`<button class="btn gold" data-a="continue">Continuar carreira</button>`:''}<button class="btn ${s?'sec':'gold'}" data-a="${s?'askNew':'new'}">Nova carreira</button><button class="btn sec" data-a="hall">Galeria de carreiras</button><a class="btn sec" href="./index.html">Voltar ao BNF GAMES</a></div>
   <div class="ver">Versão ${VERSION} · <button data-a="news">Novidades e próximas atualizações</button></div></div>`}
 function nomesPg(L,pg){const n=Math.ceil(L.length/12),i=((pg%n)+n)%n;return L.slice(i*12,i*12+12)}
-function vSetup(){const st=UI.setup,camOps=st.pn&&st.sn?[st.pn,st.sn,diminut(st.pn),st.pn+' '+st.sn.charAt(0)+'.']:[];
+/* nome digitado: só letras, espaço, hífen, apóstrofo e ponto; cada palavra com maiúscula (menos da, de, do, das, dos, e) */
+function limpaNome(v){v=String(v||'').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ '’.-]/g,'').replace(/\s+/g,' ').trim();return v.split(' ').map((w,i)=>i&&/^(da|de|do|das|dos|e)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}
+function camOpsDe(st){if(!st.pn)return [];const p1=st.pn.split(' ')[0],o=[p1,diminut(p1)];if(st.sn){const s1=st.sn.split(' ').pop();o.splice(1,0,s1);o.push(p1+' '+s1.charAt(0)+'.')}return o.filter((x,i)=>x&&o.indexOf(x)===i)}
+const setupOk=st=>!!(st.pn&&st.sn&&st.pos&&st.uf&&st.est&&st.clube!=null);
+function camBox(st){const L=camOpsDe(st);return L.length?`<div class="chips" style="margin-top:8px">${L.map(n=>`<button class="chip ${st.cam===n?'on':''}" data-a="scam" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>${!st.cam?`<p class="xs mu" style="margin:6px 0 0">Sem escolha, a camisa leva "${esc(L[0])}".</p>`:''}`:''}
+function startBtn(st){const ok=setupOk(st);return `<button class="btn full gold" data-a="start" ${ok?'':'disabled'}>${ok?'Ir para a peneira do '+esc(CLUBES[st.clube].n):'Complete os cinco passos'}</button>`}
+function vSetup(){const st=UI.setup;
   const ufs=Object.keys(UFN).sort((a,b)=>UFN[a].localeCompare(UFN[b],'pt-BR'));
   const cls=st.uf?(st.outros?CLUBES.filter(c=>c.div===(st.dv||'A')):CLUBES.filter(c=>c.uf===st.uf).sort((a,b)=>DORD.indexOf(a.div)-DORD.indexOf(b.div)||b.f-a.f)):[];
-  const ok=st.pn&&st.sn&&st.cam&&st.pos&&st.uf&&st.est&&st.clube!=null;
-  const step=(n,t,body,done)=>`<div class="memo"><div class="mh"><b>${n}. ${t}</b>${done?bd('ok','ok'):''}</div><div class="mb">${body}</div></div>`;
+    const step=(n,t,body,done)=>`<div class="memo"><div class="mh"><b>${n}. ${t}</b>${done?bd('ok','ok'):''}</div><div class="mb">${body}</div></div>`;
   return `<div style="max-width:680px;margin:0 auto;padding:24px 14px 60px">
-  <div class="ttl"><h1>Novo jogador</h1><span class="sub">Tudo por botão. Pessoas, jornais e empresas são fictícios.</span></div>
-  ${step(1,'Nome',`<label class="lbl">Primeiro nome</label><div class="chips">${nomesPg(NOMES,st.pg).map(n=>`<button class="chip ${st.pn===n?'on':''}" data-a="spn" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip mais" data-a="spg">Outros ↻</button></div>
-    <label class="lbl" style="margin-top:12px">Sobrenome</label><div class="chips">${nomesPg(SOBRE,st.sg).map(n=>`<button class="chip ${st.sn===n?'on':''}" data-a="ssn" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip mais" data-a="ssg">Outros ↻</button></div>
-    ${camOps.length?`<label class="lbl" style="margin-top:12px">Nome na camisa</label><div class="chips">${camOps.map(n=>`<button class="chip ${st.cam===n?'on':''}" data-a="scam" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}`,st.pn&&st.sn&&st.cam)}
+  <div class="ttl"><h1>Novo jogador</h1><span class="sub">Pessoas, jornais e empresas do jogo são fictícios.</span></div>
+  ${step(1,'Nome',`<label class="lbl">Primeiro nome</label><input class="input" data-in="pn" maxlength="16" value="${esc(st.pn||'')}" placeholder="Digite o seu nome ou escolha abaixo" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <div class="chips" style="margin-top:8px">${nomesPg(NOMES,st.pg).map(n=>`<button class="chip ${st.pn===n?'on':''}" data-a="spn" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip mais" data-a="spg">Outros ↻</button></div>
+    <label class="lbl" style="margin-top:14px">Sobrenome</label><input class="input" data-in="sn" maxlength="18" value="${esc(st.sn||'')}" placeholder="Digite o sobrenome ou escolha abaixo" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <div class="chips" style="margin-top:8px">${nomesPg(SOBRE,st.sg).map(n=>`<button class="chip ${st.sn===n?'on':''}" data-a="ssn" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip mais" data-a="ssg">Outros ↻</button></div>
+    <label class="lbl" style="margin-top:14px">Nome na camisa</label><input class="input" data-in="cam" maxlength="18" value="${esc(st.camT?st.cam:'')}" placeholder="Digite um apelido ou escolha abaixo" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <div id="camBox">${camBox(st)}</div>`,st.pn&&st.sn)}
   ${step(2,'Posição',`<div class="g3">${POSK.map(k=>`<button class="pick ${st.pos===k?'on':''}" data-a="spos" data-v="${k}"><div><b>${POS[k].n}</b><div class="xs mu">${esc(POS[k].d)}</div></div></button>`).join('')}</div>`,st.pos)}
   ${step(3,'Estilo',`<div class="g3">${Object.keys(ESTJ).map(k=>`<button class="pick ${st.est===k?'on':''}" data-a="sest" data-v="${k}"><div><b>${ESTJ[k].n}</b><div class="xs mu">${esc(ESTJ[k].d)}</div></div></button>`).join('')}</div>`,st.est)}
   ${step(4,'Estado de origem',`<div class="chips">${ufs.map(u=>`<button class="chip ${st.uf===u?'on':''}" data-a="suf" data-v="${u}" title="${esc(UFN[u])}">${u}</button>`).join('')}</div>${st.uf?`<p class="sm mu" style="margin:8px 0 0">${esc(UFN[st.uf])}</p>`:''}`,st.uf)}
@@ -35,7 +43,7 @@ function vSetup(){const st=UI.setup,camOps=st.pn&&st.sn?[st.pn,st.sn,diminut(st.
     ${st.outros?`<div class="seg" style="margin:0 0 8px 6px">${DORD.map(d=>`<button class="${(st.dv||'A')===d?'on':''}" data-a="sdv" data-v="${d}">${DIVS[d].n}</button>`).join('')}</div>`:''}
     ${cls.length?`<div class="clgrid">${cls.map(c=>`<button class="pick ${st.clube===c.id?'on':''}" data-a="sclube" data-v="${c.id}">${escudo(c,26)}<div><b>${esc(c.n)}</b><div class="xs mu">${esc(c.cid)}/${c.uf} · ${DIVS[c.div].n} · torcida ${PORTE[c.por-1]}</div></div></button>`).join('')}</div>`:`<p class="sm mu">Nenhum clube de ${esc(UFN[st.uf])} nas quatro séries de 2027. Escolha "Outro estado".</p>`}
     <p class="xs mu">Clubes reais; escudos genéricos, só com as cores.</p>`:'<p class="sm mu">Escolha o estado primeiro.</p>',st.clube!=null)}
-  <button class="btn full gold" data-a="start" ${ok?'':'disabled'}>${ok?'Ir para a peneira do '+esc(CLUBES[st.clube].n):'Complete os cinco passos'}</button>
+  <div id="stBox">${startBtn(st)}</div>
   <div style="height:8px"></div><button class="btn sec full" data-a="cover">Voltar</button></div>`}
 function preBar(sub){return `<div class="side pre"><div>${brand(19)}</div><span class="xs" style="color:#AFC3DA">${esc(sub)}</span></div>`}
 function vPen(){const P=S.p,E=S.pen,c=CLUBES[E.cl];let h=preBar('Peneira')+'<div class="wrap" style="margin:0 auto;max-width:720px">';
@@ -231,10 +239,10 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='empDemQ'&&a!=='empDem')UI.empD
   case 'continue':S=load();if(S){if(S.g)postLoad();UI.screen='game';UI.tab='painel';UI.open=null;if(S.seenV!==VERSION){S.seenV=VERSION;UI.modal='news';save()}}break;
   case 'news':UI.modal='news';break;case 'newsClose':UI.modal=null;break;
   case 'mute':UI.mute=!UI.mute;store.set('boleiro_mute',UI.mute?'1':'0');break;
-  case 'spn':UI.setup.pn=v;UI.setup.cam=null;break;case 'ssn':UI.setup.sn=v;UI.setup.cam=null;break;case 'spg':UI.setup.pg++;break;case 'ssg':UI.setup.sg++;break;
-  case 'scam':UI.setup.cam=v;break;case 'spos':UI.setup.pos=v;break;case 'sest':UI.setup.est=v;break;
+  case 'spn':UI.setup.pn=v;if(!UI.setup.camT)UI.setup.cam=null;break;case 'ssn':UI.setup.sn=v;if(!UI.setup.camT)UI.setup.cam=null;break;case 'spg':UI.setup.pg++;break;case 'ssg':UI.setup.sg++;break;
+  case 'scam':UI.setup.cam=v;UI.setup.camT=0;break;case 'spos':UI.setup.pos=v;break;case 'sest':UI.setup.est=v;break;
   case 'suf':UI.setup.uf=v;UI.setup.clube=null;UI.setup.outros=!CLUBES.some(c=>c.uf===v);break;case 'sout':UI.setup.outros=v==='1';UI.setup.clube=null;break;case 'sdv':UI.setup.dv=v;UI.setup.clube=null;break;case 'sclube':UI.setup.clube=+v;break;
-  case 'start':{const st=UI.setup;if(!(st.pn&&st.sn&&st.cam&&st.pos&&st.uf&&st.est&&st.clube!=null))break;newGame(st);UI.screen='game';save();toTop();break}
+  case 'start':{const st=UI.setup;if(!setupOk(st))break;if(!st.cam)st.cam=camOpsDe(st)[0];newGame(st);UI.screen='game';save();toTop();break}
   case 'tut':S.tut++;save();break;
   case 'penA':{const E=S.pen;if(E.ans[E.i]==null){E.ans[E.i]=+v;snd(+v===QP[E.q[E.i]].c?'ok':'ruim');save()}break}
   case 'penN':S.pen.i++;save();toTop();break;
@@ -263,6 +271,10 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='empDemQ'&&a!=='empDem')UI.empD
   case 'proxTemp':if(G.pop.length)break;novaTemporada();UI.tab='painel';save();toTop();break;
   }
   render()}
+/* campos de nome: atualiza o estado sem redesenhar a tela (o teclado do celular não fecha) */
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(!k||UI.screen!=='setup')return;const st=UI.setup,v=limpaNome(e.target.value);
+  if(k==='cam'){st.cam=v||null;st.camT=v?1:0}else{st[k]=v||null;if(!st.camT)st.cam=null;document.querySelectorAll(`[data-a=${k==='pn'?'spn':'ssn'}]`).forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+  const cb=document.getElementById('camBox');if(cb)cb.innerHTML=camBox(st);const sb=document.getElementById('stBox');if(sb)sb.innerHTML=startBtn(st)});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(el.tagName==='A')return;e.preventDefault();try{act(el.dataset.a,el.dataset.v)}catch(err){console.error(err);UI.toast='Algo deu errado: '+err.message;render()}});
 if(DEV)window.__bol={get S(){return S},UI,act,render,ovr,potFaixa,expectEsc,propBoa,salMerc,valM,classif,artRank,legadoDados};
 render();
