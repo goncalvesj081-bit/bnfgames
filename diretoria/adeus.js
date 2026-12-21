@@ -25,10 +25,10 @@ function adeusShow(D,novo,rever){
   const fundo=`linear-gradient(160deg,${c1} 0%,${adeusMix(c1,'#000000',.45)} 58%,#0E3B2E 100%)`;
   const ov=document.createElement('div');ov.className='adeus';ov.style.setProperty('--c1',c1);ov.style.setProperty('--fundo',fundo);
   const N=5,th=D.th||[],mx=Math.max(1,...th.map(x=>x[1]));
-  ov.innerHTML=`<div class="ad-bars">${Array.from({length:N},()=>'<i><b></b></i>').join('')}</div><button class="ad-x" type="button">Pular</button>
+  ov.innerHTML=`<div class="ad-bars">${Array.from({length:N},()=>'<i><b></b></i>').join('')}</div><button class="ad-x" type="button">Pular</button><div class="ad-ctl"><button type="button" data-ad="v" aria-label="Voltar">◀</button><button type="button" data-ad="p" aria-label="Pausar">❚❚</button><button type="button" data-ad="a" aria-label="Avançar">▶</button></div>
   <section class="ad-c ad-mo"><div class="ad-luz"><i></i><i></i><i></i></div><div class="ad-st"><canvas></canvas><div class="ad-esc">${escudo(esc1,150)}</div><div class="ad-ob"><b>OBRIGADO</b><span>${D.a0} · ${D.a1}</span></div></div><div class="ad-leg">A torcida do ${esc(D.n)} se despede</div></section>
   <section class="ad-c ad-rt"><div class="ad-k">A sua ${D.temps>=10?'década':'passagem'} no ${esc(D.n)}</div><div class="ad-n"><b data-n="${tot}">0</b><small>${tot===1?'TAÇA LEVANTADA':'TAÇAS LEVANTADAS'}</small></div>
-    <div class="ad-tl">${(D.tl||[]).map((x,i)=>`<div class="${x.b?'big':''}" style="--d:${.9+i*.32}s"><em>${x.a}</em>${esc(x.t)}</div>`).join('')}</div></section>
+    <div class="ad-tl">${(D.tl||[]).map((x,i)=>`<div class="${x.b?'big':''}" style="--d:${.9+i*.42}s"><em>${x.a}</em>${esc(x.t)}</div>`).join('')}</div></section>
   <section class="ad-c ad-rt"><div class="ad-k">A torcida que você deixa</div><div class="ad-n"><b data-t0="${D.t0}" data-t1="${D.t1}">${torcC(D.t0||D.t1)}</b><small>TORCEDORES${D.t0&&D.t1>D.t0?` · <span class="go">+${Math.round((D.t1/D.t0-1)*100)}%</span>`:''}</small></div>
     ${th.length>1?`<div class="ad-gr">${th.map(([a,t],i)=>`<div style="--h:${Math.max(4,Math.round(t/mx*100))}%;--d:${.6+i*.12}s"><i></i><span>${String(a).slice(2)}</span></div>`).join('')}</div>`:''}
     <div class="ad-sub">${D.t0?`Eram ${torcC(D.t0)} quando você chegou. Estimativa do jogo.`:'Estimativa do jogo.'}</div></section>
@@ -44,14 +44,16 @@ function adeusShow(D,novo,rever){
     <p class="ad-tx">Quando assumiu, em ${D.a0}, o clube ${D.dv0?`devia ${mi(D.dv0)}`:'tinha tudo por fazer'} e jogava a ${DIVS[D.d0].n}. Deixa ${tot?`${tot} taça${tot===1?'':'s'}`:'um time organizado'}${D.ar?`, o ${esc(D.ar)}`:''}${D.id.length?`, ídolos como ${esc(D.id.slice(0,2).join(' e '))}`:''} e ${mi(D.cx)} em caixa. ${D.t0&&D.t1>D.t0?`A torcida passou de ${torcC(D.t0)} para ${torcC(D.t1)}. `:''}${rever?'':`O próximo desafio é o ${esc(novo)}.`}</p>
   </div><button class="ad-go" type="button">${rever?'Fechar':`Seguir para o ${esc(novo)} ▸`}</button></section>`;
   document.body.appendChild(ov);
-  const cs=[...ov.querySelectorAll('.ad-c')],bars=[...ov.querySelectorAll('.ad-bars b')];let at=-1,fim=false,tmr=null,raf=null;const tms=[];
-  const DUR=[7,3.4+(D.tl||[]).length*.32,6.5,5.5,0];
-  function vai(i){if(fim||i<0||i>=N||i===at)return;at=i;clearTimeout(tmr);cs.forEach((c,k)=>{c.classList.toggle('on',k===i);c.classList.toggle('foi',k<i)});
-    bars.forEach((b,k)=>{b.style.transition='none';b.style.width=k<i?'100%':'0%'});
-    if(DUR[i]){requestAnimationFrame(()=>requestAnimationFrame(()=>{bars[i].style.transition=`width ${DUR[i]}s linear`;bars[i].style.width='100%'}));tmr=setTimeout(()=>vai(i+1),DUR[i]*1000)}else bars[i].style.width='100%';
+  const cs=[...ov.querySelectorAll('.ad-c')],bars=[...ov.querySelectorAll('.ad-bars b')],pb=ov.querySelector('[data-ad="p"]');let at=-1,fim=false,raf=null,tk=null,el=0,last=0,pausa=false;const tms=[];
+  const DUR=[10,6+(D.tl||[]).length*.5,9.5,9,0];
+  /* relógio próprio: a barra anda só sem pausa; a pausa também congela as animações de CSS */
+  function tick(n){if(fim)return;const dt=last?Math.min(.1,(n-last)/1000):0;last=n;if(!pausa&&DUR[at]){el+=dt;bars[at].style.width=Math.min(100,el/DUR[at]*100)+'%';if(el>=DUR[at]){vai(at+1);return tk=requestAnimationFrame(tick)}}tk=requestAnimationFrame(tick)}
+  function pausar(v){pausa=v==null?!pausa:v;ov.classList.toggle('pausa',pausa);pb.textContent=pausa?'▶':'❚❚';pb.setAttribute('aria-label',pausa?'Continuar':'Pausar');pb.classList.toggle('on',pausa)}
+  function vai(i){if(fim||i<0||i>=N||i===at)return;at=i;el=0;cs.forEach((c,k)=>{c.classList.toggle('on',k===i);c.classList.toggle('foi',k<i)});
+    bars.forEach((b,k)=>{b.style.transition='none';b.style.width=k<i||(k===i&&!DUR[i])?'100%':'0%'});
     cs[i].querySelectorAll('[data-n]').forEach(el=>conta(el,0,+el.dataset.n,1400,v=>String(Math.round(v))));
     cs[i].querySelectorAll('[data-t1]').forEach(el=>conta(el,+el.dataset.t0||0,+el.dataset.t1,1800,v=>torcC(Math.round(v/1e3)*1e3)));
-    if(i===0)mosaico();if(i===N-1)tms.push(setTimeout(()=>snd('apito'),900));ov.querySelector('.ad-x').style.display=i===N-1?'none':''}
+    if(i===0)mosaico();if(i===N-1)tms.push(setTimeout(()=>snd('apito'),900));ov.querySelector('.ad-x').style.display=i===N-1?'none':'';ov.querySelector('.ad-ctl').style.display=i===N-1?'none':''}
   function conta(el,a,b,ms,f){const t0=performance.now()+500;const up=n=>{const k=Math.max(0,Math.min(1,(n-t0)/ms));el.textContent=f(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1&&!fim)requestAnimationFrame(up)};requestAnimationFrame(up)}
   /* mosaico: cartões da torcida virando em onda até formar o escudo */
   function mosaico(){const mo=ov.querySelector('.ad-mo');mo.classList.remove('pronto');cancelAnimationFrame(raf);
@@ -69,16 +71,28 @@ function adeusShow(D,novo,rever){
         const hh=(s-2)*Math.max(.12,h),X=ox+c*s+1,Y=oy+r*s+1+(s-2-hh)/2;x.fillStyle=r%2?adeusMix(cor,'#000000',.07):cor;x.beginPath();if(x.roundRect)x.roundRect(X,Y,s-2,hh,1.5);else x.rect(X,Y,s-2,hh);x.fill()}
       if(t<4.5&&!fim)raf=requestAnimationFrame(quadro)};raf=requestAnimationFrame(quadro);
     tms.push(setTimeout(()=>{if(at===0){mo.classList.add('pronto');snd('gol')}},(.8+ONDA+.6)*1000))}
-  function fecha(){if(fim)return;fim=true;clearTimeout(tmr);tms.forEach(clearTimeout);cancelAnimationFrame(raf);ov.classList.add('sai');setTimeout(()=>ov.remove(),450)}
-  ov.addEventListener('click',e=>{if(e.target.closest('.ad-go')){fecha();return}if(e.target.closest('.ad-x')){vai(N-1);return}if(at===N-1)return;
+  function fecha(){if(fim)return;fim=true;cancelAnimationFrame(tk);window.removeEventListener('popstate',volta);if(hist&&history.state&&history.state.adeus)history.back();tms.forEach(clearTimeout);cancelAnimationFrame(raf);ov.classList.add('sai');setTimeout(()=>ov.remove(),450)}
+  ov.addEventListener('click',e=>{if(e.target.closest('.ad-go')){fecha();return}if(e.target.closest('.ad-x')){vai(N-1);return}const b=e.target.closest('[data-ad]');
+    if(b){const k=b.dataset.ad;if(k==='p')pausar();else vai(k==='v'?at-1:at+1);return}if(at===N-1)return;
     const r=ov.getBoundingClientRect();if(e.clientX-r.left<r.width*.3)vai(at-1);else vai(at+1)});
-  tms.push(setTimeout(()=>snd('apito'),200));vai(0)}
+  /* o voltar do celular recua um cartão; no primeiro, fecha */
+  let hist=false;try{history.pushState({adeus:1},'');hist=true}catch(e){}
+  function volta(){if(fim)return;if(at>0){vai(at-1);try{history.pushState({adeus:1},'')}catch(e){}}else{hist=false;fecha()}}
+  window.addEventListener('popstate',volta);
+  tms.push(setTimeout(()=>snd('apito'),200));vai(0);tk=requestAnimationFrame(tick)}
 
 /* rever a despedida de um clube antigo (Carreira do presidente, aba Clube) */
-function adeusRever(i){const x=(S.carr||[])[+i];if(!x)return;let D=x.ad;
+/* saves anteriores à 1.22.2 não guardaram o começo da passagem: a dívida inicial vem da galeria (div0) e a divisão de
+   2027 vem da lista de clubes. O resultado fica gravado em S.carr[i].ad, para não depender mais disso. */
+function adeusFix(x){let D=x.ad;
   if(!D||!D.tl){const c=x.id!=null?S.g.clubs[x.id]:S.g.clubs.find(k=>k.n===x.n),L=c&&c.leg,nome=(S.nome||'Presidente').trim(),T=(x.tit||[]).map(t=>({n:t.replace(/ \d{4}$/,''),ano:+(t.match(/\d{4}$/)||[0])[0]}));
     const anos={};T.forEach(t=>(anos[t.ano]=anos[t.ano]||[]).push(t.n));
     D=Object.assign({n:x.n,sg:x.sg,c1:x.c1,c2:x.c2,cid:c&&c.cid||'',pres:nome,presT:PRES(),a0:x.a0,a1:x.a1,temps:x.temps,T,t0:0,t1:L&&L.torc||0,th:[],d0:c?c.div:'A',d1:c?c.div:'A',dv0:0,
       cx:L?L.cx:0,dv:0,ar:L&&L.arena?L.arena.nome:null,id:[],tl:Object.keys(anos).sort().map(a=>({a:+a,t:'Campeão: '+anos[a].join(' · '),b:1}))},D||{});
     if(!D.tl)D.tl=[];if(!D.presT)D.presT=PRES()}
-  adeusShow(D,meu().n,true)}
+  if(!D.fix){const c=x.id!=null?CLUBES[x.id]:CLUBES.find(k=>k.n===x.n),hl=(typeof hallLe==='function'?hallLe():[]).find(h=>h.clube===x.n&&h.a0===x.a0&&h.a1===x.a1);
+    if(c&&x.a0===2027)D.d0=c.div;else if(D.tl&&D.tl.length){const ds=D.T.map(t=>DORD.indexOf((Object.keys(DIVS).find(k=>DIVS[k].n===t.n))||'A')).filter(v=>v>=0);if(ds.length&&!D.d0x)D.d0=DORD[Math.max(DORD.indexOf(D.d0),...ds)]}
+    if(hl&&hl.div0!=null&&!D.dv0)D.dv0=hl.div0;D.fix=1;x.ad=D}
+  return D}
+function adeusRever(i){const x=(S.carr||[])[+i];if(!x)return;const D=adeusFix(x);save();adeusShow(D,meu().n,true)}
+{const _p=postLoad;postLoad=function(){_p();if(S&&S.carr&&S.carr.length){S.carr.forEach(adeusFix);save()}}}

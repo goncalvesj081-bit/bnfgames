@@ -21,6 +21,8 @@ function vSetup(){const st=UI.setup;
   <div class="memo"><div class="mb" style="font-size:15px">
   <label class="lbl">Seu nome</label><input class="input" data-in="nome" maxlength="40" placeholder="Como vai aparecer na cédula" value="${esc(st.nome)}">
   <div style="height:12px"></div><label class="lbl">Tratamento</label><div class="seg"><button class="${st.sx==='m'?'on':''}" data-a="sx" data-v="m">Presidente</button><button class="${st.sx==='f'?'on':''}" data-a="sx" data-v="f">Presidenta</button></div>
+  <div style="height:12px"></div><label class="lbl">Formação</label><div class="seg wrapseg">${Object.keys(ORIG).map(k=>`<button class="${st.orig===k?'on':''}" data-a="sorig" data-v="${k}">${esc(ORIG[k].n)}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 0">${st.orig?esc(ORIG[st.orig].d):'Opcional: dá para escolher depois, na aba Clube.'}</p>
+  <div style="height:12px"></div><label class="lbl">Temperamento</label><div class="seg wrapseg">${Object.keys(TEMPR).map(k=>`<button class="${st.temp===k?'on':''}" data-a="stemp" data-v="${k}">${esc(TEMPR[k].n)}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 0">${st.temp?esc(TEMPR[st.temp].d):'Muda o peso das suas escolhas na coletiva, nos eventos e na agenda.'}</p>
   <div style="height:14px"></div><label class="lbl">Modo</label><div class="seg">${[['normal','Normal']].concat(Object.keys(DESAF).map(k=>[k,DESAF[k].n])).map(([k,n])=>`<button class="${(st.des||'normal')===k?'on':''}" data-a="sdes" data-v="${k}">${esc(n)}</button>`).join('')}</div>
   <p class="sm mu" style="margin:6px 0 0">${st.des&&DESAF[st.des]?`<b>Desafio:</b> ${esc(DESAF[st.des].d)} <b>Objetivo:</b> ${esc(DESAF[st.des].obj)}`:'Sem regras extras: o clube como ele é.'}</p>
   <div style="height:14px"></div><label class="lbl">Divisão</label><div class="seg">${DORD.filter(d=>!(st.des&&DESAF[st.des]&&DESAF[st.des].divs)||DESAF[st.des].divs.includes(d)).map(d=>`<button class="${st.div===d?'on':''}" data-a="sdiv" data-v="${d}">${DIVS[d].n}</button>`).join('')}</div>
@@ -58,7 +60,7 @@ function vEleRes(){const E=S.el,ok=E.ans.filter((x,i)=>x===QE[E.q[i]].c).length,
 
 /* ---------- casca ---------- */
 const TABS=[['painel','Painel'],['pautas','Pautas'],['prazos','Prazos'],['fin','Finanças'],['elenco','Elenco'],['tabela','Tabela'],['analise','Análise'],['clube','Clube'],['manual','Manual']];
-function navCount(k){const G=S.g;if(k==='pautas')return G.pautas.filter(c=>!c.res).length;if(k==='elenco')return (G.props||[]).length+(G.vendP||[]).length+(G.dir?0:1);if(k==='fin')return G.patOf||(patDef()&&patDef().rq!==G.ano)?1:0;if(k==='prazos')return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1).length;return 0}
+function navCount(k){const G=S.g;if(k==='pautas')return G.pautas.filter(c=>!c.res).length;if(k==='elenco')return (G.props||[]).length+(G.vendP||[]).length+(G.dir?0:1);if(k==='fin')return G.patOf||(patDef()&&patDef().rq!==G.ano)?1:0;if(k==='clube')return PF().orig&&PF().temp?0:1;if(k==='prazos')return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1).length;return 0}
 function shell(inner){const G=S.g,c=meu(),last=S.nome.split(' ').slice(-1)[0],dt=dividaT();
   let h=`<div class="side"><div class="brandbox">${escudo(c,34)}<div><div class="lg" style="font-size:20px">DIRETO<i>R</i>IA</div><div class="who"><b>${esc(PRES())} ${esc(last)}</b><br>${esc(c.n)}</div></div></div>
   <div class="mobhd"><div class="lg" style="font-size:18px">DIRETO<i>R</i>IA</div><span>${esc(c.n)}<br>Semana ${Math.min(G.sem,SEMT())}/${SEMT()} · ${G.h}h</span></div>
@@ -103,7 +105,7 @@ function vPainel(){const G=S.g,p=prox(),open=G.pautas.filter(c=>!c.res),pz=G.pz.
   h+=`<div class="grid2"><div class="pn"><h3>Próximo jogo <span>${p&&classico(p.adv)?bd('clássico','go')+' ':''}${esc(rotRod())}</span></h3>${p?`<div class="vs"><div class="tm">${escudo(p.casa?meu():cl(p.adv),30)} ${esc(p.casa?meu().n:cl(p.adv).n)}</div><div class="sc" style="font-size:20px">x</div><div class="tm r">${esc(p.casa?cl(p.adv).n:meu().n)} ${escudo(p.casa?cl(p.adv):meu(),30)}</div></div><div class="pb sm mu" style="padding-top:0">${p.casa?`Em casa. Ingresso a R$ ${G.jogoEsp?G.jogoEsp.p:G.preco}.`:'Fora de casa.'} Força do time: <b>${Math.round(forca())}</b> · adversário: <b>${cl(p.adv).f}</b>${advPos(p.adv)}.</div>`:`<div class="empty">${semJogos()?`A ${DIVS[meu().div].n} já terminou para o clube: sem jogo da série até o fim da temporada (semana ${SEMT()}).`:'Sem jogo nesta semana.'}</div>`}
   ${(()=>{const c=contProx();return G.cont?`<div class="pb sm" style="border-top:1px solid var(--ln2)">🌎 <b>${CONT[G.cont.c].n}</b> · ${esc(contSitu())}${c?` · ${c.fase}: ${c.w===G.sem?'nesta semana':'semana '+c.w} contra ${esc(c.n)}${c.casa==null?', em campo neutro':c.casa?', em casa':', fora'}`:''}</div>`:''})()}
   ${mundLinha()}${G.copa?`<div style="height:10px"></div><div class="pb sm" style="border-top:1px solid var(--ln2)">🏆 <b>Copa do Brasil</b> · ${esc(copaSitu())}${(()=>{const c=copaProx();return c?` · ${esc(c.fase)}: ${c.w===G.sem?'nesta semana':'semana '+c.w} contra ${esc(cl(c.adv).n)}${c.casa==null?', em campo neutro':c.casa?', em casa':', fora'}`:''})()}</div>`:''}</div>
-  <div class="pn"><h3>Agenda da semana <span>${G.h} h livres</span></h3>${ACOES.concat((G.agenda||[]).map(k=>AGP.find(x=>x.k===k)).filter(Boolean)).map((a,i)=>{const c=a.custo?a.custo(G):0;return `${i===ACOES.length?'<div class="pb xs mu" style="padding:8px 14px 2px;border-top:1px solid var(--ln2)">Compromissos desta semana (mudam toda semana)</div>':''}<button class="li" data-a="acao" data-v="${a.k}" ${G.acts[a.k]||G.h<a.h||G.cx<c?'disabled':''}><div class="t"><b>${a.t}</b><span>${a.d}${c?' · custa '+mi(c):''}</span></div>${bd(G.acts[a.k]?'feito':a.h+' h',G.acts[a.k]?'ok':'')}</button>`}).join('')}</div></div><div style="height:14px"></div>`;
+  <div class="pn"><h3>Agenda da semana <span>${G.h} h livres</span></h3>${ACOES.concat((G.agenda||[]).map(k=>AGP.find(x=>x.k===k)).filter(Boolean)).map((a,i)=>{const c=a.custo?a.custo(G):0;return `${i===ACOES.length?'<div class="pb xs mu" style="padding:8px 14px 2px;border-top:1px solid var(--ln2)">Compromissos desta semana (mudam toda semana)</div>':''}<button class="li" data-a="acao" data-v="${a.k}" ${G.acts[a.k]||G.h<a.h||G.cx<c?'disabled':''}><div class="t"><b>${esc(tx(a.t,G))}</b><span>${esc(tx(a.d,G))}${c?' · custa '+mi(c):''}</span></div>${bd(G.acts[a.k]?'feito':a.h+' h',G.acts[a.k]?'ok':'')}</button>`}).join('')}</div></div><div style="height:14px"></div>`;
   h+=`<div class="pn"><h3>Recados</h3>${G.msgs.slice(0,5).map(m=>`<div class="msg"><div class="h"><b>${esc(m.from)}</b><span>semana ${((m.abs-1)%SEMT())+1}</span></div><p>${esc(m.txt)}</p></div>`).join('')||'<div class="empty">Sem recados.</div>'}</div>`;
   return h}
 function vPautas(){const G=S.g,open=G.pautas.filter(c=>!c.res),done=G.pautas.filter(c=>c.res);
@@ -236,7 +238,7 @@ function vObras(){const G=S.g,o=G.obra;
 function vClube(){const G=S.g,c=meu();
   return `<div class="ttl"><h1>${esc(c.n)}</h1><span class="sub">${G.mand}º mandato · temporada ${G.temp} de 3</span></div>
   <div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · ${esc(torcLinha())} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
-  ${vObras()}${vArena()}${vCarr()}${vGaleria()}${vIdolos()}${vDiario()}
+  ${vPerfil()}${vIdent()}${vObras()}${vArena()}${vCarr()}${vGaleria()}${vIdolos()}${vDiario()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
   <div class="pn" style="margin-bottom:14px"><h3>Conquistas <span>${Object.keys(G.conq).length}/${CONQ.length}</span></h3><div class="pb cq">${CONQ.map(q=>`<div class="${G.conq[q.id]?'on':''}"><b>${G.conq[q.id]?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}</div>`).join('')}</div></div>
   <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`}
@@ -268,7 +270,7 @@ function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data
   else if(p.k==='arena'){const x=vPopArena(p);t=x.t;b=x.b;f=x.f}
   else if(p.k==='parado'||p.k==='premio'){const x=vPopCar(p);t=x.t;b=x.b;f=x.f}
   else if(p.k==='oferta'){const j=G.ele.find(x=>x.id===p.j);if(!j){G.pop.shift();return ''}t='Proposta por '+j.n;b=`<p>O <b>${esc(cl(p.cl).n)}</b> oferece <b>${mi(p.v)}</b> por ${esc(j.n)} (${j.pos}, ${j.ida} anos, força ${j.ovr}). Valor de referência: ${mi(valOf(j.ovr,j.ida))}.</p>`;f=`<button class="btn sec" data-a="ofNo">Recusar</button><button class="btn" data-a="ofSim">Vender</button>`}
-  else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=e.t;b=`<p>${esc(e.txt)}</p>`+(p.ch==null?e.o.map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
+  else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=tx(e.t,G);b=`<p>${esc(tx(e.txt,G))}</p>`+(p.ch==null?tx(e.o,G).map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
   return `<div class="ov"><div class="modal"><div class="mh">${esc(t)}</div><div class="mb">${b}</div>${f?`<div class="mf">${f}</div>`:''}</div></div>`}
 function vTemp(){const G=S.g,r=G.tempRes,todos=G.venc.every(v=>v.dec);
   let h=preBar('Fim de temporada')+'<div class="wrap" style="margin:0 auto;max-width:860px">';
@@ -327,6 +329,8 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'cover':UI.screen='cover';UI.open=null;UI.man=null;break;
   case 'continue':S=load();if(S){postLoad();UI.screen='game';UI.tab='painel';UI.open=null;if(S.seenV!==VERSION){S.seenV=VERSION;UI.modal='news';save()}}break;
   case 'sx':UI.setup.sx=v;break;
+  case 'sorig':UI.setup.orig=v;break;case 'stemp':UI.setup.temp=v;break;
+  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;
   case 'sdes':{UI.setup.des=v;const D=DESAF[v];if(D&&D.divs&&!D.divs.includes(UI.setup.div)){UI.setup.div=D.divs[0];UI.setup.clube=null}break}
   case 'desafN':desafNovo(v);save();break;case 'desafX':if(S.g.desaf)S.g.desaf.fechado=1;save();break;
   case 'hall':UI.screen='hall';break;case 'clube':UI.setup.clube=+v;break;case 'sdiv':UI.setup.div=v;UI.setup.clube=null;break;
@@ -402,6 +406,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   }
   render()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(el.tagName==='A')return;e.preventDefault();try{act(el.dataset.a,el.dataset.v)}catch(err){console.error(err);UI.toast='Algo deu errado: '+err.message;render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pf;if(k&&S){perfSet(k+':'+e.target.value);save();render()}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(k){UI.setup[k]=e.target.value}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.man){UI.man=null;render()}});
 if(DEV)window.__dir={get S(){return S},UI,act,render,PAUTA,forca,dividaT,situ,potFaixa,intencao,recM,folhaM,classif,metaOk,janela,nivObra,custoObra,copaSitu};

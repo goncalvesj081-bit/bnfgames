@@ -298,7 +298,7 @@ function perderPauta(c){const T=PAUTA[c.k],r=T.perder?T.perder(c):{txt:'O prazo 
 
 /* ---------- eventos ---------- */
 function spawnEv(){const G=S.g,ok=EVT.filter(e=>!e.ag&&(!G.used['e_'+e.id]||(!e.once&&G.abs-G.used['e_'+e.id]>=20))&&(!e.cond||e.cond(G)));if(!ok.length)return;const e=pick(ok);G.used['e_'+e.id]=G.abs;G.pop.push({k:'ev',id:e.id})}
-function evChoose(i){const G=S.g,p=G.pop[0],e=EVT.find(x=>x.id===p.id),o=e.o[i];if(p.ch!=null)return;p.ch=i;const r=o.run?o.run(G):null;p.r=(r&&r.txt)||o.r;p.e=ef(o.ef);if(r&&r.e)p.e=(p.e?p.e+' · ':'')+r.e}
+function evChoose(i){const G=S.g,p=G.pop[0],e=EVT.find(x=>x.id===p.id),o=tx(e.o,G)[i];if(p.ch!=null)return;p.ch=i;const r=o.run?o.run(G):null;p.r=(r&&r.txt)||o.r;p.e=ef(o.ef);if(r&&r.e)p.e=(p.e?p.e+' · ':'')+r.e}
 
 /* ---------- ações da semana ---------- */
 const ACOES=[
@@ -307,7 +307,7 @@ const ACOES=[
   ];
 /* compromissos da semana: 3 sorteados entre os que cabem na situação, sem repetir os da semana anterior */
 function agendaNova(){const G=S.g;G.agU=G.agU||{};const prev=G.agenda||[];let ok=AGP.filter(a=>a.cond(G)&&!(a.uma&&G.agU[a.k]===G.ano)&&!prev.includes(a.k));if(ok.length<3)ok=AGP.filter(a=>a.cond(G)&&!(a.uma&&G.agU[a.k]===G.ano));G.agenda=shuffle(ok.map(a=>a.k)).slice(0,3)}
-function acao(k){const G=S.g,fx=ACOES.find(x=>x.k===k),A=fx||((G.agenda||[]).includes(k)&&AGP.find(x=>x.k===k));if(!A||G.acts[k])return;if(G.h<A.h){toast('Sem horas nesta semana.');return}
+function acao(k){const G=S.g,fx=ACOES.find(x=>x.k===k),A=fx||((G.agenda||[]).includes(k)&&AGP.find(x=>x.k===k));if(!A||G.acts[k])return;if(!fx&&A.cond&&!A.cond(G)){toast('Esse compromisso não está mais disponível nesta semana.');return}if(G.h<A.h){toast('Sem horas nesta semana.');return}
   const c=A.custo?A.custo(G):0;if(c&&G.cx<c){toast('Caixa insuficiente.');return}if(c){G.cx-=c;G.st.desp+=c;G.st.mov.push([G.abs,-c])}
   G.h-=A.h;G.acts[k]=1;if(A.uma){G.agU=G.agU||{};G.agU[k]=G.ano}const r=A.run(G)||{};
   if(fx){const t=(r.txt?r.txt+' ':'')+(r.e||'');if(t)toast(t)}else if(r.txt)G.pop.unshift({k:'info',t:A.t,txt:r.txt,e:[r.e,c?'−'+mi(c):''].filter(Boolean).join(' · ')})}

@@ -13,6 +13,7 @@ const chance=p=>Math.random()<p;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-BR');
+const tx=(v,G)=>typeof v==='function'?v(G):v;
 const hashS=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 /* ordem embaralhada estável: nunca use sorteio em funções chamadas pelo render() */
 const sord=(n,key)=>[...Array(n).keys()].sort((a,b)=>hashS(key+':'+a)-hashS(key+':'+b));
@@ -21,8 +22,9 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.22.2',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.23.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.23.0',d:'21/12/2026',t:'Perfil e personalidade',i:['Perfil do presidente na aba Clube: nome, tratamento, idade, formação, temperamento, lema, cor do avatar e clube do coração. Formação e temperamento mudam o peso das suas escolhas.','Cada clube tem identidade própria: cultura (de massa, de tradição, formador, do interior ou emergente), torcida organizada, imprensa local, jornalista que cobre o clube e conselheiro decano.','Mais de 25 perguntas novas na coletiva, 12 eventos e 8 compromissos de agenda, muitos com a cara do clube e do presidente.','Despedida: botões de voltar, pausar e avançar, cartões mais lentos, e o voltar do celular recua um cartão. Despedidas antigas recuperam a divisão e a dívida do começo.']},
   {v:'1.22.2',d:'21/12/2026',t:'Despedida em capítulos',i:['A despedida agora junta o mosaico da torcida, a retrospectiva da passagem e a edição especial do jornal.']},
   {v:'1.22.1',d:'21/12/2026',t:'Despedida redesenhada',i:['A despedida do clube foi refeita em pixel art, com letras desenhadas à mão.','Na aba Clube, em Carreira do presidente, cada clube antigo tem o botão "Rever a despedida".']},
   {v:'1.22.0',d:'21/12/2026',t:'Fim de ciclo',i:['Na tela de fim de temporada, se nenhum clube fez convite, dá para anunciar o fim do ciclo: três clubes te procuram, e você pode aceitar um ou recusar todos e continuar.']},
