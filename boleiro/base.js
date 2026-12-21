@@ -24,8 +24,9 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.1.1',SAVE_VERSION=2,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
+const VERSION='1.1.2',SAVE_VERSION=2,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
 const CHANGELOG=[
+  {v:'1.1.2',d:'21/12/2026',t:'Agenda arrumada',i:['A agenda agora vem em três blocos: Treino e corpo, Vida pessoal, e Carreira e imagem. Os convites da semana entram no bloco certo, com a etiqueta "convite".']},
   {v:'1.1.1',d:'21/12/2026',t:'Jogos da base na lista',i:['A aba Jogos mostra "Seus jogos na base": cada partida do sub-20 e dos torneios de tiro curto, com placar, nota, gols e assistências. Os últimos jogos do Painel também mostram os da base enquanto você estiver nela.']},
   {v:'1.1.0',d:'21/12/2026',t:'Teto, camisa e torneios da base',i:[
     'Até os 21 anos o potencial deixa de ser só sorte: treinar sério, academia, treino extra, minutos em campo e uma temporada de nota alta sobem o seu teto; treino leve, festa, cansaço e moral baixa derrubam (até 10 pontos para cima ou 8 para baixo).',
