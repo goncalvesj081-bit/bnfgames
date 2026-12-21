@@ -92,7 +92,7 @@ const legTxt=x=>{const G=S.g,c=x.id!=null?G.clubs[x.id]:G.clubs.find(k=>k.n===x.
 function vCarr(){const L=S.carr||[];if(!L.length)return '';
   return `<div class="pn" style="margin-bottom:14px"><h3>Carreira do presidente <span>${L.length+1} clube(s) · prestígio ${presTot()}</span></h3>${L.map(x=>`<div class="li"><div class="av">${escudo(x,26)}</div><div class="t"><b>${esc(x.n)} · ${x.a0}–${x.a1}</b><span>${x.temps} temporada(s)${x.tit.length?' · '+x.tit.map(esc).join(', '):' · sem taças'}${esc(legTxt(x))}</span></div></div>`).join('')}<div class="li"><div class="av">${escudo(meu(),26)}</div><div class="t"><b>${esc(meu().n)} · ${S.g.hist.length?S.g.hist[0].ano:S.g.ano}–</b><span>mandato atual</span></div></div></div>`}
 function convAceita(id){const old=S.g,C=old.conv,o=C&&C.l.find(x=>x.id===+id);if(!o)return;if(UI.convConf!==o.id){UI.convConf=o.id;return}UI.convConf=null;
-  const c0=meu(),T=trofeus(old);if(!old.hallOk){old.fimMot='convite';hallAdd()}
+  const c0=meu(),T=trofeus(old),AD=typeof adeusDados==='function'?adeusDados(old):null;if(!old.hallOk){old.fimMot='convite';hallAdd()}
   {const oc=old.clubs[old.clube],fo=Math.round(Math.min(90,forca()));oc.f=Math.max(oc.f,fo);const A=old.arena,ar=A&&A.f>=3?Object.assign(JSON.parse(JSON.stringify(A)),{f:4,pr:A.f===4?old.ano:old.ano+Math.max(1,Math.ceil((A.fim-old.abs)/40))}):null;
     oc.leg={f:oc.f,cx:Math.max(0,old.cx)+(old.apl?old.apl.v:0),ano:old.ano,n:S.nome,torc:old.torc||0,arena:ar,obras:JSON.parse(JSON.stringify(old.obras||{})),base:old.baseLvl||0,soc:old.soc||0}}
   S.carr=(S.carr||[]).concat([{id:old.clube,n:c0.n,sg:c0.sg,c1:c0.c1,c2:c0.c2,a0:old.hist.length?old.hist[0].ano:old.ano,a1:old.ano,temps:old.hist.length,tit:T.map(t=>t.n+' '+t.ano)}]);
@@ -100,7 +100,7 @@ function convAceita(id){const old=S.g,C=old.conv,o=C&&C.l.find(x=>x.id===+id);if
   S.mundo={clubs:old.clubs,ano:old.ano+1,dvx:o.dvx};S.escolha=o.id;S.desafio=null;startMandato();delete S.mundo;
   const G=S.g,b=Math.min(20,Math.round(rep/4));G.ind.con=clamp(G.ind.con+b,0,100);G.ind.cre=clamp(G.ind.cre+Math.round(b/2),0,100);G.ind.tor=clamp(G.ind.tor+Math.round(b/2),0,100);
   G.ex=c0.n;msg('Conselho Deliberativo',`Bem-vindo ao ${meu().n}. A sua passagem pelo ${c0.n} pesou na escolha: você chega aclamado, sem eleição. Prestígio ajuda, mas aqui ninguém vive de passado.`);
-  notic(9,`${meu().n} anuncia ${S.nome}, ex-presidente do ${c0.n}`,'Bastidores');agendaNova();UI.tab='painel';snd('apito')}
+  notic(9,`${meu().n} anuncia ${S.nome}, ex-presidente do ${c0.n}`,'Bastidores');agendaNova();UI.tab='painel';if(AD)adeusShow(AD,meu().n);else snd('apito')}
 /* convites no fim do mandato (derrota, afastamento, renúncia) */
 {const _fj=fimJogo;window.fimJogo=function(mot){const G=S.g;if(G&&!G.conv)G.conv=convGera(true);_fj(mot)}}
 {const _ft=fimTemporada;window.fimTemporada=function(){_ft();const G=S.g;G.conv=S.phase==='temp'?convGera(false):null;UI.convConf=null}}
