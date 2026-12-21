@@ -24,8 +24,14 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.0.1',SAVE_VERSION=1,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
+const VERSION='1.1.0',SAVE_VERSION=2,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
 const CHANGELOG=[
+  {v:'1.1.0',d:'21/12/2026',t:'Teto, camisa e torneios da base',i:[
+    'Até os 21 anos o potencial deixa de ser só sorte: treinar sério, academia, treino extra, minutos em campo e uma temporada de nota alta sobem o seu teto; treino leve, festa, cansaço e moral baixa derrubam (até 10 pontos para cima ou 8 para baixo).',
+    'No fim de cada temporada até os 21, a comissão técnica diz se o seu teto subiu, caiu ou ficou onde estava.',
+    'Número da camisa: escolha o número que você quer na criação. Quem dá é o clube: se a camisa tem dono mais forte, você recebe outra e pode herdar a sua quando o dono sair ou quando você passar ele.',
+    'O elenco na aba Clube mostra o número de cada jogador.',
+    'Torneios de tiro curto da base: Taça das Promessas (início do ano, clubes de todo o país) e Copa Revelação Sub-20 (meio do ano, clubes da região). 16 clubes, grupos de 4 e mata-mata em seis semanas. Título, vice e destaque ajudam a subir ao profissional.']},
   {v:'1.0.1',d:'21/12/2026',t:'O nome é seu',i:[
     'Agora dá para digitar o primeiro nome, o sobrenome e o nome na camisa. Os botões continuam como sugestão.',
     'Apelido de nome terminado em "ão" corrigido (João vira Joãozinho).']},
@@ -50,6 +56,7 @@ const UI={screen:'cover',tab:'painel',setup:{pg:0,sg:0},modal:null,toast:null,mu
 function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
 /* campo novo entra aqui, de forma aditiva, subindo SAVE_VERSION (nunca apagar, renomear nem trocar IDs) */
 function migrate(s){if(!s)return s;s.sv=s.sv||1;
+  if(s.sv<2&&s.p){if(s.p.pot0==null)s.p.pot0=s.p.pot;if(s.p.numP==null)s.p.numP=s.p.num}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 /* acertos que precisam do jogo carregado */

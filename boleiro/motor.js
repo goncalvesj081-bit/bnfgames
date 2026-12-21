@@ -24,7 +24,7 @@ const ligaMe=()=>temClube()?S.g.lgs[compDe(S.g.clube)]:null;
 function tempNovo(){return {j:0,g:0,a:0,tit:0,res:0,fora:0,min:0,ns:0,nn:0,am:0,vm:0,gl:{},jb:0,gb:0,ab:0,cps:0,sj:0,sg:0}}
 function newGame(st){const pot=Math.round(clamp(61+Math.pow(Math.random(),.9)*31,61,92));
   S={sv:SAVE_VERSION,seenV:VERSION,phase:'pen',tut:0,conq:{},
-    p:{id:'p'+RI(1e5,9e5),nome:st.pn+' '+st.sn,pn:st.pn,sn:st.sn,cam:st.cam,pos:st.pos,pos0:st.pos,uf:st.uf,est:st.est,ida:16,xf:R(43,50),pot,obs:0,num:RI(26,45),
+    p:{id:'p'+RI(1e5,9e5),nome:st.pn+' '+st.sn,pn:st.pn,sn:st.sn,cam:st.cam,pos:st.pos,pos0:st.pos,uf:st.uf,est:st.est,ida:16,xf:R(43,50),pot,pot0:pot,obs:0,numP:st.num||POS[st.pos].num,num:RI(26,45),
       forma:82,moral:65,en:100,tec:50,tor:20,ves:50,fama:1,din:800,les:0,lesN:'',lesG:0,susp:0,amar:0,ing:0,cur:0,fam:70,vida:'simples',ajFam:0,casa:0},
     pen:{q:penQs(st.pos),i:0,ans:[],cl:st.clube},g:null}}
 function penQs(pos){const g=pos==='GOL'?'g':['ZAG','LAT','VOL'].includes(pos)?'d':'a';return shuffle(QP.map((q,i)=>i).filter(i=>QP[i].p.includes(g))).slice(0,3)}
@@ -214,6 +214,9 @@ const DECL={30:.6,31:1,32:1.5,33:2,34:2.6,35:3.2,36:3.8,37:4.5,38:5,39:5.5};
 function cresce(jogou){const G=S.g,P=S.p,A=G.acts;let m=1+(ESTJ[P.est].tr===G.treino?.12:0)+(A.academia?.12:0)+(A.extra?.2:0)+(jogou==='tit'?.2:jogou==='res'?.06:-.08);
   if(temClube()){const k=compDe(G.clube);m+=ehBR(k)?{A:.12,B:.05,C:-.03,D:-.08}[k]:.15}else m-=.25;
   if(G.tec&&G.tec.est==='base'&&P.ida<=21)m+=.08;if(P.en<25)m-=.2;if(P.moral<30)m-=.12;if(G.treino==='leve')m*=.35;m=clamp(m,.2,1.9);
+  /* até os 21 anos o teto também se constrói: treino, academia, treino extra e minutos sobem o potencial; treino leve, festa, cansaço e moral baixa derrubam */
+  if(P.ida<=21){if(P.pot0==null)P.pot0=P.pot;const d=(G.treino!=='leve'?.01:-.012)+(A.academia?.012:0)+(A.extra?.015:0)+(jogou==='tit'?.015:jogou==='res'?.005:0)-(A.festa?.025:0)-(A.balada?.025:0)-(P.en<25?.02:0)-(P.moral<30?.012:0);
+    const v=P.pot;P.pot=clamp(P.pot+d,Math.max(P.xf,P.pot0-8),Math.min(96,P.pot0+10));G.temp.dpot=(G.temp.dpot||0)+P.pot-v}
   if(P.ida<=29){const gap=Math.max(0,P.pot-P.xf);P.xf+=gap*TAXA[P.ida]*m/SEMS}
   else{const d=DECL[Math.min(39,P.ida)]||5.5;P.xf-=d/SEMS*(A.academia?.7:1)*(G.treino==='fis'?.85:1)*(P.forma<40?1.2:1)*(P.est==='fis'?.85:1);if(P.pot>P.xf)P.pot=P.xf}
   P.xf=clamp(P.xf,30,97)}
@@ -244,7 +247,7 @@ function ef(o){const out=[];for(const k in o){const d=o[k];if(!d)continue;
 /* ---------- semana ---------- */
 let DEC=null;
 function endWeek(){const G=S.g,P=S.p;if(G.pop.length)return;G.nw=[];
-  const pops=[];if(G.base&&temClube()&&G.sem>=3&&G.sem%2===1){const op=G.clubs.filter(c=>c.id!==G.clube&&c.uf===meu().uf);const adv=(op.length?pick(op):pick(G.clubs.filter(c=>c.div===meu().div&&c.id!==G.clube))).id;const casa=chance(.5);meuJogo({tipo:'sub20',h:casa?G.clube:adv,a:casa?adv:G.clube,rot:'Sub-20 · jogo da base'},pops)}
+  const pops=[],tcJ=tcSemana(pops);if(!tcJ&&G.base&&temClube()&&G.sem>=3&&G.sem%2===1){const op=G.clubs.filter(c=>c.id!==G.clube&&c.uf===meu().uf);const adv=(op.length?pick(op):pick(G.clubs.filter(c=>c.div===meu().div&&c.id!==G.clube))).id;const casa=chance(.5);meuJogo({tipo:'sub20',h:casa?G.clube:adv,a:casa?adv:G.clube,rot:'Sub-20 · jogo da base'},pops)}
   ligasSemana(pops);copaSemana(pops);selSemana(pops);
   const jg=pops.filter(p=>p.k==='jogo'&&p.tipo!=='sel'&&p.tipo!=='sub20');const jogou=jg.some(p=>p.es==='tit'&&p.on)?'tit':jg.some(p=>p.on)?'res':pops.some(p=>p.k==='jogo'&&p.on)?'res':'';
   semanaEvolui(jogou);
@@ -261,7 +264,7 @@ function semanaTec(){const G=S.g;if(!temClube()||G.base)return;const ult=G.jogos
     G.pop.push({k:'info',t:'Técnico demitido',txt:`${old.n} caiu depois de ${der} derrotas nos últimos 5 jogos. Chega ${G.tec.n}, estilo ${TECEST[G.tec.est].n.toLowerCase()}: ${TECEST[G.tec.est].d} A disputa por posição recomeça.`});
     notic(6,`${meu().n} demite ${old.n}`,`${G.tec.n} assume o comando.`)}}
 /* base: subir ao profissional */
-const promoThr=()=>meu().f-13;
+const promoThr=()=>meu().f-13-(S.g.tcBon||0);
 function basePromo(){const G=S.g,P=S.p;if(!G.base||!temClube()||G.ren||G.pop.some(p=>p.id==='promo'))return;if(P.ida>=17&&(G.sem===20||G.sem===8)&&P.xf>=promoThr())G.pop.push({k:'ev',id:'promo',d:{sal:salMerc(P.xf,compDe(G.clube))*.7,anos:3},inv:{},ch:null})}
 function virarPro(sal,anos){const G=S.g,P=S.p,c=meu();G.base=0;passAt().base=0;
   G.ctr={cl:c.id,sal:Math.round(sal/100)*100,fim:G.ano+anos-1,multa:Math.round(valM()*3/1e4)*1e4,papel:'res',atr:atrasa(c),ini:G.ano};
@@ -282,6 +285,7 @@ function fimTemporada(){const G=S.g,P=S.p,me=G.clube,c=meu(),T=G.temp;
   if(res.tit.length)bump('fama',res.tit.length*4*famaW(c.div)),bump('tor',8);
   /* prêmios fictícios (Gazeta da Bola) */
   premios(res);
+  if(T.titB)res.tit=res.tit.concat(T.titB);if(T.premB)res.prem=res.prem.concat(T.premB);
   /* seleção: Copa do Mundo e Mundial sub-20 */
   const extra=[];if(G.ano%4===2&&G.sel.ult===3&&P.les<4){const r=torneioSel(0);extra.push(...r.pops);res.cps=r.nome+': '+r.f}
   else if(G.ano%2===1&&P.ida<=20&&G.sel.ult===2&&P.les<4){const r=torneioSel(1);extra.push(...r.pops);res.cps=r.nome+': '+r.f}
@@ -290,17 +294,20 @@ function fimTemporada(){const G=S.g,P=S.p,me=G.clube,c=meu(),T=G.temp;
   /* passagem e histórico */
   const ps=passAt();ps.fim=G.ano;if(c&&!G.base&&P.tor>=85&&ps.temps>=3&&!ps.idolo&&ps.j>=60){ps.idolo=1;conq('idolo');notic(9,`${P.cam} vira ídolo do ${c.n}`,'A torcida canta o nome dele antes de o jogo começar.')}
   if(ps.temps>=10&&!ps.base)conq('bandeira');if(T.j>=20&&!T.am&&!T.vm)conq('limpo');
+  /* teto da temporada (até os 21): boa temporada em campo também conta; a mensagem só diz a direção */
+  if(P.ida<=21&&!G.base&&T.j>=15&&res.nota>=7.2){const v=P.pot;P.pot=Math.min(96,(P.pot0||P.pot)+10,P.pot+1);T.dpot=(T.dpot||0)+P.pot-v}
+  if(P.ida<=21){const d=T.dpot||0;res.pot=d>=1?'A comissão técnica vê você indo mais longe: o esforço da temporada subiu o seu teto.':d<=-.5?'Os olheiros notaram o descuido: a temporada custou parte do seu teto.':d>0?'O seu teto subiu um pouco com o esforço da temporada.':'O seu teto ficou onde estava.'}
   G.hist.push(res);P.ida++;
   /* contrato, empréstimo e base */
   const fimMsgs=[];
-  if(G.empr){const E=G.empr;G.empr=null;G.clube=E.orig;G.ctr=E.ctr;G.base=0;passNova(E.orig);G.time=genTime(E.orig);G.tec=tecNovo();fimMsgs.push(`O empréstimo acabou: você volta ao ${meu().n}.`)}
+  if(G.empr){const E=G.empr;G.empr=null;G.clube=E.orig;G.ctr=E.ctr;G.base=0;passNova(E.orig);G.time=genTime(E.orig);G.tec=tecNovo();numAtribui(cl(E.orig),'');fimMsgs.push(`O empréstimo acabou: você volta ao ${meu().n}.`)}
   else if(c&&G.ctr&&G.ctr.fim<=G.ano&&!G.base){fimMsgs.push(`O contrato com o ${c.n} terminou. Você está livre para assinar com quem quiser.`);G.clube=null;G.ctr=null;G.time=[];G.tec=null;notic(6,`${P.cam} deixa o ${c.n} ao fim do contrato`,'Livre no mercado.')}
   if(G.base&&temClube()&&P.ida>=18){if(P.xf>=promoThr()-4){virarPro(salMerc(P.xf,compDe(G.clube))*.6,3);fimMsgs.push(`Aos 18 anos, o ${meu().n} sobe você ao profissional com contrato até ${G.ctr.fim}.`)}
     else{fimMsgs.push(`Aos 18 anos, o ${meu().n} não vai aproveitar você no profissional. Dispensado da base: agora é buscar clube.`);G.clube=null;G.base=0;G.ctr=null;notic(4,`${P.cam} é dispensado da base do ${c.n}`,'O garoto procura um novo clube.')}}
   res.msgs=fimMsgs;
   /* aposentadoria obrigatória aos 40 */
   res.obrig=P.ida>=40;
-  G.tempRes=res;S.phase='temp';G.pop=extra}
+  G.tempRes=res;S.phase='temp';G.pop=extra.concat(G.pop.filter(p=>p.k==='info'&&/^Camisa/.test(p.t)))}
 function promoveTudo(){const G=S.g;const cls={};DORD.forEach(k=>cls[k]=classif(G.lgs[k]));const mv={};
   DORD.forEach((k,i)=>{const D=DIVS[k],o=cls[k];if(D.sobe&&i>0)o.slice(0,D.sobe).forEach(id=>mv[id]=DORD[i-1]);if(D.cai&&i<DORD.length-1)o.slice(o.length-D.cai).forEach(id=>mv[id]=DORD[i+1])});
   G.clubs.forEach(c=>{const nv=mv[c.id];if(nv){c.f+=DORD.indexOf(nv)<DORD.indexOf(c.div)?1.5:-1.5;c.div=nv}c.f=Math.round(clamp(c.f+R(-1.5,1.5)+(DIVS[c.div].nv-c.f)*.08,40,90)*10)/10});
