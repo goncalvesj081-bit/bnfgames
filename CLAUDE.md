@@ -202,3 +202,39 @@ gerais de finanças e governança.
 node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [clube]   # robô joga N temporadas
 node tests/diretoria-textos.js     # executa toda agenda, evento e pergunta e acusa código vazando na tela
 ```
+
+## Boleiro (`boleiro.html` + pasta `boleiro/`)
+
+Simulador da carreira de um jogador de futebol, no molde do Diretoria: criação por botões
+(nome, posição, estilo, estado), peneira aos 16 anos num clube real, base (sub-20), profissional,
+exterior, seleção e aposentadoria (opcional a partir dos 33, obrigatória aos 40), com despedida em
+cartões e galeria de carreiras. Clubes brasileiros reais (cópia própria em `boleiro/dados/clubes.js`,
+não carrega o arquivo do Diretoria), escudo genérico só com as cores. Pessoas, empresas, marcas,
+jornais e clubes estrangeiros são fictícios. Toda decisão é por botão ou alternativa.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `boleiro/estilo.css` | Todo o CSS (base visual do Diretoria em azul-marinho) e a despedida (`.adeus`, `.ad-*`) |
+| `boleiro/base.js` | Utilidades (`R`, `RI`, `pick`, `hashS`, `sord`, `pl`, `mi`), `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY='boleiro_v1'`, `SAVE_VERSION`, `migrate`, `postLoad`), galeria (`HALL_KEY`, fora do save), som, nomes, `escudo()`, `camisa()` |
+| `boleiro/dados/clubes.js` | `CLUBES` (os 160 de 2027), `DIVS` (salário, nível, `sobe`/`cai`, fama, grupos da D), `DORD`, `UFGEO`, `UFN`, `PORTE`, `RIVAIS`, ligas estrangeiras fictícias (`LIGAS`, `LORD`, `EXTC` com id 1000+), seleções (`SELS`) |
+| `boleiro/dados/pessoas.js` | Posições (`POS`, `POSK`, `VAGAS`, `VIZ`), estilos do jogador (`ESTJ`), treinos (`TREINO`), estilos de técnico (`TECEST`), culturas de clube (`CULT`), jornais (`JORNL`, `GAZETA`), marcas (`MARCAS`), conquistas (`CONQ`) e prêmios (`PREM`) |
+| `boleiro/dados/agenda.js` | Peneira (`QP`), agenda fixa (`ACOES`) e convites (`AGP`: `k`, `t`, `d`, `h` horas, `en` energia, `cond`, `uma`, `run`), `agendaNova()` (três convites por semana), `acao(k)` (resultado em `G.agR`), coletiva (`ENTREV`, opção 0 é a melhor; `entrevista`, `entChoose`, `entNext`) |
+| `boleiro/dados/eventos.js` | `EVT` (eventos de escolha com fato escondido: `mk`, `t`, `txt`, `inv`, `o`, `ok`; `peso:0` só dispara pelo motor: lesão, atraso, empréstimo, promoção), `eventoSemana`, `evInv`, `evChoose` e `FUT` (consequências atrasadas) |
+| `boleiro/motor.js` | Calendário (`SEMS`=40, janelas 1-3 e 19-21, Copa do Brasil em `COPA_W`, datas FIFA em `SEL_W`), `newGame`, peneira, `startCarreira`, ligas (`G.lgs`, todas as divisões e as estrangeiras simuladas por semana; Série D em grupos e mata-mata), Copa do Brasil, escalação pelo técnico (`expectEsc`, `escala`, `bonusTec`), `meuJogo` (lances, nota, gols, cartões, lesão), seleção (`selConvoca`, `torneioSel`: Copa do Mundo e Mundial sub-20), evolução (`cresce` rumo ao `P.pot` escondido, declínio depois dos 30, `potFaixa` sem sorteio), indicadores (`IND`, `bump`, teto da fama em `famaTeto`), `endWeek`, `fimTemporada`, `novaTemporada` |
+| `boleiro/mercado.js` | Salário de mercado (`salMerc`, `valM`), finanças do mês (`finMes`, padrão de vida `VIDA`, casas `CASAS`, aplicação), propostas (`propNova` com fato escondido: atraso de salário, promessa de titular vazia, comissão do empresário; `propInv`, `propContra`, `propAceita`, `transferir`; uma transferência por janela em `G.trfJ`), empréstimo, renovação (`G.ren`), empresário (`empNovo`, ética escondida `eti` revelada por `empRef`, `empContrata`, `empDemite`) |
+| `boleiro/legado.js` | `toast`, identidade do clube (`idClube`), rivais, manchetes (`notic`, `jornalSemana`, `G.jorn`), diário (`decisao`, `fut`, `futDispara` com "Por causa de"), conquistas, artilharia (`artRank`), prêmios da temporada (`premios`), legado (`legadoDados`, `fimJogo`, `depois`) e a despedida em cinco cartões (`adeusShow`) |
+| `boleiro/graficos.js` | Gráficos SVG sem biblioteca (copiados do Diretoria) e a aba Análise (`vAnalise`, série semanal em `G.serie`) |
+| `boleiro/telas.js` | Telas (`vCover`, `vSetup`, `vPen`, `vPainel`, `vJogos`, `vCarreira`, `vFin`, `vClube`, `vPop`, `vTemp`, `vFim`, `vHall`), `render()`, `act()` e inicialização (`window.__bol` no `#dev`) |
+
+- Estado do jogador em `S.p` (força `xf`, potencial escondido `pot`, `forma`, `moral`, `tec`, `tor`, `ves`, `fama`,
+  `din`, energia `en`, lesão `les`); a carreira em `S.g` (clube, contrato `ctr`, empresário `emp`, propostas `props`,
+  passagens `pass`, títulos `tits`, prêmios `prem`, seleção `sel`, histórico `hist`, diário `dia`).
+- Mesmas regras do Diretoria: chave do save fixa, `migrate()` aditivo, versão em `VERSION`, `CHANGELOG` e `?v=` do
+  `boleiro.html`; nada de sorteio dentro de telas e textos chamados no `render()` (use `hashS`).
+- Formatos de competição simplificados (Copa do Brasil em jogo único com 64 clubes, Série D com 16 grupos e
+  mata-mata, quatro sobem e quatro caem) aparecem no jogo como "formato simplificado".
+
+```bash
+node tests/boleiro-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [posição]   # robô joga a carreira e varre as abas
+node tests/boleiro-textos.js       # executa toda agenda, evento, pergunta e consequência e acusa código vazando na tela
+```

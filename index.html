@@ -225,6 +225,20 @@
     .cards-grid{ grid-template-columns: 1fr; }
   }
 
+  .section-head{
+    max-width: 1180px;
+    margin: 0 auto 18px;
+    display:flex; align-items:center; gap: 14px;
+    font-family:'Share Tech Mono', monospace;
+    font-weight: 400;
+    font-size: clamp(12px, 3vw, 14px);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .section-head::after{ content:""; flex:1; height:1px; background: var(--line); }
+  .cards-grid + .section-head{ margin-top: 44px; }
+
   .card-shell{
     background: var(--line);
     clip-path: polygon(
@@ -388,7 +402,7 @@
     <span class="badge"></span>
     <span>BNF Games</span>
   </div>
-  <div class="status-tag"><span class="dot-live"></span> 6 jogos online</div>
+  <div class="status-tag"><span class="dot-live"></span> 9 jogos online</div>
 </header>
 
 <section class="hero">
@@ -401,6 +415,81 @@
 </section>
 
 <main>
+  <h2 class="section-head"><span>Simuladores de carreira</span></h2>
+  <div class="cards-grid">
+
+    <div class="card-shell">
+      <article class="game-card">
+        <div class="card-top">
+          <span class="tag">Simulador jurídico</span>
+          <span class="stat-mini">Modo<br>advogado</span>
+        </div>
+        <h2 class="game-title">Suits</h2>
+        <p class="game-desc">Passe no Exame da OAB, preste o compromisso e leve processos reais do atendimento ao cumprimento de sentença. Conte prazos em dias úteis, monte peças, encare audiências e derrote o rival no tribunal, com o Vade Mecum sempre à mão.</p>
+        <ul class="feature-list">
+          <li>Exame da OAB</li>
+          <li>Prazos do CPC</li>
+          <li>Vade Mecum</li>
+        </ul>
+        <div class="card-bottom">
+          <span class="whistle">Grátis · Advocacia</span>
+          <a class="kickoff-btn" href="./suits.html">
+            Jogar
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="card-shell">
+      <article class="game-card">
+        <div class="card-top">
+          <span class="tag">Simulador de gestão</span>
+          <span class="stat-mini">Modo<br>presidente</span>
+        </div>
+        <h2 class="game-title">Diretoria</h2>
+        <p class="game-desc">Vença a eleição no Conselho e assuma um clube real do Brasileiro, da Série A à D, afogado em dívidas. Pague a folha em dia, renegocie com credores, investigue antes de assinar e decida o que vender, quem contratar e com quem nunca fazer negócio.</p>
+        <ul class="feature-list">
+          <li>Dívidas e juros</li>
+          <li>Pautas com consequência</li>
+          <li>Acesso e reeleição</li>
+        </ul>
+        <div class="card-bottom">
+          <span class="whistle">Grátis · Futebol</span>
+          <a class="kickoff-btn" href="./diretoria.html">
+            Jogar
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="card-shell">
+      <article class="game-card">
+        <div class="card-top">
+          <span class="tag">Simulador de carreira</span>
+          <span class="stat-mini">Modo<br>jogador</span>
+        </div>
+        <h2 class="game-title">Boleiro</h2>
+        <p class="game-desc">Passe na peneira aos 16 anos num clube real e viva a carreira inteira de um jogador. Convença o técnico, escolha o empresário certo, fuja das roubadas, decida entre o treino e a festa, vista a amarelinha e pendure as chuteiras com a despedida que merece.</p>
+        <ul class="feature-list">
+          <li>Da base aos 40 anos</li>
+          <li>Propostas com fato escondido</li>
+          <li>Seleção e Copa do Mundo</li>
+        </ul>
+        <div class="card-bottom">
+          <span class="whistle">Grátis · Futebol</span>
+          <a class="kickoff-btn" href="./boleiro.html">
+            Jogar
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+    </div>
+
+  </div>
+
+  <h2 class="section-head"><span>Mais jogos</span></h2>
   <div class="cards-grid">
 
     <div class="card-shell">
@@ -511,52 +600,6 @@
         <div class="card-bottom">
           <span class="whistle">Grátis · Polícia Civil</span>
           <a class="kickoff-btn" href="./distintivo.html">
-            Jogar
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-      </article>
-    </div>
-
-    <div class="card-shell">
-      <article class="game-card">
-        <div class="card-top">
-          <span class="tag">Simulador jurídico</span>
-          <span class="stat-mini">Modo<br>advogado</span>
-        </div>
-        <h2 class="game-title">Suits</h2>
-        <p class="game-desc">Passe no Exame da OAB, preste o compromisso e leve processos reais do atendimento ao cumprimento de sentença. Conte prazos em dias úteis, monte peças, encare audiências e derrote o rival no tribunal, com o Vade Mecum sempre à mão.</p>
-        <ul class="feature-list">
-          <li>Exame da OAB</li>
-          <li>Prazos do CPC</li>
-          <li>Vade Mecum</li>
-        </ul>
-        <div class="card-bottom">
-          <span class="whistle">Grátis · Advocacia</span>
-          <a class="kickoff-btn" href="./suits.html">
-            Jogar
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-      </article>
-    </div>
-
-    <div class="card-shell">
-      <article class="game-card">
-        <div class="card-top">
-          <span class="tag">Simulador de gestão</span>
-          <span class="stat-mini">Modo<br>presidente</span>
-        </div>
-        <h2 class="game-title">Diretoria</h2>
-        <p class="game-desc">Vença a eleição no Conselho e assuma um clube real do Brasileiro, da Série A à D, afogado em dívidas. Pague a folha em dia, renegocie com credores, investigue antes de assinar e decida o que vender, quem contratar e com quem nunca fazer negócio.</p>
-        <ul class="feature-list">
-          <li>Dívidas e juros</li>
-          <li>Pautas com consequência</li>
-          <li>Acesso e reeleição</li>
-        </ul>
-        <div class="card-bottom">
-          <span class="whistle">Grátis · Futebol</span>
-          <a class="kickoff-btn" href="./diretoria.html">
             Jogar
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </a>
