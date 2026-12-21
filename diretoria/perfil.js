@@ -80,7 +80,7 @@ function vPerfil(){const P=PF(),G=S.g,ed=UI.perfEd,cor=PCORES[P.cor||0],O=ORIG[P
   let h=`<div class="pn pf" style="margin-bottom:14px"><h3>Perfil d${S.sx==='f'?'a':'o'} ${esc(PRES().toLowerCase())} <span><button class="btn sm sec" data-a="pfEd">${ed?'Fechar':'Editar perfil'}</button></span></h3>
   <div class="pfh"><div class="pfav" style="background:${cor}">${esc(S.nome.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div><div class="t"><b>${esc(S.nome)}</b>
   <span>${esc(PRES())}${id?` · ${id} anos`:''}${O?' · '+esc(O.n):''}${T?' · '+esc(T.n.toLowerCase()):''}</span>${P.lema!=null?`<span class="pflema">"${esc(LEMAS[P.lema])}"</span>`:''}${fav?`<span class="xs mu">Clube do coração: ${esc(fav.n)}${fav.id===G.clube?' (você preside o seu clube do coração: a Torcida sobe 10% mais)':''}</span>`:''}</div></div>
-  <div class="pfst"><div><b>${(S.carr||[]).length+1}</b><span>clube${(S.carr||[]).length?'s':''}</span></div><div><b>${temps}</b><span>temporadas</span></div><div><b>${tacas}</b><span>taças</span></div><div><b>${presTot()}</b><span>prestígio</span></div><div><b>${Object.keys(G.conq||{}).length}/${CONQ.length}</b><span>conquistas</span></div></div>`;
+  <div class="pfst"><div><b>${(S.carr||[]).length+1}</b><span>clube${(S.carr||[]).length?'s':''}</span></div><div><b>${temps}</b><span>temporadas</span></div><div><b>${tacas}</b><span>taças</span></div><div><b>${presTot()}</b><span>prestígio</span></div><div><b>${conqCarreira()}/${CONQ.length}</b><span>conquistas</span></div></div>`;
   if(!O||!T)h+=`<div class="alert wa" style="margin:0 14px 12px">Defina a formação e o temperamento: eles mudam o efeito das suas escolhas na coletiva, nos eventos e na agenda.</div>`;
   if(ed){const seg=(k,L,cur)=>`<div class="seg wrapseg">${L.map(([v,n])=>`<button class="${cur===v?'on':''}" data-a="pf" data-v="${k}:${v}">${esc(n)}</button>`).join('')}</div>`;
     h+=`<div class="pfed"><label class="lbl">Nome</label><input class="input" data-pf="nome" maxlength="40" value="${esc(S.nome)}"><p class="xs mu" style="margin:4px 0 0">Muda ao sair do campo.</p>
@@ -289,3 +289,28 @@ AGP.push(
     run:G=>{const v=custoP(ICL().cul==='inter'?.02:.012);G.cx+=v;G.st.rec+=v;G.st.mov.push([G.abs,v]);return {txt:'Três empresas compraram placas e uma cota de jogo.',e:'+'+mi(v)+' · '+ef({cre:1})}}},
   {k:'rachao',t:'Jogar o rachão com o elenco',d:'Uma hora de bola com os jogadores, no fim do treino.',h:1,cond:()=>PF().orig==='exj',
     run:G=>({txt:'Você ainda tem a canhota. O elenco riu, e riu junto com você.',e:ef({ves:2})})});
+
+/* ---------- conquistas por clube ----------
+   G.conq vale para o clube atual. Ao trocar de clube, as dele vão para S.conqH[nome do clube] = {id: ano}.
+   A carreira é a união de todas. 'manual' é do presidente: vale em todo clube depois de lido.
+   Saves anteriores à 1.23.1 não guardaram as do clube antigo: conqRecon refaz pelo que S.carr ainda tem (taças e legado). */
+const CQ_PRES=['manual'];
+function conqArq(){const G=S.g;if(!G)return;const n=meu().n,H=S.conqH=S.conqH||{},o=H[n]=H[n]||{};Object.keys(G.conq||{}).forEach(k=>{if(o[k]==null)o[k]=G.ano})}
+function conqRecon(x){const D=x.ad||{},t=x.tit||[],has=re=>t.some(s=>re.test(s)),r={},a=x.a1;
+  if(has(/^Série A /))r.titulo=a;if(has(/^Série [BC] /))r.campeao=a;if(has(/^Copa do Brasil /))r.copa=a;if(has(/^Libertadores /))r.liberta=a;if(has(/^Sul-Americana /))r.sula=a;if(has(/^Mundial/))r.mundial=a;
+  const d0=D.d0,d1=D.d1||(S.g.clubs[x.id]||{}).div;if(has(/^Série [BCD] /)||(d0&&d1&&DORD.indexOf(d1)<DORD.indexOf(d0)))r.acesso=a;if(d1==='A'&&d0&&d0!=='A')r.elite=a;
+  if((x.temps||0)>3)r.reeleito=a;if(D.dv0>0&&!D.dv){r.quitou=a;r.metade=a}if(D.ar)r.arena=a;return r}
+function conqCarr(){const H=S.conqH=S.conqH||{};(S.carr||[]).forEach(x=>{if(!H[x.n]){if(typeof adeusFix==='function')adeusFix(x);H[x.n]=conqRecon(x);H[x.n]._r=1}})}
+function conqPres(){const G=S.g;if(!G)return;if(Object.keys(S.man||{}).length>=MTOT&&!G.conq.manual)G.conq.manual=G.abs}
+/* clube -> conquistas, na ordem da carreira, com o clube atual por último */
+function conqMapa(){conqCarr();const H=S.conqH||{},L=[];(S.carr||[]).forEach(x=>{if(H[x.n]&&!L.some(l=>l.n===x.n))L.push({n:x.n,c:H[x.n]})});
+  const cur=meu().n,i=L.findIndex(l=>l.n===cur),o=Object.assign({},i>=0?L[i].c:{});Object.keys(S.g.conq||{}).forEach(k=>o[k]=o[k]||S.g.ano);if(i>=0)L.splice(i,1);L.push({n:cur,c:o,at:1});return L}
+const conqCarreira=()=>{const s=new Set();conqMapa().forEach(l=>Object.keys(l.c).forEach(k=>{if(k!=='_r')s.add(k)}));return s.size};
+function vConq(){const L=conqMapa(),sel=UI.cqE&&L.some(l=>l.n===UI.cqE)?UI.cqE:'car',cur=L.find(l=>l.n===sel),manOk=Object.keys(S.man||{}).length>=MTOT,tem=id=>CQ_PRES.includes(id)?(manOk?[sel==='car'?'todos os clubes':sel]:[]):sel==='car'?L.filter(l=>l.c[id]!=null).map(l=>l.n):cur.c[id]!=null?[cur.n]:[],
+    n=CONQ.filter(q=>tem(q.id).length).length,rec=cur&&cur.c._r;
+  return `<div class="pn" style="margin-bottom:14px"><h3>Conquistas <span>${n}/${CONQ.length}</span></h3>
+  <div class="pb" style="padding-bottom:0"><div class="seg wrapseg"><button class="${sel==='car'?'on':''}" data-a="cqE" data-v="car">Carreira</button>${L.map(l=>`<button class="${sel===l.n?'on':''}" data-a="cqE" data-v="${esc(l.n)}">${esc(l.n)}${l.at?' (atual)':''}</button>`).join('')}</div>
+  ${rec?'<p class="xs mu" style="margin:8px 0 0">Esta passagem é de uma versão antiga, que não guardava as conquistas do clube: o jogo refez pelas taças e pelo legado. As que dependem do dia a dia (decisões, folha em dia, vendas) ficaram de fora.</p>':''}</div>
+  <div class="pb cq">${CONQ.map(q=>{const w=tem(q.id);return `<div class="${w.length?'on':''}"><b>${w.length?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}${sel==='car'&&w.length&&L.length>1?`<br><span class="xs mu">${esc(w.join(', '))}</span>`:''}</div>`}).join('')}</div></div>`}
+{const _c=convAceita;convAceita=function(){const a=S.g.clube;if(S.g)conqArq();_c.apply(this,arguments);if(S.g.clube!==a)conqPres()}}
+{const _p=postLoad;postLoad=function(){_p();if(S&&S.g&&S.g.conq){conqCarr();conqPres()}}}

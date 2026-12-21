@@ -240,7 +240,7 @@ function vClube(){const G=S.g,c=meu();
   <div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · ${esc(torcLinha())} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
   ${vPerfil()}${vIdent()}${vObras()}${vArena()}${vCarr()}${vGaleria()}${vIdolos()}${vDiario()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
-  <div class="pn" style="margin-bottom:14px"><h3>Conquistas <span>${Object.keys(G.conq).length}/${CONQ.length}</span></h3><div class="pb cq">${CONQ.map(q=>`<div class="${G.conq[q.id]?'on':''}"><b>${G.conq[q.id]?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}</div>`).join('')}</div></div>
+  ${vConq()}
   <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`}
 function vManual(){return `<div class="ttl"><h1>Manual do Dirigente</h1><span class="sub">${Object.keys(S.man).length}/${MTOT} capítulos lidos</span></div><div class="pn">${Object.keys(MAN).map(k=>`<button class="li" data-a="man" data-v="${k}"><div class="t"><b>${esc(MAN[k].n)}</b><span>${esc(MAN[k].t[0])}</span></div>${S.man[k]?bd('lido','ok'):''}</button>`).join('')}</div>`}
 function vDrawer(){const M=MAN[UI.man];return `<div class="ov" data-a="manClose" style="background:rgba(8,20,14,.35)"></div><div class="drawer"><button class="lnk sm" data-a="manClose">Fechar ✕</button><h2 style="font-size:26px;margin:10px 0">${esc(M.n)}</h2>${M.t.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="xs mu">Manual do Dirigente · conceito geral, sem valor de norma.</p></div>`}
@@ -330,7 +330,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'continue':S=load();if(S){postLoad();UI.screen='game';UI.tab='painel';UI.open=null;if(S.seenV!==VERSION){S.seenV=VERSION;UI.modal='news';save()}}break;
   case 'sx':UI.setup.sx=v;break;
   case 'sorig':UI.setup.orig=v;break;case 'stemp':UI.setup.temp=v;break;
-  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;
+  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;case 'cqE':UI.cqE=v;break;
   case 'sdes':{UI.setup.des=v;const D=DESAF[v];if(D&&D.divs&&!D.divs.includes(UI.setup.div)){UI.setup.div=D.divs[0];UI.setup.clube=null}break}
   case 'desafN':desafNovo(v);save();break;case 'desafX':if(S.g.desaf)S.g.desaf.fechado=1;save();break;
   case 'hall':UI.screen='hall';break;case 'clube':UI.setup.clube=+v;break;case 'sdiv':UI.setup.div=v;UI.setup.clube=null;break;
