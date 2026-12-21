@@ -97,7 +97,7 @@ const copaViva=id=>S.g.copa&&S.g.copa.vivos.includes(id)&&S.g.copa.camp==null;
 
 /* ---------- escalação ---------- */
 function bonusTec(ida,me){const t=S.g.tec;if(!t)return 0;let b=0;if(t.est==='base'){if(ida<=21)b+=2.5}else if(t.est==='med'){if(ida>=28)b+=2;if(ida<=20)b-=2}
-  if(me){const P=S.p;if(S.g.adp>0)b-=2.5*(1-P.ing/100);if(t.est==='disc')b+=(P.tec-50)*.05;if(t.est==='pai')b+=(P.moral-50)*.03;if(t.est==='tat'&&S.g.treino==='tat')b+=1.5}return b}
+  if(me){const P=S.p;if(S.g.adp>0)b-=2.5*(1-P.ing/100);if(t.est==='disc')b+=(P.tec-50)*.05;if(t.est==='pai')b+=(P.moral-50)*.03;if(t.est==='tat'&&S.g.treino==='tat')b+=1.5;b+=vaO('tat')*(t.est==='tat'?.2:.1)}return b}
 function escScore(x,me){const P=S.p;if(me)return P.xf+(P.forma-75)*.1+(P.tec-50)*.08+(P.moral-50)*.03+bonusTec(P.ida,1);return x.o+.3+bonusTec(x.ida,0)}
 const rivaisPos=()=>S.g.time.filter(t=>t.pos===S.p.pos);
 /* expectativa sem sorteio (usada na tela) */
@@ -137,7 +137,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
   const [x,y]=placarBase(casa?fMe:fOp,casa?fOp:fMe,cmp.neu),nos=casa?x:y,eles=casa?y:x;
   const inOn=m=>on&&m>=on[0]&&m<=on[1];
   const mins=n=>Array.from({length:n},()=>RI(1,93)).sort((a,b)=>a-b);
-  const mult=clamp(1+(o-f0)*.035,.5,2.2)*(P.forma<45?.8:1),pg=SHG[P.pos]*mult*E.g*(G.treino==='fin'?1.08:1),pa=SHA[P.pos]*mult*E.a;
+  const mult=clamp(1+(o-f0)*.035,.5,2.2)*(P.forma<45?.8:1),pg=SHG[P.pos]*mult*E.g*(1+vaO('fin')*.015),pa=SHA[P.pos]*mult*E.a*(1+vaO('tec')*.015);
   const comp=cmp.tipo==='sel'?null:G.time,nm=()=>cmp.tipo==='sel'||cmp.tipo==='sub20'?nomeP():(()=>{const w=comp.filter(t=>t.pos!=='GOL');let s=0;const ws=w.map(t=>s+=SHG[t.pos]+.01);const r=Math.random()*s;return w[ws.findIndex(v=>v>=r)]||w[0]})();
   const nomeAdv=()=>{const c=cl(adv);return c.sel||c.ext?nomeX():nomeP()};
   const lc=[];let g=0,a=0,gcOn=0;
@@ -153,7 +153,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
     if(on[0]>0)lc.push({m:on[0],tp:'sub',t:'Você entra em campo.'});else if(on[1]<90&&!vm)lc.push({m:on[1],tp:'sub',t:'Você é substituído.'})}
   lc.sort((p,q)=>p.m-q.m);
   const rs=nos>eles?'v':nos<eles?'d':'e';let nota=null;
-  if(on){let n=6.1+g*1+a*.6+(rs==='v'?.35:rs==='d'?-.35:0)+(o-f0)*.025+(P.forma-70)*.01+R(-.7,.7)-am*.2-vm*1.3;
+  if(on){let n=6.1+g*1+a*.6+(rs==='v'?.35:rs==='d'?-.35:0)+(o-f0)*.025+(P.forma-70)*.01+vaO(VA_POS[P.pos])*.03+R(-.7,.7)-am*.2-vm*1.3;
     if(P.pos==='GOL'){n+=def*.22+np*.8-gcOn*.35+(eles===0&&fr>.9?.7:0)}else if(['ZAG','LAT'].includes(P.pos)){n+=(eles===0&&fr>.9?.4:0)-gcOn*.18}
     if(on[1]-on[0]<25)n=6+(n-6)*.6;nota=Math.round(clamp(n,3,10)*10)/10}
   /* pênaltis no mata-mata */
@@ -181,7 +181,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
   if(cmp.tipo==='sub20'){G.jogosB=G.jogosB||[];G.jogosB.push(Object.assign({sem:G.sem,rot:cmp.rot,adv,casa,nos,eles,es:es.r,on:!!on,g,a,nota,pen:pen?(pen.pas?1:0):null,cl:G.clube},{b:1}))}
   pops.push(pop);
   /* lesão */
-  if(on){const pl=(.017+(P.forma<50?.025:0)+(P.en<30?.025:0)+Math.max(0,P.ida-30)*.004)*E.l*(G.acts.fisio?.7:1)*(G.treino==='leve'?.8:1)*fr;if(chance(pl))lesao(pops)}
+  if(on){const pl=(.017+(P.forma<50?.025:0)+(P.en<30?.025:0)+Math.max(0,P.ida-30)*.004)*E.l*(1-clamp(vaO('fis'),-10,10)*.02)*(G.acts.fisio?.7:1)*(G.treino==='leve'?.8:1)*fr;if(chance(pl))lesao(pops)}
   return {gh:x,ga:y,w,pen}}
 
 /* ---------- lesão ---------- */
@@ -222,7 +222,7 @@ function cresce(jogou){const G=S.g,P=S.p,A=G.acts;let m=1+(ESTJ[P.est].tr===G.tr
   else{const d=DECL[Math.min(39,P.ida)]||5.5;P.xf-=d/SEMS*(A.academia?.7:1)*(G.treino==='fis'?.85:1)*(P.forma<40?1.2:1)*(P.est==='fis'?.85:1);if(P.pot>P.xf)P.pot=P.xf}
   P.xf=clamp(P.xf,30,97)}
 function semanaEvolui(jogou){const G=S.g,P=S.p,A=G.acts;cresce(jogou);
-  P.forma=clamp(P.forma+4+(G.treino==='leve'?4:0)+(G.treino==='fis'?1.5:0)+(A.fisio?5:0)+(jogou?0:3)-(P.en<25?4:0)-(P.vida==='luxo'&&A.festa?2:0),0,100);
+  P.forma=clamp(P.forma+4+vaO('fis')*.08+(G.treino==='leve'?4:0)+(G.treino==='fis'?1.5:0)+(A.fisio?5:0)+(jogou?0:3)-(P.en<25?4:0)-(P.vida==='luxo'&&A.festa?2:0),0,100);
   P.en=clamp(P.en+30+(G.treino==='leve'?10:0),0,100);
   if(G.treino==='tat')bump('tec',.6);
   if(P.les>0){P.les-=A.fisio&&chance(.5)?2:1;if(P.les<=0){P.les=0;G.pop.push({k:'info',t:'Liberado',txt:`O departamento médico liberou você depois de ${P.lesN}. ${P.lesG?'Foi longo; a torcida quer ver você voltar bem.':'De volta aos treinos com o grupo.'}`});P.lesN=''}}
