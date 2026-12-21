@@ -112,7 +112,7 @@ function vSit(){const G=S.g,P=S.p,c=meu(),T=G.temp;if(!c)return '';const L=G.bas
 function vAlertas(){const G=S.g,P=S.p,a=[];if(P.les>0)a.push(`<div class="alert er">Lesionado: ${esc(P.lesN)}. Faltam ${pl(P.les,'semana')}. Fisioterapia acelera.</div>`);if(P.susp>0)a.push(`<div class="alert wa">Suspenso no próximo jogo.</div>`);if(G.pun>0)a.push(`<div class="alert er">Afastado pelo técnico por mais ${pl(G.pun,'semana')}.</div>`);
   if(P.en<25)a.push(`<div class="alert wa">Energia baixa: risco de lesão e forma caindo. Treino leve, família ou fisioterapia.</div>`);if(G.props.length)a.push(`<div class="alert ok">${pl(G.props.length,'proposta')} na mesa. <button class="lnk" data-a="tab" data-v="carreira">Ver na aba Carreira</button></div>`);
   if(G.empCand)a.push(`<div class="alert ok">Empresários querem te representar. <button class="lnk" data-a="tab" data-v="carreira">Escolher</button></div>`);if(G.ren&&G.ren.sal&&!G.ren.ok)a.push(`<div class="alert ok">Proposta de renovação do clube. <button class="lnk" data-a="tab" data-v="carreira">Responder</button></div>`);if(G.apo)a.push(`<div class="alert wa">Aposentadoria anunciada: esta é a última temporada.</div>`);return a.join('')}
-function vUlt(){const js=S.g.jogos.slice(-4).reverse();if(!js.length)return '';return `<div class="pn"><h3>Últimos jogos</h3>${js.map(jRow).join('')}</div>`}
+function vUlt(){const js=(S.g.base?(S.g.jogosB||[]):S.g.jogos).slice(-4).reverse();if(!js.length)return '';return `<div class="pn"><h3>Últimos jogos</h3>${js.map(jRow).join('')}</div>`}
 function jRow(j){const a=cl(j.adv);return `<div class="li">${escudo(a,22)}<div class="t"><b>${j.casa?'':'@ '}${esc(a.n)} ${j.nos}–${j.eles}${j.pen!=null?' (pên.)':''}</b><span>${esc(j.rot)} · ${j.on?(j.es==='tit'?'titular':'entrou')+(j.g?' · '+pl(j.g,'gol'):'')+(j.a?' · '+pl(j.a,'assistência'):''):j.es==='res'?'no banco':'fora'}</span></div>${j.nota!=null?`<b class="nota ${notaCls(j.nota)}">${f1(j.nota)}</b>`:''}${bd(j.nos>j.eles?'V':j.nos<j.eles?'D':'E',j.nos>j.eles?'ok':j.nos<j.eles?'er':'')}</div>`}
 function vPainel(){const P=S.p;return `<div class="ttl"><h1>${esc(P.cam)}</h1><span class="sub">${esc(POS[P.pos].n)} · ${esc(ESTJ[P.est].n.toLowerCase())} · ${P.ida} anos · ${esc(UFN[P.uf])}</span></div>${vAlertas()}
   <div class="grid2"><div class="col">${vJogoCard()}${vTreino()}${vAgenda()}</div><div class="col">${vJornal()}${vSit()}${vUlt()}</div></div>`}
@@ -130,7 +130,8 @@ function vJogos(){const G=S.g,me=G.clube,k0=G.base&&G.tc&&G.tc.ano===G.ano?'tc':
       h+=`<div class="pn"><h3>Grupo ${g+1} <span>16 grupos regionais de 6 · passam 2</span></h3>${tabRows(L,ordem(L,L.grp[g]),2,0)}</div>`}
     else h+=`<div class="pn"><h3>${esc(compN(k))} <span>${L.r} de ${L.rd.length} rodadas${D?` · ${D.sobe?'sobem '+D.sobe:''}${D.sobe&&D.cai?', ':''}${D.cai?'caem '+D.cai:''} (formato simplificado)`:' · clubes fictícios'}</span></h3>${tabRows(L,ordem(L),D?D.sobe||(k==='A'?1:0):1,D?D.cai:0)}</div>`;
     h+=vArt(L)}
-  const js=G.jogos.slice().reverse();h+=`<div class="pn"><h3>Seus jogos <span>${G.ano}</span></h3>${js.length?js.map(jRow).join(''):'<div class="empty">Nenhum jogo como profissional nesta temporada.</div>'}</div>`;
+  const jb=(G.jogosB||[]).slice().reverse();if(jb.length)h+=`<div class="pn"><h3>Seus jogos na base <span>sub-20 · ${G.ano} · ${pl(jb.length,'jogo')}</span></h3>${jb.map(jRow).join('')}</div>`;
+  const js=G.jogos.slice().reverse();if(!(G.base&&!js.length))h+=`<div class="pn"><h3>Seus jogos <span>${G.ano}</span></h3>${js.length?js.map(jRow).join(''):'<div class="empty">Nenhum jogo como profissional nesta temporada.</div>'}</div>`;
   return h}
 
 /* ---------- carreira ---------- */

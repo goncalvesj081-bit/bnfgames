@@ -178,6 +178,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
     if(cmp.tipo!=='sub20'){if(am){T.am++;C.am++;if(cmp.tipo!=='sel'){P.amar++;if(P.amar>=3){P.amar=0;P.susp=1;lc.push({m:91,tp:'card',t:'Terceiro amarelo: você cumpre suspensão no próximo jogo.'})}}}if(vm){T.vm++;C.vm++;if(cmp.tipo!=='sel')P.susp=chance(.3)?2:1}}}
   const pop={k:'jogo',tipo:cmp.tipo,rot:cmp.rot,h:cmp.h,a:cmp.a,gh:x,gh2:y,casa,es:es.r,mot:es.mot||'',on:on?[on[0],on[1]]:null,g,as:a,nota,def,lc,pen,res:rs,sem:G.sem};
   if(cmp.tipo!=='sel'&&cmp.tipo!=='sub20')G.jogos.push({sem:G.sem,rot:cmp.rot,adv,casa,nos,eles,es:es.r,on:!!on,g,a,nota,pen:pen?(pen.pas?1:0):null,cl:G.clube});
+  if(cmp.tipo==='sub20'){G.jogosB=G.jogosB||[];G.jogosB.push(Object.assign({sem:G.sem,rot:cmp.rot,adv,casa,nos,eles,es:es.r,on:!!on,g,a,nota,pen:pen?(pen.pas?1:0):null,cl:G.clube},{b:1}))}
   pops.push(pop);
   /* lesão */
   if(on){const pl=(.017+(P.forma<50?.025:0)+(P.en<30?.025:0)+Math.max(0,P.ida-30)*.004)*E.l*(G.acts.fisio?.7:1)*(G.treino==='leve'?.8:1)*fr;if(chance(pl))lesao(pops)}
@@ -312,7 +313,7 @@ function promoveTudo(){const G=S.g;const cls={};DORD.forEach(k=>cls[k]=classif(G
   DORD.forEach((k,i)=>{const D=DIVS[k],o=cls[k];if(D.sobe&&i>0)o.slice(0,D.sobe).forEach(id=>mv[id]=DORD[i-1]);if(D.cai&&i<DORD.length-1)o.slice(o.length-D.cai).forEach(id=>mv[id]=DORD[i+1])});
   G.clubs.forEach(c=>{const nv=mv[c.id];if(nv){c.f+=DORD.indexOf(nv)<DORD.indexOf(c.div)?1.5:-1.5;c.div=nv}c.f=Math.round(clamp(c.f+R(-1.5,1.5)+(DIVS[c.div].nv-c.f)*.08,40,90)*10)/10});
   G.ext.forEach(c=>{c.f=Math.round(clamp(c.f+R(-1.5,1.5)+(LIGAS[c.div].nv-c.f)*.05,55,92)*10)/10})}
-function novaTemporada(){const G=S.g,P=S.p;G.ano++;G.sem=1;G.abs++;G.h=HSEM;G.acts={};G.temp=tempNovo();G.jogos=[];G.agU={};G.ren=null;G.props=G.props.filter(p=>0);
+function novaTemporada(){const G=S.g,P=S.p;G.ano++;G.sem=1;G.abs++;G.h=HSEM;G.acts={};G.temp=tempNovo();G.jogos=[];G.jogosB=[];G.agU={};G.ren=null;G.props=G.props.filter(p=>0);
   ligasNovas();copaNova();if(temClube()&&!G.base){const r=timeTemp();if(r.chega&&r.chega.length)notic(4,`${meu().n} renova o elenco`,`Chegam ${r.chega.slice(0,3).map(t=>t.n).join(', ')}${r.chega.length>3?' e outros':''}.`);passAt().temps+=passAt().fim<G.ano?1:0;passAt().fim=G.ano;if(chance(.25)){const o=G.tec;G.tec=tecNovo();bump('tec',Math.round(45+P.fama/8)-P.tec);notic(5,`${meu().n} troca de técnico`,`Sai ${o.n}, chega ${G.tec.n} (${TECEST[G.tec.est].n.toLowerCase()}).`)}}
   else if(G.base&&temClube()){passAt().fim=G.ano;passAt().temps++}
   P.forma=clamp(P.forma+20,0,90);P.en=100;P.amar=0;S.phase='car';agendaNova();jornalSemana()}
