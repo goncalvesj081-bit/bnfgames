@@ -268,3 +268,5 @@ svg.gr{width:100%;max-width:100%;height:auto;display:block;touch-action:pan-y}
 .lcev{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.lcev div{font-size:14px}.lcev .eles{color:var(--mu)}.lcev b{display:inline-block;min-width:44px;font-variant-numeric:tabular-nums}
 .lcd{background:var(--go2);border-left:3px solid var(--go);padding:6px 10px;margin:6px 0;border-radius:4px}
 .lcr{display:flex;flex-direction:column;padding:6px 0;border-top:1px dashed var(--ln2)}
+
+.li.bas{flex-wrap:wrap}.li.bas .row{width:100%;justify-content:flex-end;gap:6px}

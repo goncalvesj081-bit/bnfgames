@@ -178,9 +178,11 @@ function vVendas(){const G=S.g,vs=G.vendP||[];
 function vPatOf(){const G=S.g,P=G.patOf;if(!P||!P.os.length)return '';
   return `<div class="pn" style="margin-bottom:14px"><h3>Patrocínio master: propostas <span>${semTxt(P.ate)}</span></h3>${P.os.map(o=>`<div class="prop"><div class="li" style="border:0"><div class="t"><b>${esc(o.n)} · ${mi(o.v)}/mês</b><span>${Math.round(o.dur/38)} temporada${o.dur>38?'s':''}${o.bon?` · bônus de ${mi(o.bon)} por acesso ou título`:''}</span>${o.inv?`<span class="refq">${esc(patInvTxt(o))}</span>`:''}</div></div>
     <div class="row" style="padding:0 14px 12px;justify-content:flex-end">${o.inv?'':`<button class="btn sm sec" data-a="patInv" data-v="${o.id}" ${G.h<2?'disabled':''}>Investigar a empresa · 2 h</button>`}${o.neg?'':`<button class="btn sm sec" data-a="patNeg" data-v="${o.id}">Pedir 10% a mais</button>`}<button class="btn sm" data-a="patAc" data-v="${o.id}" ${DEV&&!o.risco?'data-ok':''}>Assinar</button></div></div>`).join('')}<div class="pb xs mu">A contraproposta pode dar certo ou fazer a empresa desistir. Assinar substitui o master atual.</div></div>`}
-function vElenco(){const G=S.g,e=ordEle(),jan=janela();
+function vElenco(){const G=S.g,e=ordEle(),jan=janela(),es=UI.eSub||'pro',bp=basL().some(basPronto);
   let h=`<div class="ttl"><h1>Elenco</h1><span class="sub">força do time: ${Math.round(forca())} · folha ${mi(folhaM())}/mês</span></div>
-  ${vTec()}${vVest()}
+  <div class="seg subtab">${[['pro','Profissional'],['base','Base']].map(([k,n])=>`<button class="${es===k?'on':''}" data-a="eSub" data-v="${k}">${n}${k==='base'?` (${basL().length})${bp?' •':''}`:''}</button>`).join('')}</div><div style="height:12px"></div>`;
+  if(es==='base')return h+vBase();
+  h+=`${vTec()}${vVest()}
 `;
   h+=vDir()+`<div style="height:14px"></div>`+vVendas()+`
   <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length}${e.length<=ELE_MIN?` (mínimo ${ELE_MIN}: abaixo disso a base sobe garotos, e não dá para vender)`:e.length<ELE_OK?' · elenco curto: o diretor vai trazer mais nomes na janela':''} · potencial é a força provável que um jovem (até 23 anos) pode atingir · toque no título da coluna para ordenar</span></h3><table class="tb"><tr>${thO('n','Jogador')}${thO('pos','Pos')}${thO('ida','<span class="hm">Idade</span><span class="so">Id.</span>','n')}${thO('ovr','Força','n')}${thO('pot','<span class="hm">Potencial</span><span class="so">Pot.</span>','n')}${thO('sal','Salário','n')}${thO('fim','Até','n')}${thO('val','Valor','n hm')}<th></th></tr>
@@ -326,7 +328,7 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;if(a!=='ciclo')UI.cicloConf=0;if(a!=='apo')UI.apoConf=0;
+function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;if(a!=='ciclo')UI.cicloConf=0;if(a!=='apo')UI.apoConf=0;if(a!=='basDisp')UI.basDc=0;
   switch(a){
   case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
@@ -335,7 +337,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'continue':S=load();if(S){postLoad();UI.screen='game';UI.tab='painel';UI.open=null;if(S.seenV!==VERSION){S.seenV=VERSION;UI.modal='news';save()}}break;
   case 'sx':UI.setup.sx=v;break;
   case 'sorig':UI.setup.orig=v;break;case 'stemp':UI.setup.temp=v;break;
-  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;case 'cqE':UI.cqE=v;break;case 'cSub':UI.cSub=v;toTop();break;case 'apo':if(UI.apoConf)sucGera();else UI.apoConf=1;break;case 'apoNao':G.suc=null;break;case 'apoSuc':aposenta(v);break;
+  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;case 'cqE':UI.cqE=v;break;case 'cSub':UI.cSub=v;toTop();break;case 'eSub':UI.eSub=v;toTop();break;case 'basSub':basSobe(v);save();break;case 'basObs':basObserva(v);save();break;case 'basDisp':if(UI.basDc===v){basDispensa(v);UI.basDc=0;save()}else UI.basDc=v;break;case 'apo':if(UI.apoConf)sucGera();else UI.apoConf=1;break;case 'apoNao':G.suc=null;break;case 'apoSuc':aposenta(v);break;
   case 'sdes':{UI.setup.des=v;const D=DESAF[v];if(D&&D.divs&&!D.divs.includes(UI.setup.div)){UI.setup.div=D.divs[0];UI.setup.clube=null}break}
   case 'desafN':desafNovo(v);save();break;case 'desafX':if(S.g.desaf)S.g.desaf.fechado=1;save();break;
   case 'hall':UI.screen='hall';break;case 'clube':UI.setup.clube=+v;break;case 'sdiv':UI.setup.div=v;UI.setup.clube=null;break;

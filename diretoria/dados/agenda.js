@@ -8,7 +8,7 @@
 const custoP=f=>Math.max(5000,Math.round(recM()*f/1000)*1000);
 const AGP=[
   {k:'olheiro',t:'Mandar um olheiro ao interior',d:'Procurar garotos em times amadores. Às vezes não acha ninguém.',h:2,custo:()=>custoP(.004),cond:G=>G.ele.length<34,
-    run:G=>{if(chance(.38+.05*(G.baseLvl||0))){const j=mkJog(nivelDiv()-9+(G.baseLvl||0)*2+R(-2,4),RI(16,17),pick(['MEI','ATA','LAT','ZAG','VOL','GOL']),true);G.ele.push(j);const f=potFaixa(j);return {txt:`O olheiro achou ${j.n}, ${j.ida} anos, ${j.pos}. Já está na base${f?`, com potencial provável ${f[0]}–${f[1]}`:''}.`,e:ef({tor:1})}}return {txt:'Muita estrada, muito campo de terra e nenhum garoto acima da média desta vez.'}}},
+    run:G=>{if(chance(.38+.05*(G.baseLvl||0))){const j=mkJog(nivelDiv()-9+(G.baseLvl||0)*2+R(-2,4),RI(16,17),pick(['MEI','ATA','LAT','ZAG','VOL','GOL']),true);basEntra(j);const f=potFaixa(j);return {txt:`O olheiro achou ${j.n}, ${j.ida} anos, ${j.pos}. Já está na base${f?`, com potencial provável ${f[0]}–${f[1]}`:''}.`,e:ef({tor:1})}}return {txt:'Muita estrada, muito campo de terra e nenhum garoto acima da média desta vez.'}}},
   {k:'obsBase',t:'Assistir aos treinos da base',d:'Ver de perto um garoto: a faixa de potencial dele fica mais precisa.',h:2,cond:G=>G.ele.some(j=>j.pot&&!j.obs),
     run:G=>{const j=G.ele.filter(x=>x.pot&&!x.obs).sort((a,b)=>b.pot-a.pot||String(a.id).localeCompare(String(b.id)))[0];j.obs=1;const f=potFaixa(j);return {txt:`Você passou a manhã vendo ${j.n} treinar. A comissão da base estima teto entre ${f[0]} e ${f[1]}.`,e:ef({ves:1})}}},
   {k:'estudo',t:'Estudar o próximo adversário',d:'Reunião de análise com a comissão. Força +1,5 só no jogo desta semana.',h:2,cond:G=>!!prox(),
