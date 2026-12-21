@@ -260,7 +260,7 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   if(G.sem<=SEMT()&&(G.sem-1)%4===0)inicioMes();
   G.fut.filter(f=>f.abs<=G.abs).forEach(futDispara);
   G.fut=G.fut.filter(f=>f.abs>G.abs);
-  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();semanaAss();semanaExig();semanaArena();
+  semanaDir();semanaObra();semanaPol();semanaVendas();semanaPat();semanaSaf();semanaAss();semanaExig();semanaArena();ambCheck();
   if(G.sem<=SEMT()){if(G.pautas.filter(c=>!c.res).length<3&&chance(.42))spawnPauta();if(G.sem>=3&&chance(.25))spawnEv()}
   if(G.cx<-recM()*1.5)ef({con:-4,cre:-3});
   if(G.ind.con<=8){fimJogo('afastado');return}
