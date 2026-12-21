@@ -10,6 +10,8 @@ const meu=()=>cl(S.g.clube);
 const PRES=()=>S.sx==='f'?'Presidenta':'Presidente';
 const mesN=sem=>MESES[(2+Math.floor((Math.min(sem,SEMT())-1)/4))%12];
 const porMeu=()=>meu().por||2;
+/* teto de sócios: porte, divisão, programa de sócios, estádio novo e patamar do clube */
+const socMax=()=>{const G=S.g,b=SOCB[porMeu()-1]*DIVS[meu().div].soc,ar=G.arena&&G.arena.f===4?1:0;return Math.round(Math.min(250000,b*(3+.5*(((G.obras||{}).soc)||0)+ar)+10000*(typeof exigN==='function'?exigN():0)+8000*ar))};
 const capOf=()=>Math.round(CAPS[porMeu()-1]*(1+.15*(((S.g&&S.g.obras)||{}).est||0))*(typeof arenaCapX==='function'?arenaCapX():1));
 const opex=()=>S.g.opex||9e4;
 const divsAtivas=()=>DORD.filter(d=>S.g.fix[d]&&S.g.fix[d].length);
@@ -207,7 +209,7 @@ function inicioMes(){const G=S.g;let rec=0;
   G.divs.forEach(d=>{if(d.saldo>0){const j=Math.round(d.saldo*d.j);d.saldo+=j}});aplMes();
   addPz('Folha de '+mesN(G.sem),folhaM(),G.abs+3,'folha');
   G.divs.filter(d=>d.saldo>0).forEach(d=>{const v=Math.min(d.parc,d.saldo-parcAberta(d.id));if(v>1000)addPz('Parcela · '+d.n,v,G.abs+3,'parc',d.id)});
-  G.soc=Math.round(G.soc*(1+(G.ind.tor-50)/800+.008*((G.obras||{}).soc||0)));if(estT()===ESTT.motiv)ef({ves:1});
+  {const tx=(G.ind.tor-50)/800+.008*((G.obras||{}).soc||0),mx=socMax();G.soc=Math.round(G.soc>mx?Math.max(mx,G.soc*.97):G.soc+G.soc*tx*(tx>0?Math.max(0,1-G.soc/mx):1))}if(estT()===ESTT.motiv)ef({ves:1});
   G.pats=G.pats.filter(p=>{if(p.fim<=G.abs){msg('Comercial','Terminou o contrato de patrocínio: '+p.n+'.');return false}return true})}
 function pagar(id){const G=S.g,z=G.pz.find(x=>x.id===id);if(!z)return;if(G.cx<z.val){toast('Caixa insuficiente.');return}
   G.cx-=z.val;G.st.desp+=z.val;G.st.mov.push([G.abs,-z.val]);G.pz=G.pz.filter(x=>x!==z);
