@@ -67,13 +67,19 @@ function vPopCar(p){
 function prestigio(G){G=G||S.g;return Math.max(0,G.hist.reduce((s,r)=>s+(r.campeao?(r.div==='A'?10:4):0)+(r.subiu?4:0)+(r.copaCamp===G.clube?6:0)+(r.contCamp?8:0)+(r.mund?10:0)-(r.caiu?8:0)+(r.metas||[]).filter(m=>m.ok).length,0))}
 const presTot=()=>Math.round(prestigio()+(S.rep||0)*.5);
 const CONVT={gig:'Gigante fora da elite: a torcida quer a volta à Série A',cri:'Na Série A, mas em baixa e com as contas apertadas',apo:'Projeto de acesso: clube médio que quer subir',cai:'Clube em crise: dívida alta e elenco desmontado'};
-function convGera(fim){const G=S.g,p=presTot();if(p<12||(!fim&&!chance(.55)))return null;const nq=p>=40?3:p>=20?2:1,me=G.clube,us=new Set([me]),out=[];
+function convGera(fim,forca){const G=S.g,p=presTot();if(!forca&&(p<12||(!fim&&!chance(.55))))return null;const nq=forca?3:p>=40?3:p>=20?2:1,me=G.clube,us=new Set([me]),out=[];
   const forA=G.clubs.filter(c=>c.div==='A'),mA=avg(forA.map(c=>c.f));
   const cats=[['gig',c=>c.por>=4&&c.div!=='A'],['cri',c=>c.div==='A'&&c.por>=3&&c.f<mA],['apo',c=>(c.div==='C'||c.div==='B')&&c.por>=2],['cai',c=>c.por>=3&&c.div!=='A']];
   shuffle(cats.slice()).forEach(([k,f])=>{if(out.length>=nq)return;const cs=G.clubs.filter(c=>!us.has(c.id)&&f(c));if(!cs.length)return;const c=pick(cs);us.add(c.id);out.push({id:c.id,k,dvx:k==='cai'?1.5:k==='cri'?1.2:k==='gig'?1.1:.8})});
   return out.length?{ano:G.ano,l:out}:null}
+/* fim de ciclo: o presidente anuncia que sai ao fim da temporada e o mercado responde com três convites */
+function convCiclo(){const G=S.g;if(G.conv||S.phase!=='temp')return;if(!UI.cicloConf){UI.cicloConf=1;return}UI.cicloConf=0;
+  G.conv=convGera(true,true);G.ciclo=G.ano;if(G.conv){notic(8,`${S.nome} anuncia o fim do ciclo no ${meu().n}`,'Bastidores');snd()}}
+function vCiclo(){const G=S.g;if(G.conv||S.phase!=='temp')return '';const on=UI.cicloConf;
+  return `<div class="pn" style="margin-bottom:14px"><h3>Fim de ciclo</h3><div class="pb"><p class="sm" style="margin:0 0 10px">Nenhum clube fez convite nesta temporada. Se você sente que o trabalho no ${esc(meu().n)} está feito, pode anunciar a saída: o mercado fica sabendo e três clubes vão te procurar. Dá para recusar todos e continuar.</p>
+  <button class="btn sm ${on?'':'sec'}" data-a="ciclo">${on?'Confirmar: anunciar o fim do ciclo':'Anunciar o fim do ciclo'}</button></div></div>`}
 function vConv(fim){const G=S.g,C=G.conv;if(!C||!C.l.length)return '';
-  return `<div class="pn" style="margin-bottom:14px"><h3>Convites de outros clubes <span>prestígio ${presTot()}</span></h3><div class="pb sm" style="padding-bottom:0">${fim?'O seu nome continua no mercado. ':''}Aceitar encerra a passagem pelo ${esc(meu().n)} (ela vai para a galeria) e começa um mandato novo no outro clube, na temporada ${G.ano+1}. O caixa e o elenco ficam no clube atual; o seu prestígio vai junto e ajuda no Conselho e no banco.</div>
+  return `<div class="pn" style="margin-bottom:14px"><h3>Convites de outros clubes <span>prestígio ${presTot()}</span></h3><div class="pb sm" style="padding-bottom:0">${fim?'O seu nome continua no mercado. ':G.ciclo===G.ano?'Você anunciou o fim do ciclo, e eles responderam. ':''}Aceitar encerra a passagem pelo ${esc(meu().n)} (ela vai para a galeria) e começa um mandato novo no outro clube, na temporada ${G.ano+1}. O caixa e o elenco ficam no clube atual; o seu prestígio vai junto e ajuda no Conselho e no banco.</div>
   ${C.l.map(o=>{const c=cl(o.id),on=UI.convConf===o.id;return `<div class="li"><div class="av">${escudo(c,30)}</div><div class="t"><b>${esc(c.n)} · ${DIVS[c.div].n}</b><span>${esc(CONVT[o.k])} · dívida ${o.dvx>=1.4?'muito alta':o.dvx>=1.1?'alta':'média'}</span></div><button class="btn sm ${on?'':'sec'}" data-a="convA" data-v="${o.id}">${on?'Confirmar a mudança':'Aceitar'}</button></div>`}).join('')}</div>`}
 /* legado: o clube que você deixou vive do caixa e do elenco que ficaram, e a força cai devagar até o dinheiro acabar */
 const LEG_GASTO=c=>Math.max(8e7,c.leg.cx*.15);
