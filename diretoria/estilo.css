@@ -260,3 +260,11 @@ svg.gr{width:100%;max-width:100%;height:auto;display:block;touch-action:pan-y}
 .pfed{padding:0 14px 14px}.pfed .lbl{display:block;margin-top:12px}.wrapseg{flex-wrap:wrap;display:flex}
 .pfcor{width:30px;height:30px;border-radius:50%;border:2px solid transparent}.pfcor.on{border-color:var(--tx,#111);box-shadow:0 0 0 2px #fff inset}
 .subtab{display:flex;width:100%;overflow-x:auto}.subtab button{flex:1;white-space:nowrap}
+.lc{margin-top:10px;border-top:1px solid var(--ln2);padding-top:10px}
+.lcev{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.lcev div{font-size:14px}.lcev .eles{color:var(--mu)}.lcev b{display:inline-block;min-width:44px;font-variant-numeric:tabular-nums}
+.lcd{background:var(--go2);border-left:3px solid var(--go);padding:6px 10px;margin:6px 0;border-radius:4px}
+.lcr{display:flex;flex-direction:column;padding:6px 0;border-top:1px dashed var(--ln2)}
+.lc{margin-top:10px;border-top:1px solid var(--ln2);padding-top:10px}
+.lcev{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.lcev div{font-size:14px}.lcev .eles{color:var(--mu)}.lcev b{display:inline-block;min-width:44px;font-variant-numeric:tabular-nums}
+.lcd{background:var(--go2);border-left:3px solid var(--go);padding:6px 10px;margin:6px 0;border-radius:4px}
+.lcr{display:flex;flex-direction:column;padding:6px 0;border-top:1px dashed var(--ln2)}

@@ -180,7 +180,7 @@ function vPatOf(){const G=S.g,P=G.patOf;if(!P||!P.os.length)return '';
     <div class="row" style="padding:0 14px 12px;justify-content:flex-end">${o.inv?'':`<button class="btn sm sec" data-a="patInv" data-v="${o.id}" ${G.h<2?'disabled':''}>Investigar a empresa · 2 h</button>`}${o.neg?'':`<button class="btn sm sec" data-a="patNeg" data-v="${o.id}">Pedir 10% a mais</button>`}<button class="btn sm" data-a="patAc" data-v="${o.id}" ${DEV&&!o.risco?'data-ok':''}>Assinar</button></div></div>`).join('')}<div class="pb xs mu">A contraproposta pode dar certo ou fazer a empresa desistir. Assinar substitui o master atual.</div></div>`}
 function vElenco(){const G=S.g,e=ordEle(),jan=janela();
   let h=`<div class="ttl"><h1>Elenco</h1><span class="sub">força do time: ${Math.round(forca())} · folha ${mi(folhaM())}/mês</span></div>
-  ${vTec()}
+  ${vTec()}${vVest()}
 `;
   h+=vDir()+`<div style="height:14px"></div>`+vVendas()+`
   <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length} · potencial é a força provável que um jovem (até 23 anos) pode atingir · toque no título da coluna para ordenar</span></h3><table class="tb"><tr>${thO('n','Jogador')}${thO('pos','Pos')}${thO('ida','<span class="hm">Idade</span><span class="so">Id.</span>','n')}${thO('ovr','Força','n')}${thO('pot','<span class="hm">Potencial</span><span class="so">Pot.</span>','n')}${thO('sal','Salário','n')}${thO('fim','Até','n')}${thO('val','Valor','n hm')}<th></th></tr>
@@ -240,10 +240,10 @@ function vClube(){const G=S.g,c=meu(),sub=UI.cSub||'clube',pfx=!(PF().orig&&PF()
   let h=`<div class="ttl"><h1>${esc(c.n)}</h1><span class="sub">${G.mand}º mandato · temporada ${G.temp} de 3</span></div>
   <div class="seg subtab">${SUB.map(([k,n])=>`<button class="${sub===k?'on':''}" data-a="cSub" data-v="${k}">${n}${k==='pres'&&pfx?' •':''}</button>`).join('')}</div><div style="height:12px"></div>`;
   if(sub==='clube')h+=`<div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · ${esc(torcLinha())} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
-  ${vIdent()}${vArena()}${vObras()}
+  ${vIdent()}${vRival()}${vArena()}${vObras()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
   <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`;
-  else if(sub==='pres')h+=`${vPerfil()}${vCarr()}${vConq()}`;
+  else if(sub==='pres')h+=`${vPerfil()}${vVida()}${vCarr()}${vConq()}`;
   else if(sub==='gal')h+=`${vGaleria()}${vIdolos()}`;
   else h+=vDiario()||'<div class="empty">Nenhuma decisão registrada ainda.</div>';
   return h}
@@ -253,7 +253,7 @@ function vDrawer(){const M=MAN[UI.man];return `<div class="ov" data-a="manClose"
 /* ---------- avisos ---------- */
 function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data-a="popOk">Continuar</button>`;
   if(p.k==='jogo'){const a=p.ext?{n:p.ext.n,c1:p.ext.c1,c2:p.ext.c2}:cl(p.adv),m=meu(),L=p.casa?m:a,Rr=p.casa?a:m,gl=p.casa?p.nos:p.eles,gr=p.casa?p.eles:p.nos;const rt=p.rot||'rodada '+p.rod;t=`${p.cla?'Clássico · ':''}${rt.charAt(0).toUpperCase()+rt.slice(1)} · ${p.r==='v'?'Vitória':p.r==='e'?'Empate':'Derrota'}`;
-    b=`<div class="vs"><div class="tm">${escudo(L,32)} ${esc(L.n)}</div><div class="sc">${gl}<span class="mu">–</span>${gr}</div><div class="tm r">${esc(Rr.n)} ${escudo(Rr,32)}</div></div>${p.casa?`<p class="sm mu c">Público: ${p.pub.toLocaleString('pt-BR')} · renda ${mi(p.bil)}</p>`:''}${p.agg&&!(p.agg.unico&&!p.agg.pen)?`<p class="sm c">${p.agg.unico?'Empate no tempo normal: decidido nos pênaltis':`Agregado: ${p.agg.nos} x ${p.agg.eles}${p.agg.pen?' · decidido nos pênaltis':''}${p.agg.camp?' · empate: passa o mais bem colocado':''}`}. ${p.agg.pas?'<b>Classificado.</b>':'<b>Eliminado.</b>'}</p>`:''}<p class="sm c">${p.st?esc(p.st):p.pos+'º lugar'}${p.comp?'':' · '+DIVS[p.div].n}.</p>`}
+    b=`<div class="vs"><div class="tm">${escudo(L,32)} ${esc(L.n)}</div><div class="sc">${gl}<span class="mu">–</span>${gr}</div><div class="tm r">${esc(Rr.n)} ${escudo(Rr,32)}</div></div>${p.casa?`<p class="sm mu c">Público: ${p.pub.toLocaleString('pt-BR')} · renda ${mi(p.bil)}</p>`:''}${p.agg&&!(p.agg.unico&&!p.agg.pen)?`<p class="sm c">${p.agg.unico?'Empate no tempo normal: decidido nos pênaltis':`Agregado: ${p.agg.nos} x ${p.agg.eles}${p.agg.pen?' · decidido nos pênaltis':''}${p.agg.camp?' · empate: passa o mais bem colocado':''}`}. ${p.agg.pas?'<b>Classificado.</b>':'<b>Eliminado.</b>'}</p>`:''}<p class="sm c">${p.st?esc(p.st):p.pos+'º lugar'}${p.comp?'':' · '+DIVS[p.div].n}.</p>`+jogoLances(p)}
   else if(p.k==='entrev'){const qd=p.qs[p.i],q=ENTREV.find(x=>x.id===qd.id),os=q.o(G);t=`Entrevista coletiva · pergunta ${p.i+1} de ${p.qs.length}`;
     b=`<p class="sm mu">${esc(qd.rep)} pergunta:</p><p><b>"${esc(q.t(G))}"</b></p>`+(p.ch==null?sord(os.length,'en'+G.abs+':'+p.i+qd.id).map((i,k)=>`<button class="opt" data-a="entC" data-v="${i}" ${DEV&&i===0?'data-ok':''}><span class="k">${LET[k]}</span><span>${esc(os[i].t)}</span></button>`).join(''):`<p class="sm">Você: "${esc(os[p.ch].t)}"</p><div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);
     f=p.ch==null?'':`<button class="btn" data-a="entN">${p.i<p.qs.length-1?'Próxima pergunta':'Encerrar a entrevista'}</button>`}
@@ -275,7 +275,7 @@ function vPop(){const G=S.g,p=G.pop[0];let t='',b='',f=`<button class="btn" data
   else if(p.k==='arena'){const x=vPopArena(p);t=x.t;b=x.b;f=x.f}
   else if(p.k==='parado'||p.k==='premio'){const x=vPopCar(p);t=x.t;b=x.b;f=x.f}
   else if(p.k==='oferta'){const j=G.ele.find(x=>x.id===p.j);if(!j){G.pop.shift();return ''}t='Proposta por '+j.n;b=`<p>O <b>${esc(cl(p.cl).n)}</b> oferece <b>${mi(p.v)}</b> por ${esc(j.n)} (${j.pos}, ${j.ida} anos, força ${j.ovr}). Valor de referência: ${mi(valOf(j.ovr,j.ida))}.</p>`;f=`<button class="btn sec" data-a="ofNo">Recusar</button><button class="btn" data-a="ofSim">Vender</button>`}
-  else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=tx(e.t,G);b=`<p>${esc(tx(e.txt,G))}</p>`+(p.ch==null?tx(e.o,G).map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o.t)}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
+  else if(p.k==='ev'){const e=EVT.find(x=>x.id===p.id);t=tx(e.t,G);b=`<p>${esc(tx(e.txt,G))}</p>`+(p.ch==null?tx(e.o,G).map((o,i)=>`<button class="opt" data-a="evC" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(tx(o.t,G))}</span></button>`).join(''):`<div class="alert ok">${esc(p.r)}${p.e?`<br><b>${esc(p.e)}</b>`:''}</div>`);if(p.ch==null)f=''}
   return `<div class="ov"><div class="modal"><div class="mh">${esc(t)}</div><div class="mb">${b}</div>${f?`<div class="mf">${f}</div>`:''}</div></div>`}
 function vTemp(){const G=S.g,r=G.tempRes,todos=G.venc.every(v=>v.dec);
   let h=preBar('Fim de temporada')+'<div class="wrap" style="margin:0 auto;max-width:860px">';
@@ -299,11 +299,11 @@ function vReel(){const G=S.g,r=G.reel;return preBar('Reeleição')+`<div class="
   <div class="pn"><div class="vs"><div class="tm">Você</div><div class="sc">${r.v}<span class="mu">–</span>${r.c}</div><div class="tm r">${esc(r.cand||'Oposição')}</div></div>${r.pq!=null?`<div class="pb sm mu c" style="padding-top:0">Última pesquisa: ${clamp(r.pq,0,200)} votos · campanha ${r.camp>=0?'+':''}${r.camp} · oposição com força ${r.opo}${r.prom?' · promessa: '+esc(PROMC.find(x=>x.k===r.prom).t.toLowerCase()):''}</div>`:''}</div><div style="height:14px"></div>
   <div class="memo"><div class="mb big">${r.ok?'<p>Mais três temporadas. O Conselho votou olhando a tabela, o caixa e a sua palavra.</p>':'<p>A oposição venceu. Você entrega a chave da sala e a pasta, agora mais fina ou mais grossa do que a que recebeu.</p>'}</div></div>
   <button class="btn gold" data-a="${r.ok?'pReel':'pFim'}">${r.ok?'Começar o novo mandato':'Ver o legado'}</button></div>`}
-function vFim(){const G=S.g,mot={afastado:'O Conselho votou o seu afastamento.',derrota:'Você perdeu a reeleição.',renuncia:'Você renunciou ao mandato.'}[G.fimMot]||'';
+function vFim(){const G=S.g,mot={afastado:'O Conselho votou o seu afastamento.',derrota:'Você perdeu a reeleição.',renuncia:'Você renunciou ao mandato.',aposentadoria:'Você se aposentou.'}[G.fimMot]||'';
   const tit=G.hist.filter(r=>r.campeao).length,ac=G.hist.filter(r=>r.subiu).length;
   return `<div class="cover"><div class="pitch"></div><div class="kick">${esc(mot)}</div><h1 style="font-size:64px">LEGADO</h1><div class="tag">${esc(PRES())} ${esc(S.nome)} · ${esc(meu().n)}</div>
   <div class="lines">${G.hist.length} temporada(s) · ${tit} título(s) · ${ac} acesso(s)<br>Dívida herdada: <b>${mi(G.divIni)}</b> · dívida deixada: <b>${mi(dividaT())}</b><br>Caixa deixado: <b>${mi(G.cx)}</b> · ${Object.keys(G.conq).length} conquista(s) · ${Object.keys(G.amb||{}).length} ambição(ões)${(()=>{const T=trofeus(G);return T.length?'<br>Taças: '+T.map(x=>esc(x.n)+' '+x.ano).join(' · '):''})()}${G.desaf?`<br>Desafio ${esc(DESAF[G.desaf.k].n)}: <b>${G.desaf.ok?'cumprido':'não cumprido'}</b>`:''}</div>
-  ${G.conv?`<div class="convf" style="width:min(640px,100%);margin:0 0 22px;text-align:left;position:relative;color:var(--tx)">${vConv(true)}</div>`:''}<div class="btns"><button class="btn gold" data-a="new">Nova carreira</button><button class="btn sec" data-a="hall">Galeria de presidentes</button><a class="btn sec" href="./index.html">Voltar ao BNF GAMES</a></div></div>`}
+  ${vEpi()}${G.conv?`<div class="convf" style="width:min(640px,100%);margin:0 0 22px;text-align:left;position:relative;color:var(--tx)">${vConv(true)}</div>`:''}<div class="btns"><button class="btn gold" data-a="new">Nova carreira</button><button class="btn sec" data-a="hall">Galeria de presidentes</button><a class="btn sec" href="./index.html">Voltar ao BNF GAMES</a></div></div>`}
 function vNews(){return `<div class="ov"><div class="modal"><div class="mh">Novidades</div><div class="mb">${CHANGELOG.map(c=>`<p><b>${c.v} · ${esc(c.t)}</b> <span class="xs mu">${c.d}</span></p><ul class="sm">${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p><b>Próximas atualizações</b></p><ul class="sm">${ROADMAP.map(r=>`<li><b>${esc(r.t)}:</b> ${esc(r.d)}</li>`).join('')}</ul></div><div class="mf"><button class="btn" data-a="newsClose">Fechar</button></div></div></div>`}
 function vConfirm(){const ren=UI.modal==='ren';return `<div class="ov"><div class="modal"><div class="mh">${ren?'Renunciar?':'Começar de novo?'}</div><div class="mb"><p>${ren?'O mandato termina agora e o jogo mostra o seu legado.':'O mandato atual será apagado.'}</p></div><div class="mf"><button class="btn sec" data-a="confNo">Cancelar</button><button class="btn" data-a="${ren?'renuncia':'new'}">${ren?'Renunciar':'Apagar e começar'}</button></div></div></div>`}
 
@@ -326,7 +326,7 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;if(a!=='ciclo')UI.cicloConf=0;
+function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;if(a!=='ciclo')UI.cicloConf=0;if(a!=='apo')UI.apoConf=0;
   switch(a){
   case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
@@ -335,7 +335,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'continue':S=load();if(S){postLoad();UI.screen='game';UI.tab='painel';UI.open=null;if(S.seenV!==VERSION){S.seenV=VERSION;UI.modal='news';save()}}break;
   case 'sx':UI.setup.sx=v;break;
   case 'sorig':UI.setup.orig=v;break;case 'stemp':UI.setup.temp=v;break;
-  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;case 'cqE':UI.cqE=v;break;case 'cSub':UI.cSub=v;toTop();break;
+  case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;case 'cqE':UI.cqE=v;break;case 'cSub':UI.cSub=v;toTop();break;case 'apo':if(UI.apoConf)sucGera();else UI.apoConf=1;break;case 'apoNao':G.suc=null;break;case 'apoSuc':aposenta(v);break;
   case 'sdes':{UI.setup.des=v;const D=DESAF[v];if(D&&D.divs&&!D.divs.includes(UI.setup.div)){UI.setup.div=D.divs[0];UI.setup.clube=null}break}
   case 'desafN':desafNovo(v);save();break;case 'desafX':if(S.g.desaf)S.g.desaf.fechado=1;save();break;
   case 'hall':UI.screen='hall';break;case 'clube':UI.setup.clube=+v;break;case 'sdiv':UI.setup.div=v;UI.setup.clube=null;break;

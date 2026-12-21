@@ -22,8 +22,9 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.23.4',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.24.0',SAVE_VERSION=11,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.24.0',d:'21/12/2026',t:'Jogos com vida, vestiário, rival e vida do presidente',i:['O resultado do jogo traz os lances: gols com minuto, autor e assistência, pênaltis, expulsões, o destaque e o melhor em campo, e a reação do jornalista, da organizada e do presidente rival.','Na aba Elenco, o Vestiário mostra quem manda lá dentro: capitão, craque, veterano e revelação, cada um com personalidade própria, e eventos com eles (aumento, briga, renovação, mentor).','Na aba Clube aparece o rival, com presidente fictício, estilo e retrospecto. Ele provoca, aposta, disputa reforços e assedia a sua revelação.','Vida pessoal na aba Clube, parte Presidente: energia e família, folga com a família na agenda, cansaço que tira horas, aniversário e a opção de se aposentar, com sucessor escolhido e um epílogo dos cinco anos seguintes.']},
   {v:'1.23.4',d:'21/12/2026',t:'Correção',i:['O título dos compromissos da agenda com nome de pessoa (almoço com o jornalista, café com o decano) aparecia como código.']},
   {v:'1.23.3',d:'21/12/2026',t:'Coletiva coerente',i:['Na primeira temporada num clube, o jornalista fala de quem acabou de chegar, e não mais de "melhor presidente da história".','A pergunta sobre a coluna do jornalista vem de outro veículo, e não dele mesmo.']},
   {v:'1.23.2',d:'21/12/2026',t:'Aba Clube organizada',i:['A aba Clube agora tem quatro partes: Clube (identidade, estádio, obras e temporadas), Presidente (perfil, carreira e conquistas), Galeria (troféus, recordes, ambições e ídolos) e Diário.','As ambições também são por clube: as cumpridas em clubes anteriores aparecem marcadas, e as de passagens antigas foram refeitas pelas taças.']},
@@ -250,6 +251,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<9&&s.g){if(!s.g.consH)s.g.consH=[];if(s.g.camp===undefined)s.g.camp=null;if(s.g.promC===undefined)s.g.promC=null}
   if(s.sv<8&&s.g)(s.g.ele||[]).forEach(j=>{if(j.base&&!j.cria){j.cria=1;j.ev=[[s.g.ano,j.ovr]]}});
   if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}
+  if(s.sv<11){/* 1.24: vida do presidente */if(!s.vida)s.vida={en:80,fam:70}}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 function postLoad(){if(S&&S.g&&S.g.clubs&&typeof torcIni==='function')torcIni();if(S&&S.g&&S.g.soc&&S.g.clubs&&S.g.soc>socMax())S.g.soc=socMax();if(S&&S.g&&S.g.divs&&S.g.pz&&typeof ajustaParc==='function')S.g.divs.forEach(d=>ajustaParc(d.id));if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();
