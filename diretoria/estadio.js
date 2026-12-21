@@ -17,7 +17,7 @@ CONQ.push({id:'arena',n:'Casa nova',d:'Inaugurou um estádio novo.'});
 const arCustoBase=()=>Math.max(5e6,recM()*12);
 const arEstC=()=>Math.max(2e5,Math.round(recM()*.25/1e4)*1e4);
 const arCusto=k=>Math.round(arCustoBase()*ART[k].k/1e5)*1e5;
-arBase=()=>CAPS[porMeu()-1]*(1+.15*(((S.g&&S.g.obras)||{}).est||0)),arCapM=k=>Math.max(1.15,Math.min(ART[k].cap,ART[k].max/arBase()));
+arBase=()=>CAPS[porEst()-1]*(1+.15*(((S.g&&S.g.obras)||{}).est||0)),arCapM=k=>Math.max(1.15,Math.min(ART[k].cap,ART[k].max/arBase()));
 function arenaCapX(){const A=S.g&&S.g.arena;if(!A)return 1;if(A.f===4)return arCapM(A.k);if(A.f===3&&A.k==='ref')return .6;return 1}
 function arenaDem(){const A=S.g&&S.g.arena;if(!A)return 1;if(A.f===4)return A.ano>=S.g.ano-1?1.35:1.2;if(A.f===3&&A.k==='ref')return .85;return 1}
 const arProg=A=>clamp(1-(A.fim-S.g.abs)/A.dur,0,1);

@@ -21,8 +21,13 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.19.2',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.20.0',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.20.0',d:'21/12/2026',t:'Tamanho da torcida',i:[
+    'O clube tem um número de torcedores (estimativa do jogo), na aba Clube. Ele cresce com títulos, acessos, ídolos, estádio novo e clássicos, cai com rebaixamento e temporada sem conquistas, e varia um pouco todo mês com o humor da torcida.',
+    'O porte da torcida passa a sair desse número: torcida maior traz mais público, sócios, cota de TV e patrocínios. A capacidade do estádio não muda sozinha: para isso há as obras e o estádio novo.',
+    'Pesquisa anual nas manchetes e, na aba Análise, o gráfico da torcida com a variação de cada temporada e os motivos.',
+    'Saves antigos: a torcida é calculada refazendo a conta das temporadas já jogadas.']},
   {v:'1.19.2',d:'21/12/2026',t:'Teto de sócios',i:[
     'Os sócios cresciam sem limite (um clube pequeno chegava a 2 milhões). Agora há um teto pelo porte da torcida, a divisão, o programa de sócios, o estádio novo e o patamar do clube, e o crescimento desacelera perto dele.',
     'Saves com sócios acima do teto voltam ao teto ao carregar.']},
@@ -222,7 +227,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<7&&s.g){if(!s.g.serie)s.g.serie=[];(s.g.ele||[]).forEach(j=>{if(j.pot===undefined&&j.ida<=23)j.pot=Math.min(92,j.ovr+(j.base?6:2)+hashS(String(j.id))%(j.base?12:7))})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
-function postLoad(){if(S&&S.g&&S.g.soc&&S.g.clubs&&S.g.soc>socMax())S.g.soc=socMax();if(S&&S.g&&S.g.divs&&S.g.pz&&typeof ajustaParc==='function')S.g.divs.forEach(d=>ajustaParc(d.id));if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();
+function postLoad(){if(S&&S.g&&S.g.clubs&&typeof torcIni==='function')torcIni();if(S&&S.g&&S.g.soc&&S.g.clubs&&S.g.soc>socMax())S.g.soc=socMax();if(S&&S.g&&S.g.divs&&S.g.pz&&typeof ajustaParc==='function')S.g.divs.forEach(d=>ajustaParc(d.id));if(S&&S.g&&S.phase==='car'&&!S.g.agenda)agendaNova();
   /* 1.14: taças continentais de saves antigos, para a galeria e as ambições */
   if(S&&S.g&&S.g.hist)S.g.hist.forEach(r=>{if(r.contCamp===undefined&&r.cont){const m=/^Campeão da (Libertadores|Sul-Americana)/.exec(r.cont);r.contCamp=m?(m[1]==='Libertadores'?'lib':'sul'):null}});if(S&&S.g&&!S.g.opo)S.g.opo=opoNova();if(S&&S.g&&!S.g.dir&&!S.g.cand)candDir();if(S&&S.g&&S.phase==='car'&&!S.g.metas)S.g.metas=metasNovas()}
 

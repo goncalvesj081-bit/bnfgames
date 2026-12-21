@@ -34,13 +34,13 @@ function grLinha(pts,ss,o){o=o||{};const H=o.h||220,W=gW(),pl=GM.l,pr=W-gR(),pt=
 
 /* barras agrupadas (verticais): cats = [{l,vals:[]}] */
 function grBarras(cats,ss,o){o=o||{};const H=o.h||220,W=gW(),pl=GM.l,pr=W-16,pt=GM.t,pb=H-GM.b,n=cats.length;
-  const all=[0];cats.forEach(c=>c.vals.forEach(v=>all.push(v)));const tk=niceT(0,Math.max(...all),4),hi=tk[tk.length-1];
-  const Y=v=>pb-(pb-pt)*v/(hi||1),bw=(pr-pl)/n,k=ss.length,gap=2,inner=Math.min(26,(bw*.72-gap*(k-1))/k),grp=inner*k+gap*(k-1);
-  let g='';tk.forEach(v=>{const y=Y(v);g+=`<line x1="${pl}" x2="${pr}" y1="${y}" y2="${y}" class="${v===0?'z':'gl'}"/><text x="${pl-8}" y="${y+4}" class="ax" text-anchor="end">${esc(miC(v))}</text>`});
-  const bar=(x,y0,y1,w,c)=>{const h=y0-y1;if(h<=0)return '';const r=Math.min(4,w/2,h);return `<path d="M${x} ${y0}V${y1+r}Q${x} ${y1} ${x+r} ${y1}H${x+w-r}Q${x+w} ${y1} ${x+w} ${y1+r}V${y0}Z" style="fill:${c}"/>`};
-  let bars='',hit='';cats.forEach((c,i)=>{const x0=pl+bw*i+(bw-grp)/2;c.vals.forEach((v,j)=>{bars+=bar(x0+j*(inner+gap),pb,Y(v),inner,ss[j].c)});
+  const all=[0];cats.forEach(c=>c.vals.forEach(v=>all.push(v)));const tk=niceT(Math.min(...all),Math.max(...all),4),hi=tk[tk.length-1],lo=tk[0],fy=o.fy||miC,ft=o.ft||mi;
+  const Y=v=>pb-(pb-pt)*(v-lo)/((hi-lo)||1),bw=(pr-pl)/n,k=ss.length,gap=2,inner=Math.min(26,(bw*.72-gap*(k-1))/k),grp=inner*k+gap*(k-1);
+  let g='';tk.forEach(v=>{const y=Y(v);g+=`<line x1="${pl}" x2="${pr}" y1="${y}" y2="${y}" class="${v===0?'z':'gl'}"/><text x="${pl-8}" y="${y+4}" class="ax" text-anchor="end">${esc(fy(v))}</text>`});
+  const bar=(x,y0,y1,w,c)=>{if(y1>y0){const h=y1-y0;if(h<=0)return '';const r=Math.min(4,w/2,h);return `<path d="M${x} ${y0}V${y1-r}Q${x} ${y1} ${x+r} ${y1}H${x+w-r}Q${x+w} ${y1} ${x+w} ${y1-r}V${y0}Z" style="fill:${c}"/>`}const h=y0-y1;if(h<=0)return '';const r=Math.min(4,w/2,h);return `<path d="M${x} ${y0}V${y1+r}Q${x} ${y1} ${x+r} ${y1}H${x+w-r}Q${x+w} ${y1} ${x+w} ${y1+r}V${y0}Z" style="fill:${c}"/>`};
+  let bars='',hit='';cats.forEach((c,i)=>{const x0=pl+bw*i+(bw-grp)/2;c.vals.forEach((v,j)=>{bars+=bar(x0+j*(inner+gap),Y(0),Y(v),inner,ss[j].c)});
     g+=`<text x="${pl+bw*i+bw/2}" y="${H-8}" class="ax" text-anchor="middle">${esc(c.l)}</text>`;
-    const tip=[c.t||c.l].concat(c.vals.map((v,j)=>mi(v)+'\t'+ss[j].n+'\t'+ss[j].c)).join('\n');hit+=`<rect class="hit bh" x="${pl+bw*i}" y="${pt}" width="${bw}" height="${pb-pt}" data-tip="${ea(tip)}"/>`});
+    const tip=[c.t||c.l].concat(c.vals.map((v,j)=>ft(v)+'\t'+ss[j].n+'\t'+ss[j].c)).join('\n');hit+=`<rect class="hit bh" x="${pl+bw*i}" y="${pt}" width="${bw}" height="${pb-pt}" data-tip="${ea(tip)}"/>`});
   return `<svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ea(o.aria||'')}">${g}${bars}${hit}</svg>`}
 
 /* barras horizontais, uma série, com uma linha de referência */
@@ -109,6 +109,7 @@ function vAnalise(){const G=S.g,jan=UI.anJan||160,todos=(G.serie||[]).slice();
   const legB=`<div class="lgd"><span><i style="background:${CC[0]}"></i>Força a cada temporada</span><span><i class="band"></i>Teto provável</span><span><i class="ref" style="border-color:${CREF}"></i>Nível da série hoje (${nvB})</span></div>`;
   h+=cht('Evolução da base',`${G.ele.filter(j=>j.cria).length} crias no elenco · base nível ${G.baseLvl||0}`,cr.length?grBase(cr,nvB):`<div class="empty">Nenhum jogador da base no elenco. A base revela ${G.baseLvl>=2?'dois garotos':'um garoto'} ao fim de cada temporada.</div>`,cr.length?legB:'',
     tabView(['Jogador','Temporada','Força','Teto provável'],[].concat(...cr.map(j=>(j.ev||[[G.ano,j.ovr]]).map((e,i,a)=>[j.n,e[0],e[1],i===a.length-1&&potFaixa(j)?potFaixa(j).join('–'):''])))));
+  if(typeof vTorcGr==='function')h+=vTorcGr(pts,cht);
   return h+'<div id="gtip" class="gtip" role="status"></div>'}
 
 /* tooltip: monta com textContent, nunca innerHTML */

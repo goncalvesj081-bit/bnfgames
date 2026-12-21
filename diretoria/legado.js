@@ -89,7 +89,7 @@ function recVenda(p,v,cid){const G=S.g,R0=recG(),para=cid==null||!cl(cid)?'exter
   notic(v>=3e7?9:v>=5e6?7:5,`${meu().n} vende ${p.n} ao ${para} por ${mi(v)}`,p.cria?'Cria da base':'Mercado')}
 
 /* ---------- ambições (metas de longo prazo, para quem já arrumou a casa) ---------- */
-const alvoSoc=()=>Math.max(2e4,SOCB[(meu().por||2)-1]*3);
+const alvoSoc=()=>Math.max(2e4,SOCB[(meu().por||2)-1]*3);/* porte original: a meta não sobe junto com a torcida */
 const titA=G=>G.hist.filter(r=>r.div==='A'&&r.campeao);
 const AMB=[
   {k:'tetra',n:'Tetracampeão brasileiro',d:'Ganhar a Série A quatro vezes.',ok:G=>titA(G).length>=4,pr:G=>`${titA(G).length} de 4`},
