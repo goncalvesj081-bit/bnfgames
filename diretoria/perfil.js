@@ -44,7 +44,7 @@ function pmul(o){if(!o||!S.g)return o;const P=PF(),I=idClube(meu()),ms=[P.orig&&
 {const _ef=ef;ef=function(o){return _ef(PMUL&&o?pmul(o):o)}}
 ['entChoose','evChoose','acao'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){PMUL++;try{return f.apply(this,arguments)}finally{PMUL--}}});
 {const _e=entrevista;entrevista=function(){_e();const p=S.g.pop[0];if(p&&p.k==='entrev'){if(PF().orig==='jor'&&p.f<1)p.f=Math.min(1,p.f+.25);
-  const I=idClube(meu());p.qs.forEach(q=>{const h=hashS(S.g.abs+q.id);if(q.id==='jornal')q.rep=`${I.jn}, da ${I.imp[0]}`;else if(h%2===0)q.rep=I.imp[h%I.imp.length]})}}}
+  const I=idClube(meu());p.qs.forEach(q=>{const h=hashS(S.g.abs+q.id);if(q.id==='jornal')q.rep=I.imp[1+h%2];else if(h%2===0)q.rep=I.imp[h%I.imp.length]})}}}
 {const _a=aplMes;aplMes=function(){const G=S.g,A=G.apl,v0=A?A.v:0;_a();if(PF().orig==='eco'&&A&&A.um>0&&A.v>v0){const x=Math.round(A.um*.1);A.v+=x;A.ren+=x;A.um+=x;if(G.abs<A.car)A.rl=(A.rl||0)+x;G.st.rec+=x;G.st.mov.push([G.abs,x])}}}
 {const _n=newGame;newGame=function(){_n();const st=UI.setup;S.perf={orig:st.orig||null,temp:st.temp||null,nasc:2027-48,cor:hashS(S.nome)%PCORES.length};save()}}
 
@@ -146,7 +146,7 @@ ENTREV.push(
     {t:'Notícia do clube sai pelo canal oficial, igual para todo mundo.',ef:{con:2},r:'Os colegas reclamaram; o Conselho aprovou.'},
     {t:'Uma ou outra, só entre amigos.',ef:{con:-2,tor:1},r:'Agora todo vazamento vai ser culpa sua.'},
     {t:'Jornalista bom não precisa de mim.',ef:{},r:'Risadas na sala. Nada mudou.'}]},
-  {id:'lema',cond:()=>PF().lema!=null,t:()=>`O seu lema é "${LEMAS[PF().lema]}". Está cumprindo?`,o:()=>[
+  {id:'lema',cond:G=>PF().lema!=null&&(G.hist.length>0||G.sem>=15),t:()=>`O seu lema é "${LEMAS[PF().lema]}". Está cumprindo?`,o:()=>[
     {t:'Estou, e os números estão abertos para quem quiser conferir.',ef:{con:2,tor:1},r:'Lema com prestação de contas. Pegou bem.'},
     {t:'Vou cumprir até o fim do mandato.',ef:{tor:1},r:'Promessa vaga, mas ninguém reclamou.'},
     {t:'Lema é lema; a realidade é outra.',ef:{con:-2,tor:-1},r:'A frase vai aparecer no próximo panfleto da oposição.'}]},
@@ -182,10 +182,10 @@ ENTREV.push(
     {t:'Queremos crescer com o pé no chão: estrutura primeiro, taça depois.',ef:{con:2,cre:1},r:'Os conselheiros impacientes resmungaram, mas os bancos gostaram.'},
     {t:'Rápido é pouco: quero tudo agora.',ef:{tor:2,con:-1,cre:-1},r:'Frase de impacto. Agora cada tropeço vai ser cobrado em dobro.'},
     {t:'Quem não arrisca não cresce.',ef:{tor:1,cre:-1},r:'O mercado ouviu e subiu os preços.'}]},
-  {id:'jornal',cond:()=>true,t:()=>{const I=ICL();return `${I.jn}, da ${I.imp[0]}, escreveu que ${pTrat()} é ${{corneta:'"um presidente de vitrine"',chapa:'"o melhor presidente da história do clube"',invest:'"quem esconde contratos"'}[I.jest]}. Quer responder?`},o:()=>{const j=ICL().jest;
-    return j==='corneta'?[{t:'Crítica faz parte. Fica o convite para conhecer o CT e ver o trabalho.',ef:{con:1,tor:1},r:'Ele foi ao CT. A coluna seguinte foi um pouco menos azeda.'},{t:'Ele nunca entendeu nada de futebol.',ef:{tor:1,con:-2},r:'A coluna seguinte foi inteira sobre você.'},{t:'Vou cortar a credencial dele.',ef:{tor:-2,con:-2},r:'Os outros jornalistas se uniram a ele.'}]
-    :j==='chapa'?[{t:'Agradeço, mas quem joga é o time. Elogio demais também atrapalha.',ef:{con:2},r:'Humildade em público. Os conselheiros notaram.'},{t:'Agradeço muito, ele tem razão!',ef:{tor:1,con:-1},r:'A oposição chamou o jornal de "diário oficial da diretoria".'},{t:'Ele está certo, e ainda foi modesto.',ef:{tor:-1,con:-2},r:'Ninguém gosta de presidente que se acha.'}]
-    :[{t:'Os contratos estão no portal de transparência do clube. Pode consultar.',ef:{con:2,cre:2},r:'Ele consultou. A reportagem seguinte foi sobre outro clube.'},{t:'Vou processar.',ef:{con:-2,tor:1},r:'O processo virou reportagem também.'},{t:'Sem comentários.',ef:{con:-2,cre:-1},r:'"Sem comentários" virou o título da matéria.'}]}},
+  {id:'jornal',cond:()=>true,t:G=>{const I=ICL(),nv=!G.hist.length;return `${I.jn}, da ${I.imp[0]}, escreveu que ${pTrat()} ${nv?{corneta:'chegou "de paraquedas, sem conhecer o clube"',chapa:'é "a melhor contratação do clube no ano"',invest:'chegou "sem mostrar um plano de gestão"'}[I.jest]:{corneta:'é "um presidente de vitrine"',chapa:'é "o melhor presidente da história do clube"',invest:'é "quem esconde contratos"'}[I.jest]}. Quer responder?`},o:G=>{const j=ICL().jest,nv=!G.hist.length;
+    return j==='corneta'?[{t:nv?'Cheguei agora, e por isso o convite: venha conhecer o CT e o plano de trabalho.':'Crítica faz parte. Fica o convite para conhecer o CT e ver o trabalho.',ef:{con:1,tor:1},r:'Ele foi ao CT. A coluna seguinte foi um pouco menos azeda.'},{t:'Ele nunca entendeu nada de futebol.',ef:{tor:1,con:-2},r:'A coluna seguinte foi inteira sobre você.'},{t:'Vou cortar a credencial dele.',ef:{tor:-2,con:-2},r:'Os outros jornalistas se uniram a ele.'}]
+    :j==='chapa'?[{t:nv?'Agradeço, mas ainda não fiz nada. Me cobrem daqui a um ano.':'Agradeço, mas quem joga é o time. Elogio demais também atrapalha.',ef:{con:2},r:nv?'Humildade de quem acabou de chegar. Os conselheiros notaram.':'Humildade em público. Os conselheiros notaram.'},{t:nv?'Ele tem bom olho.':'Agradeço muito, ele tem razão!',ef:{tor:1,con:-1},r:'A oposição chamou o jornal de "diário oficial da diretoria".'},{t:'Ele está certo, e ainda foi modesto.',ef:{tor:-1,con:-2},r:'Ninguém gosta de presidente que se acha.'}]
+    :[{t:nv?'O plano de gestão vai ao Conselho e ao portal de transparência ainda este mês.':'Os contratos estão no portal de transparência do clube. Pode consultar.',ef:{con:2,cre:2},r:nv?'O plano saiu no prazo. A reportagem seguinte foi sobre outro clube.':'Ele consultou. A reportagem seguinte foi sobre outro clube.'},{t:'Vou processar.',ef:{con:-2,tor:1},r:'O processo virou reportagem também.'},{t:'Sem comentários.',ef:{con:-2,cre:-1},r:'"Sem comentários" virou o título da matéria.'}]}},
   {id:'aniv',cond:G=>{const a=ICL().aniv;return G.sem===a||G.sem===a+1},t:()=>`O ${meu().n} faz aniversário esta semana. Vai ter festa?`,o:()=>[
     {t:'Vai: portões abertos e homenagem a quem fez a história do clube.',ef:{tor:3,con:1},r:'Ex-jogadores no gramado, arquibancada cheia, e foto para o memorial.'},
     {t:'Festa é com vitória.',ef:{tor:-1,ves:1},r:'O elenco entendeu o recado. A torcida queria festa.'},
