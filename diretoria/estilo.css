@@ -259,3 +259,4 @@ svg.gr{width:100%;max-width:100%;height:auto;display:block;touch-action:pan-y}
 .pfst div{padding:8px 4px;text-align:center;display:flex;flex-direction:column}.pfst b{font-size:18px}.pfst span{font-size:11px;color:var(--mu,#777)}
 .pfed{padding:0 14px 14px}.pfed .lbl{display:block;margin-top:12px}.wrapseg{flex-wrap:wrap;display:flex}
 .pfcor{width:30px;height:30px;border-radius:50%;border:2px solid transparent}.pfcor.on{border-color:var(--tx,#111);box-shadow:0 0 0 2px #fff inset}
+.subtab{display:flex;width:100%;overflow-x:auto}.subtab button{flex:1;white-space:nowrap}

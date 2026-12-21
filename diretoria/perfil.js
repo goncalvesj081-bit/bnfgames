@@ -314,3 +314,14 @@ function vConq(){const L=conqMapa(),sel=UI.cqE&&L.some(l=>l.n===UI.cqE)?UI.cqE:'
   <div class="pb cq">${CONQ.map(q=>{const w=tem(q.id);return `<div class="${w.length?'on':''}"><b>${w.length?'🏆 ':''}${esc(q.n)}</b><br>${esc(q.d)}${sel==='car'&&w.length&&L.length>1?`<br><span class="xs mu">${esc(w.join(', '))}</span>`:''}</div>`}).join('')}</div></div>`}
 {const _c=convAceita;convAceita=function(){const a=S.g.clube;if(S.g)conqArq();_c.apply(this,arguments);if(S.g.clube!==a)conqPres()}}
 {const _p=postLoad;postLoad=function(){_p();if(S&&S.g&&S.g.conq){conqCarr();conqPres()}}}
+
+/* ---------- ambições por clube: como as conquistas. S.ambH[nome] = {k: ano}; ambRecon refaz as de passagens antigas pelas taças ---------- */
+function ambArq(){const G=S.g;if(!G)return;const n=meu().n,H=S.ambH=S.ambH||{},o=H[n]=H[n]||{};Object.keys(G.amb||{}).forEach(k=>{if(o[k]==null)o[k]=G.amb[k]})}
+function ambRecon(x){const t=x.tit||[],yr=re=>t.filter(s=>re.test(s)).map(s=>+s.slice(-4)).sort((a,b)=>a-b),A=yr(/^Série A \d{4}$/),L=yr(/^Libertadores \d{4}$/),C=yr(/^Copa do Brasil \d{4}$/),M=yr(/^Mundial/),r={_r:1};
+  if(A.length>=4)r.tetra=A[3];const bi=A.find(a=>A.includes(a-1));if(bi)r.bi=bi;const tr=A.find(a=>L.includes(a)&&C.includes(a));if(tr)r.triplice=tr;
+  if(L.length>=3)r.lib3=L[2];if(M.length)r.mundo=M[0];if((x.temps||0)>=10)r.decada=x.a1;return r}
+function ambCarr(){const H=S.ambH=S.ambH||{};(S.carr||[]).forEach(x=>{if(!H[x.n])H[x.n]=ambRecon(x)})}
+function ambOutros(k){ambCarr();const cur=meu().n;return Object.entries(S.ambH||{}).filter(([n,o])=>n!==cur&&o[k]!=null).map(([n,o])=>`${n}, ${o[k]}`)}
+const ambCarreira=()=>{ambCarr();const s=new Set(Object.keys(S.g.amb||{}));Object.values(S.ambH||{}).forEach(o=>Object.keys(o).forEach(k=>{if(k!=='_r')s.add(k)}));return s.size};
+{const _c=convAceita;convAceita=function(){if(S.g)ambArq();return _c.apply(this,arguments)}}
+{const _p=postLoad;postLoad=function(){_p();if(S&&S.g)ambCarr()}}

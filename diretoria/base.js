@@ -22,8 +22,9 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.23.1',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.23.2',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.23.2',d:'21/12/2026',t:'Aba Clube organizada',i:['A aba Clube agora tem quatro partes: Clube (identidade, estádio, obras e temporadas), Presidente (perfil, carreira e conquistas), Galeria (troféus, recordes, ambições e ídolos) e Diário.','As ambições também são por clube: as cumpridas em clubes anteriores aparecem marcadas, e as de passagens antigas foram refeitas pelas taças.']},
   {v:'1.23.1',d:'21/12/2026',t:'Conquistas por clube',i:['As conquistas não zeram mais ao trocar de clube: cada clube guarda as suas, e a aba Clube mostra a carreira inteira ou um clube de cada vez.','"Leu o manual" é do presidente e vale em todos os clubes.','Passagens de versões antigas recuperam as conquistas que dá para refazer pelas taças e pelo legado.']},
   {v:'1.23.0',d:'21/12/2026',t:'Perfil e personalidade',i:['Perfil do presidente na aba Clube: nome, tratamento, idade, formação, temperamento, lema, cor do avatar e clube do coração. Formação e temperamento mudam o peso das suas escolhas.','Cada clube tem identidade própria: cultura (de massa, de tradição, formador, do interior ou emergente), torcida organizada, imprensa local, jornalista que cobre o clube e conselheiro decano.','Mais de 25 perguntas novas na coletiva, 12 eventos e 8 compromissos de agenda, muitos com a cara do clube e do presidente.','Despedida: botões de voltar, pausar e avançar, cartões mais lentos, e o voltar do celular recua um cartão. Despedidas antigas recuperam a divisão e a dívida do começo.']},
   {v:'1.22.2',d:'21/12/2026',t:'Despedida em capítulos',i:['A despedida agora junta o mosaico da torcida, a retrospectiva da passagem e a edição especial do jornal.']},
