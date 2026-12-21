@@ -183,7 +183,7 @@ function vElenco(){const G=S.g,e=ordEle(),jan=janela();
   ${vTec()}${vVest()}
 `;
   h+=vDir()+`<div style="height:14px"></div>`+vVendas()+`
-  <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length} · potencial é a força provável que um jovem (até 23 anos) pode atingir · toque no título da coluna para ordenar</span></h3><table class="tb"><tr>${thO('n','Jogador')}${thO('pos','Pos')}${thO('ida','<span class="hm">Idade</span><span class="so">Id.</span>','n')}${thO('ovr','Força','n')}${thO('pot','<span class="hm">Potencial</span><span class="so">Pot.</span>','n')}${thO('sal','Salário','n')}${thO('fim','Até','n')}${thO('val','Valor','n hm')}<th></th></tr>
+  <div class="pn" style="margin-bottom:14px"><h3>Jogadores <span>${e.length}${e.length<=ELE_MIN?` (mínimo ${ELE_MIN}: abaixo disso a base sobe garotos, e não dá para vender)`:e.length<ELE_OK?' · elenco curto: o diretor vai trazer mais nomes na janela':''} · potencial é a força provável que um jovem (até 23 anos) pode atingir · toque no título da coluna para ordenar</span></h3><table class="tb"><tr>${thO('n','Jogador')}${thO('pos','Pos')}${thO('ida','<span class="hm">Idade</span><span class="so">Id.</span>','n')}${thO('ovr','Força','n')}${thO('pot','<span class="hm">Potencial</span><span class="so">Pot.</span>','n')}${thO('sal','Salário','n')}${thO('fim','Até','n')}${thO('val','Valor','n hm')}<th></th></tr>
   ${e.map(j=>`<tr><td><b>${esc(j.n)}</b> ${j.base?bd('base','go'):''}${j.idolo?bd('ídolo','ok'):''} ${j.les?bd(j.cron?'lesão crônica':'lesionado','er'):''} ${j.venda?bd('à venda','wa'):''}</td><td>${j.pos}</td><td class="n">${j.ida}</td><td class="n"><b>${j.ovr}</b></td><td class="n pot">${potTxt(j)||'<span class="mu">—</span>'}</td><td class="n sal"><span class="hm">R$ </span>${mi(j.sal).replace('R$ ','')}</td><td class="n">${j.fim}</td><td class="n hm">${mi(valOf(j.ovr,j.ida))}</td><td class="r"><button class="btn sm sec" data-a="venda" data-v="${j.id}" ${!jan&&!j.venda?'disabled':''}>${j.venda?'Tirar da venda':'<span class="hm">Pôr à venda</span><span class="so">Vender</span>'}</button></td></tr>`).join('')}</table></div>
 `;
   return h}
@@ -372,7 +372,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'aplicar':aplicar(+v);save();break;
   case 'resgatar':resgatar(v);save();break;
   case 'preco':G.preco=+v;save();break;
-  case 'venda':{const j=G.ele.find(x=>x.id===v);if(j)j.venda=!j.venda;save();break}
+  case 'venda':{const j=G.ele.find(x=>x.id===v);if(j&&!j.venda&&!podeVender()){toast(`O elenco está no mínimo (${G.ele.length} jogadores): não dá para vender agora.`);break}if(j)j.venda=!j.venda;save();break}
   case 'obra':{const [k,m]=v.split(':');iniciarObra(k,m==='p');save();break}
   case 'entC':entChoose(+v);save();break;
   case 'entN':entNext();save();break;

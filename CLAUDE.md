@@ -179,6 +179,7 @@ gerais de finanças e governança.
   pedido de afastamento (Conselho ≤ 22 e oposição ≥ 60; afasta com 134 de 200 votos), campanha na última temporada do
   mandato (`G.camp`: visitas, debate, promessa; `intencao()` é a pesquisa sem sorteio e `reeleicao()` soma o ruído).
   Todas as votações usam o pop `cons` (`consAbre`, `consChoose`, `consNext`). Promessa cobrada em `promCobra()`.
+- Elenco mínimo (em `motor.js`): `ELE_MIN` 18, `elencoCompleta()` sobe garotos da base no `endWeek`, na `novaTemporada` e ao carregar; `podeVender()` barra vendas no mínimo; abaixo de `ELE_OK` (22) o diretor traz mais propostas.
 - Mercado do diretor: `posProp()` sorteia entre as 3 posições mais carentes (`carRank`) e evita repetir a de proposta pendente.
 - Placar: `placarF(fh,fw,neu,meLado)` aplica o estilo do técnico só no jogo do meu clube; `jogo()` e `placar2()` usam ela.
 - Entrevista e reunião: ganho encolhe com a repetição (`escala`, `G.entRec`, `G.reuRec`); a mesma pergunta só volta

@@ -22,8 +22,9 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.24.0',SAVE_VERSION=11,KEY='diretoria_v1';
+const VERSION='1.24.1',SAVE_VERSION=11,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.24.1',d:'21/12/2026',t:'Elenco mínimo',i:['O elenco não fica mais abaixo de 18 jogadores: quando falta gente, a base sobe garotos nas posições mais carentes (inclusive num save que já esteja com menos).','Com o elenco no mínimo, não dá para vender nem pôr jogador à venda, e o diretor não traz propostas de venda.','Com menos de 22 jogadores, o diretor traz mais reforços por janela.']},
   {v:'1.24.0',d:'21/12/2026',t:'Jogos com vida, vestiário, rival e vida do presidente',i:['O resultado do jogo traz os lances: gols com minuto, autor e assistência, pênaltis, expulsões, o destaque e o melhor em campo, e a reação do jornalista, da organizada e do presidente rival.','Na aba Elenco, o Vestiário mostra quem manda lá dentro: capitão, craque, veterano e revelação, cada um com personalidade própria, e eventos com eles (aumento, briga, renovação, mentor).','Na aba Clube aparece o rival, com presidente fictício, estilo e retrospecto. Ele provoca, aposta, disputa reforços e assedia a sua revelação.','Vida pessoal na aba Clube, parte Presidente: energia e família, folga com a família na agenda, cansaço que tira horas, aniversário e a opção de se aposentar, com sucessor escolhido e um epílogo dos cinco anos seguintes.']},
   {v:'1.23.4',d:'21/12/2026',t:'Correção',i:['O título dos compromissos da agenda com nome de pessoa (almoço com o jornalista, café com o decano) aparecia como código.']},
   {v:'1.23.3',d:'21/12/2026',t:'Coletiva coerente',i:['Na primeira temporada num clube, o jornalista fala de quem acabou de chegar, e não mais de "melhor presidente da história".','A pergunta sobre a coluna do jornalista vem de outro veículo, e não dele mesmo.']},

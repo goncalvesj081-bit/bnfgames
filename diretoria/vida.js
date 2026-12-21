@@ -209,3 +209,6 @@ function vVida(){const V=VIDA(),G=S.g,id=pIdade(),barra=(v,lo)=>`<div class="bar
   vestAtualiza();H.pop.forEach(p=>{if(p.k==='jogo'&&!p.lc&&p.nos!=null){try{p.lc=lances(p)}catch(e){console.error(e)}}});if(S.phase==='car')vidaSemana(u)}}
 {const _ft=fimTemporada;window.fimTemporada=function(){_ft.apply(this,arguments);const G=S.g;if(!G)return;vestAtualiza();
   if(VP('vet','mentor')&&VJ('rev')){const j=VJ('rev');j.ovr=Math.min(92,j.ovr+1);dia(`${vn('vet')} adotou ${j.n} na temporada: força +1.`)}}}
+
+/* save com elenco abaixo do mínimo: completa já ao carregar */
+{const _pl=postLoad;postLoad=function(){const r=_pl.apply(this,arguments);if(S.g&&S.g.ele&&(S.phase==='car'||S.phase==='temp')&&elencoCompleta())save();return r}}

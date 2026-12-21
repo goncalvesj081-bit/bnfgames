@@ -11,14 +11,14 @@ function alvoVenda(){const G=S.g,nv=nivelDiv();
     if(j.ovr>=nv+6)w+=3;
     return {j,w}}).filter(x=>x.w>0);
   if(!cs.length)return null;let x=Math.random()*cs.reduce((s,c)=>s+c.w,0);for(const c of cs){x-=c.w;if(x<=0)return c.j}return cs[0].j}
-function novaVenda(){const G=S.g,D=G.dir,j=alvoVenda();if(!D||!j)return;
+function novaVenda(){const G=S.g;if(!podeVender())return;const D=G.dir,j=alvoVenda();if(!D||!j)return;
   const base=j.cria&&j.pot?valOf(Math.round((j.ovr+j.pot)/2),j.ida):valOf(j.ovr,j.ida),v=Math.round(base*R(.85,1.3)/1e5)*1e5;
   const sup=G.clubs.filter(c=>c.id!==G.clube&&DORD.indexOf(c.div)<=DORD.indexOf(meu().div));const ext=j.cria&&chance(.45)||!sup.length;
   const com=D.eti===0?Math.round(v*R(.15,.25)/1e4)*1e4:0;
   const p={id:'v'+(G.nid++),j:j.id,cl:ext?-1:pick(sup).id,v:v-com,com,rev:!!j.cria,ate:G.abs+2};
   G.vendP.unshift(p);msg(D.n+' · diretor de futebol',`Chegou proposta por ${j.n}: ${mi(p.v)}${p.rev?'. Por ser da base, dá para pedir parte de uma revenda futura':''}. Está na aba Elenco.`)}
 const compradorN=id=>id<0?'um clube do exterior':cl(id).n;
-function vendAprov(id,comRev){const G=S.g,p=(G.vendP||[]).find(x=>x.id===id);if(!p)return;const j=G.ele.find(x=>x.id===p.j);G.vendP=G.vendP.filter(x=>x!==p);if(!j)return;
+function vendAprov(id,comRev){const G=S.g,p=(G.vendP||[]).find(x=>x.id===id);if(!p)return;if(!podeVender()){toast(`O elenco está no mínimo (${G.ele.length} jogadores): não dá para vender agora.`);return}const j=G.ele.find(x=>x.id===p.j);G.vendP=G.vendP.filter(x=>x!==p);if(!j)return;
   const v=comRev&&p.rev?Math.round(p.v*REV_DESC/1e4)*1e4:p.v;
   vender(j.id,v,p.cl<0?null:p.cl);if(comRev&&p.rev)fut(RI(30,70),'revenda',{n:j.n,pot:j.pot||j.ovr,ida:j.ida});
   if(p.com)fut(RI(6,14),'dirCom',{n:G.dir?G.dir.n:'o diretor',v:p.com,j:j.n});snd('ok');toast(`${j.n} vendido por ${mi(v)}.`)}

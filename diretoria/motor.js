@@ -228,7 +228,7 @@ function atrasos(){const G=S.g;G.pz.filter(z=>z.ate<=G.abs).forEach(z=>{
 
 /* ---------- semana ---------- */
 function endWeek(){const G=S.g;if(S.phase!=='car')return;
-  G.dia=[];
+  G.dia=[];elencoCompleta();
   G.pautas.filter(c=>!c.res&&c.ate<=G.abs).forEach(c=>perderPauta(c));
   atrasos();promessa();
   /* jogo da rodada */
@@ -366,6 +366,13 @@ const REF=['"Nos dois últimos clubes, os reforços vinham sempre do mesmo empre
 function carRank(){const G=S.g,fa=avg(G.ele.map(j=>j.ovr));
   return Object.keys(NEED).map(p=>{const js=G.ele.filter(j=>j.pos===p&&!j.cron).sort((a,b)=>b.ovr-a.ovr),top=js.slice(0,Math.ceil(NEED[p]/2));return {p,sc:(NEED[p]-js.length)*6+(fa-(top.length?avg(top.map(j=>j.ovr)):40))}}).sort((a,b)=>b.sc-a.sc).map(x=>x.p)}
 function carencia(){return carRank()[0]}
+/* elenco mínimo: abaixo de ELE_MIN a base sobe garotos para completar o grupo; abaixo de ELE_OK o diretor trabalha mais */
+const ELE_MIN=18,ELE_OK=22;
+function elencoCompleta(){const G=S.g;if(!G||!G.ele)return 0;let n=0;const ns=[];
+  while(G.ele.length<ELE_MIN){const pos=carRank()[0],j=mkJog(clamp(nivelDiv()-9+(G.baseLvl||0)*2+R(-3,3),40,80),RI(17,19),pos,true);j.fim=G.ano+2;G.ele.push(j);ns.push(j.n+' ('+pos+')');n++}
+  if(n){msg('Categorias de base',`O elenco estava curto demais para a temporada. Subimos ${n} garoto${n>1?'s':''} da base: ${ns.join(', ')}. O grupo precisa de pelo menos ${ELE_MIN} jogadores.`);dia(`A base subiu ${n} garoto${n>1?'s':''} para completar o elenco.`)}
+  return n}
+const podeVender=()=>S.g.ele.length>ELE_MIN
 /* posição da próxima proposta: varia entre as mais carentes e não repete posição que ainda espera decisão */
 function posProp(){const G=S.g,pend=(G.props||[]).map(p=>p.pos),rk=carRank().filter(p=>!pend.includes(p)),livres=Object.keys(NEED).filter(p=>!pend.includes(p));
   if(!rk.length)return pick(Object.keys(NEED));if(chance(.2))return pick(livres);const w=[.5,.3,.2],t=rk.slice(0,3);let x=Math.random()*w.slice(0,t.length).reduce((a,b)=>a+b,0);for(let i=0;i<t.length;i++){x-=w[i];if(x<=0)return t[i]}return t[0]}
@@ -388,7 +395,7 @@ function aprovarProp(id){const G=S.g,p=G.props.find(x=>x.id===id);if(!p)return;i
 function vetarProp(id){const G=S.g;G.props=G.props.filter(x=>x.id!==id)}
 function semanaDir(){const G=S.g;G.props=(G.props||[]).filter(p=>{if(p.ate<G.abs||!janela()){dia(`${p.n} acertou com outro clube: a proposta do diretor venceu.`);return false}return true});
   if(!G.dir||!janela())return;const jid=G.ano+'-'+(G.sem<=6?1:2);if(G.dirJan!==jid){G.dirJan=jid;G.dirN=0}
-  if(G.props.length<2&&G.dirN<4&&chance(.6)){G.dirN++;novaProp()}}
+  const cur=G.ele.length<ELE_OK;if(G.props.length<(cur?3:2)&&G.dirN<(cur?8:4)&&chance(cur?.9:.6)){G.dirN++;novaProp()}}
 function vender(j,v,cid){const G=S.g,p=G.ele.find(x=>x.id===j);if(!p)return;if(p.cria)G.st.vendCria=1;recVenda(p,v,cid);G.ele=G.ele.filter(x=>x!==p);G.cx+=v;G.st.rec+=v;G.st.vendas+=v;G.st.mov.push([G.abs,v]);if(p.base){ef({tor:-3});if(v>=1e7)conq('joia')}dia(`${p.n} vendido ao ${cl(cid)?cl(cid).n:'exterior'} por ${mi(v)}.`)}
 
 /* ---------- obras e melhorias: a qualquer momento, uma por vez, à vista ou em 10 parcelas (+15%) ---------- */
@@ -502,7 +509,7 @@ function novaTemporada(){const G=S.g;
   G.venc.forEach(v=>{const j=G.ele.find(x=>x.id===v.id);if(!j)return;if(v.dec==='r'){j.sal=v.pede;j.fim=G.ano+RI(1,2)+1}else{G.ele=G.ele.filter(x=>x!==j);dia(j.n+' deixou o clube ao fim do contrato.');idoloSai(j)}});
   if(G.tec.fim<=G.ano){G.tec.fim=G.ano+2;G.tec.sal=Math.round(G.tec.sal*1.1/1000)*1000;msg('Diretoria de futebol','Renovamos com '+G.tec.n+' por mais duas temporadas.')}
   G.venc=[];G.ano++;G.sem=1;if((G.sems||38)>=38)G.sems=SEMS_NOVO;G.temp++;G.opex=Math.round(Math.max(opex()*.8,recM()*.03)/1000)*1000;G.res=[];G.st={mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:dividaT()};G.tempRes=null;
-  novaTemporadaFix();if(!G.dir)candDir();inicioMes();copaNova();contNova();safNovaTemp();planAbre();despAbre();G.tecCand=null;G.metas=metasNovas();S.phase='car';save()}
+  novaTemporadaFix();if(!G.dir)candDir();inicioMes();copaNova();contNova();safNovaTemp();planAbre();despAbre();G.tecCand=null;G.metas=metasNovas();elencoCompleta();S.phase='car';save()}
 function reeleicao(){const G=S.g,pq=intencao(),C=G.camp||{b:0},O=G.opo||{f:35};
   const v=clamp(Math.round(pq+R(-12,12)),20,190);G.reel={v,c:200-v,ok:v>100,pq,camp:C.b,opo:O.f,cand:C.cand||null,prom:C.prom||null};
   if(v>100){conq('reeleito');G.mand++;G.temp=0;if(C.prom)G.promC={k:C.prom,ano:G.ano+1,zero:C.promZ||0};if(G.opo){G.opo.f=clamp(G.opo.f-15,0,100);G.opo.n=nomeP()}}
