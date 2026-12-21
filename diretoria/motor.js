@@ -310,7 +310,7 @@ function agendaNova(){const G=S.g;G.agU=G.agU||{};const prev=G.agenda||[];let ok
 function acao(k){const G=S.g,fx=ACOES.find(x=>x.k===k),A=fx||((G.agenda||[]).includes(k)&&AGP.find(x=>x.k===k));if(!A||G.acts[k])return;if(!fx&&A.cond&&!A.cond(G)){toast('Esse compromisso não está mais disponível nesta semana.');return}if(G.h<A.h){toast('Sem horas nesta semana.');return}
   const c=A.custo?A.custo(G):0;if(c&&G.cx<c){toast('Caixa insuficiente.');return}if(c){G.cx-=c;G.st.desp+=c;G.st.mov.push([G.abs,-c])}
   G.h-=A.h;G.acts[k]=1;if(A.uma){G.agU=G.agU||{};G.agU[k]=G.ano}const r=A.run(G)||{};
-  if(fx){const t=(r.txt?r.txt+' ':'')+(r.e||'');if(t)toast(t)}else if(r.txt)G.pop.unshift({k:'info',t:A.t,txt:r.txt,e:[r.e,c?'−'+mi(c):''].filter(Boolean).join(' · ')})}
+  if(fx){const t=(r.txt?r.txt+' ':'')+(r.e||'');if(t)toast(t)}else if(r.txt)G.pop.unshift({k:'info',t:tx(A.t,G),txt:r.txt,e:[r.e,c?'−'+mi(c):''].filter(Boolean).join(' · ')})}
 
 /* ---------- finanças ---------- */
 const limiteCred=()=>Math.round(S.g.ind.cre/40*recM()*1.2/1e5)*1e5;

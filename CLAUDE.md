@@ -197,4 +197,5 @@ gerais de finanças e governança.
 
 ```bash
 node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [clube]   # robô joga N temporadas
+node tests/diretoria-textos.js     # executa toda agenda, evento e pergunta e acusa código vazando na tela
 ```
