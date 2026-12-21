@@ -77,16 +77,24 @@ function vConv(fim){const G=S.g,C=G.conv;if(!C||!C.l.length)return '';
   ${C.l.map(o=>{const c=cl(o.id),on=UI.convConf===o.id;return `<div class="li"><div class="av">${escudo(c,30)}</div><div class="t"><b>${esc(c.n)} · ${DIVS[c.div].n}</b><span>${esc(CONVT[o.k])} · dívida ${o.dvx>=1.4?'muito alta':o.dvx>=1.1?'alta':'média'}</span></div><button class="btn sm ${on?'':'sec'}" data-a="convA" data-v="${o.id}">${on?'Confirmar a mudança':'Aceitar'}</button></div>`}).join('')}</div>`}
 /* legado: o clube que você deixou vive do caixa e do elenco que ficaram, e a força cai devagar até o dinheiro acabar */
 const LEG_GASTO=c=>Math.max(8e7,c.leg.cx*.15);
-{const _ft=fimTemporada;window.fimTemporada=function(){_ft();const G=S.g;G.clubs.forEach(c=>{if(!c.leg||c.id===G.clube||c.leg.cx<=0)return;
-  const piso=Math.round(c.leg.f-.7*(G.ano-c.leg.ano));c.f=Math.min(90,Math.max(c.f,piso));c.leg.cx=Math.max(0,c.leg.cx-LEG_GASTO(c));
-  if(c.leg.cx<=0)notic(4,`${c.n} gastou o último real do caixa deixado por ${c.leg.n}`,'Mercado')})}}
+const legAr=c=>c.leg&&c.leg.arena&&c.leg.arena.pr<=S.g.ano?c.leg.arena:null;
+{const _ft=fimTemporada;window.fimTemporada=function(){const G0=S.g,pre={};G0.clubs.forEach(c=>{if(c.leg&&c.id!==G0.clube){const o=classif(c.div);pre[c.id]={d:c.div,p:o.indexOf(c.id)+1}}});
+  _ft();const G=S.g;G.clubs.forEach(c=>{const P=pre[c.id];if(!P)return;const L=c.leg,ar=legAr(c);
+    /* torcida: cresce com título e G4, cai com rebaixamento; estádio novo segura a queda */
+    if(L.torc){const cai=DORD.indexOf(c.div)>DORD.indexOf(P.d),g=P.p===1?(P.d==='A'?.04:.02):cai?-.05:P.d==='A'&&P.p<=4?.01:ar?0:-.005;L.torc=Math.round(L.torc*(1+g)/1e3)*1e3}
+    if(ar&&ar.pr===G.ano)notic(6,`${c.n} inaugura o ${ar.nome}, obra começada por ${L.n}`,'Estádio');
+    if(L.cx<=0)return;
+    const piso=Math.round(L.f-(ar?.5:.7)*(G.ano-L.ano));c.f=Math.min(90,Math.max(c.f,piso));L.cx=Math.max(0,L.cx-LEG_GASTO(c)+(ar?2e7:0));
+    if(L.cx<=0)notic(4,`${c.n} gastou o último real do caixa deixado por ${L.n}`,'Mercado')})}}
 const legTxt=x=>{const G=S.g,c=x.id!=null?G.clubs[x.id]:G.clubs.find(k=>k.n===x.n);if(!c||c.id===G.clube)return '';const o=classif(c.div),p=o.indexOf(c.id)+1;
-  return ` · hoje: ${DIVS[c.div].n}${p?', '+p+'º':''}, força ${Math.round(c.f)}${c.leg?c.leg.cx>0?', ainda com '+mi(c.leg.cx)+' do caixa que você deixou':', o caixa que você deixou acabou':''}`};
+  const L=c.leg,ar=L&&L.arena;
+  return ` · hoje: ${DIVS[c.div].n}${p?', '+p+'º':''}, força ${Math.round(c.f)}${L?L.cx>0?', ainda com '+mi(L.cx)+' do caixa que você deixou':', o caixa que você deixou acabou':''}${L&&L.torc?', torcida de '+torcC(L.torc):''}${ar?', '+ar.nome+(ar.pr>S.g.ano?' (pronto em '+ar.pr+')':''):''}`};
 function vCarr(){const L=S.carr||[];if(!L.length)return '';
   return `<div class="pn" style="margin-bottom:14px"><h3>Carreira do presidente <span>${L.length+1} clube(s) · prestígio ${presTot()}</span></h3>${L.map(x=>`<div class="li"><div class="av">${escudo(x,26)}</div><div class="t"><b>${esc(x.n)} · ${x.a0}–${x.a1}</b><span>${x.temps} temporada(s)${x.tit.length?' · '+x.tit.map(esc).join(', '):' · sem taças'}${esc(legTxt(x))}</span></div></div>`).join('')}<div class="li"><div class="av">${escudo(meu(),26)}</div><div class="t"><b>${esc(meu().n)} · ${S.g.hist.length?S.g.hist[0].ano:S.g.ano}–</b><span>mandato atual</span></div></div></div>`}
 function convAceita(id){const old=S.g,C=old.conv,o=C&&C.l.find(x=>x.id===+id);if(!o)return;if(UI.convConf!==o.id){UI.convConf=o.id;return}UI.convConf=null;
   const c0=meu(),T=trofeus(old);if(!old.hallOk){old.fimMot='convite';hallAdd()}
-  {const oc=old.clubs[old.clube],fo=Math.round(Math.min(90,forca()));oc.f=Math.max(oc.f,fo);oc.leg={f:oc.f,cx:Math.max(0,old.cx)+(old.apl?old.apl.v:0),ano:old.ano,n:S.nome,torc:old.torc||0}}
+  {const oc=old.clubs[old.clube],fo=Math.round(Math.min(90,forca()));oc.f=Math.max(oc.f,fo);const A=old.arena,ar=A&&A.f>=3?Object.assign(JSON.parse(JSON.stringify(A)),{f:4,pr:A.f===4?old.ano:old.ano+Math.max(1,Math.ceil((A.fim-old.abs)/40))}):null;
+    oc.leg={f:oc.f,cx:Math.max(0,old.cx)+(old.apl?old.apl.v:0),ano:old.ano,n:S.nome,torc:old.torc||0,arena:ar,obras:JSON.parse(JSON.stringify(old.obras||{})),base:old.baseLvl||0,soc:old.soc||0}}
   S.carr=(S.carr||[]).concat([{id:old.clube,n:c0.n,sg:c0.sg,c1:c0.c1,c2:c0.c2,a0:old.hist.length?old.hist[0].ano:old.ano,a1:old.ano,temps:old.hist.length,tit:T.map(t=>t.n+' '+t.ano)}]);
   S.rep=(S.rep||0)+prestigio(old);const rep=S.rep;
   S.mundo={clubs:old.clubs,ano:old.ano+1,dvx:o.dvx};S.escolha=o.id;S.desafio=null;startMandato();delete S.mundo;

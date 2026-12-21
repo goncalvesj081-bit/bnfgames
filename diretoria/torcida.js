@@ -21,7 +21,15 @@ function torcVar(r,p){const G=S.g,m=[];let g=0;const add=(v,t)=>{g+=v;m.push(t)}
 function torcIni(){const G=S.g;if(!G||G.torc||!G.clubs)return;const p0=meu().por||2,lo=p0>1?TORL[p0-2]:3e4,hi=p0<5?TORL[p0-1]*.95:3e7;
   let t=clamp(Math.round(TORB[p0-1]*(.85+.3*(hashS(meu().n)%100)/100)/1e3)*1e3,lo,hi);const H=[{ano:(G.hist[0]?G.hist[0].ano:G.ano),t,g:0,m:['início'],ini:1}];
   (G.hist||[]).forEach(r=>{const v=torcVar(r,porteDe(t));t=Math.round(t*(1+v.g)/1e3)*1e3;H.push({ano:r.ano,t,g:v.g,m:v.m})});G.torc=t;G.torcH=H}
-{const _sm=startMandato;window.startMandato=function(){_sm();torcIni()}}
+{const _sm=startMandato;window.startMandato=function(){_sm();legVolta();torcIni()}}
+/* voltar a um clube que você deixou: torcida, estádio, obras, base, sócios e o caixa que sobrou são dele */
+function legVolta(){const G=S.g,c=meu(),L=c&&c.leg;if(!L)return;delete c.leg;
+  if(L.torc){G.torc=L.torc;G.torcH=[{ano:G.ano,t:L.torc,g:0,m:['legado'],ini:1}]}
+  if(L.arena){const A=L.arena;if(A.pr>G.ano)fut(Math.max(1,(A.pr-G.ano)*40-G.sem),'legArena',{});else G.arena=A;if(A.pr>G.ano)G.arenaLeg=A}
+  G.obras=Object.assign({},G.obras,L.obras||{});G.baseLvl=Math.max(G.baseLvl||0,L.base||0);G.soc=Math.max(G.soc,Math.round((L.soc||0)*.9));
+  if(L.cx>0){G.cx+=L.cx;if(G.st)G.st.rec+=L.cx}
+  msg('Conselho Deliberativo',`De volta ao ${c.n}: o clube guarda o que você deixou${L.cx>0?', inclusive '+mi(L.cx)+' em caixa':''}${L.arena?' e o '+L.arena.nome:''}.`)}
+FUT.legArena=()=>{const G=S.g;if(G.arenaLeg){G.arena=G.arenaLeg;delete G.arenaLeg}return {t:'Estádio pronto',txt:`O ${G.arena?G.arena.nome:'estádio novo'} ficou pronto.`}};
 /* todo mês: o humor da torcida mexe um pouco no tamanho */
 {const _im=inicioMes;window.inicioMes=function(){_im();const G=S.g;torcIni();if(G.torc)G.torc=Math.round(G.torc*(1+(G.ind.tor-50)/50*.0015))}}
 /* fim da temporada: a pesquisa anual */

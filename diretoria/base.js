@@ -21,8 +21,12 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.21.1',SAVE_VERSION=10,KEY='diretoria_v1';
+const VERSION='1.21.2',SAVE_VERSION=10,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.21.2',d:'21/12/2026',t:'Torcida e estádio no legado',i:[
+    'O clube que você deixa fica com a torcida, o estádio novo (uma obra em andamento é terminada), as obras, a base e os sócios.',
+    'A torcida do clube antigo continua mudando: cresce com títulos e G4 e cai com rebaixamento. O estádio novo rende dinheiro e faz a força cair mais devagar.',
+    'Se um dia você voltar a esse clube, encontra tudo o que deixou, inclusive o caixa que sobrou.']},
   {v:'1.21.1',d:'21/12/2026',t:'Bilhão e legado',i:[
     'Valores a partir de R$ 1 bilhão aparecem em "bi" (R$ 1,22 bi).',
     'Legado: ao aceitar um convite, o clube que você deixa fica com a força do elenco que você montou e vive do caixa e da aplicação que ficaram. A força cai devagar até o dinheiro acabar.',
