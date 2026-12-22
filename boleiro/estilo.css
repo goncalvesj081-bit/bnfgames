@@ -251,3 +251,16 @@ ul.lc li.gol{background:var(--ok2);font-weight:600}ul.lc li.ass{background:var(-
 .zleg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px 12px;font-size:12px;color:var(--mu)}.zleg span{display:inline-flex;align-items:center;gap:6px}.zleg span::before{content:'';width:10px;height:10px;border-radius:2px;background:#3FB07A;flex:none}.zleg .zl::before{background:#2B6CB0}.zleg .zs::before{background:#E08A1B}.zleg .dn::before{background:#E0483A}
 ul.lc li.dec{background:var(--ok2);font-weight:600;border-left:3px solid var(--ok)}ul.lc li.decx{background:var(--er2);font-weight:600;border-left:3px solid var(--er)}
 .li.me{box-shadow:inset 3px 0 0 var(--go)}
+
+/* 1.10.1: seletor de competições agrupado e cabeçalho que cabe no celular */
+.jsel{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.jgr>span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:0 0 3px 2px;font-weight:600}
+@media (max-width:820px){
+  .ibar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;overflow:visible}
+  .ibar>div{min-width:0;padding:5px 8px}.ibar label{font-size:9.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ibar b{font-size:15px}.ibar .potb{display:inline;margin-left:4px;font-size:10px}
+  .nav button{padding:10px 9px;font-size:13.5px}
+}
+.jgr .seg{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible;background:none}
+.jgr .seg button{border:1px solid var(--ln);border-radius:999px;padding:6px 12px}
+.jgr .seg button.on{border-color:var(--pr)}

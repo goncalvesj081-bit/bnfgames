@@ -72,7 +72,7 @@ function vAnalise(){const G=S.g,P=S.p,jan=UI.anJan||1000,todos=(G.serie||[]).sli
   const pts=jan===40?todos.filter(p=>p.y===G.ano):jan===120?todos.filter(p=>p.y>=G.ano-2):todos;
   const per=`<div class="seg">${[[40,'Temporada'],[120,'3 temporadas'],[1000,'Carreira']].map(([k,l])=>`<button class="${jan===k?'on':''}" data-a="anJan" data-v="${k}">${l}</button>`).join('')}</div>`;
   const C=G.car,T=G.temp,f=potFaixa();let h=`<div class="ttl"><h1>Análise</h1>${per}</div>`;
-  h+=`<div class="kpis">${kpi('Força',ovr(),f?'potencial provável '+f[0]+'–'+f[1]:'no auge ou depois dele')}${kpi('Carreira',C.j+' jogos',C.g+' gols · '+C.a+' assist.')}${kpi('Nota na temporada',T.nn?f1(T.ns/T.nn):'—',T.j+' jogos')}${kpi('Patrimônio',mi(patrimonio()),'conta, aplicação e bens')}</div>`;
+  h+=`<div class="kpis">${kpi('Força',ovr(),f?'potencial provável '+f[0]+'–'+f[1]:'no auge ou depois dele')}${kpi('Carreira',pl(C.j,'jogo'),pl(C.g,'gol')+' · '+C.a+' assist.')}${kpi('Nota na temporada',T.nn?f1(T.ns/T.nn):'—',T.j+' jogos')}${kpi('Patrimônio',mi(patrimonio()),'conta, aplicação e bens')}</div>`;
   if(pts.length<2)return h+`<div class="pn"><div class="empty">Os gráficos aparecem depois das primeiras semanas. Jogue algumas e volte aqui.</div></div>`;
   const cht=(t,sub,body,leg,tab)=>`<div class="pn gpn"><h3>${t} <span>${sub}</span></h3>${leg||''}<div class="gw">${body}</div>${tab}</div>`;
   const s1=[{n:'Sua força',c:CC[0],v:p=>p.o,f:f1},{n:'Nível da divisão',c:CREF,v:p=>p.nv,f:v=>Math.round(v),ref:1}];
