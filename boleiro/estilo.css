@@ -264,3 +264,5 @@ ul.lc li.dec{background:var(--ok2);font-weight:600;border-left:3px solid var(--o
 .jgr .seg{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible;background:none}
 .jgr .seg button{border:1px solid var(--ln);border-radius:999px;padding:6px 12px}
 .jgr .seg button.on{border-color:var(--pr)}
+
+.teto{margin-top:10px;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2,rgba(0,0,0,.02))}.teto .kv{padding:0;border:0}.teto .ok{color:var(--ok)}.teto .er{color:var(--er)}

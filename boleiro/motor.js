@@ -174,7 +174,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
       if(cmp.tipo==='liga')T.gl[cmp.k]=(T.gl[cmp.k]||0)+g;else T.cps+=g;
       const ps=passAt();ps.j++;ps.g+=g;ps.a+=a;const cs=eles===0&&fr>.9&&DEFP.includes(P.pos)?1:0;if(cs){T.cs=(T.cs||0)+1;C.cs=(C.cs||0)+1;ps.cs=(ps.cs||0)+1;bump('tor',P.pos==='GOL'?1.5:.9);bump('fama',.4*famaW(compDe(G.clube)))}if(P.pos==='GOL'&&def)bump('tor',Math.min(def,6)*.25+np*2);
       bump('moral',(nota-6.5)*1.5);bump('tor',((nota-6.5)*1.2+g*1.5)*E.t);bump('tec',(nota-6.5)*.8);bump('fama',(g*.8+a*.3+(nota>=8?.5:0))*famaW(compDe(G.clube))*E.f);
-      if(P.ida<=23&&nota>=8.5){const v=P.pot;P.pot=Math.max(v,Math.min(96,(P.pot0||P.pot)+16,P.pot+.25));T.dpot=(T.dpot||0)+P.pot-v}
+      if(P.ida<=23&&nota>=8.5){const v=P.pot;P.pot=Math.max(v,Math.min(96,(P.pot0||P.pot)+18,P.pot+.25));T.dpot=(T.dpot||0)+P.pot-v;T.dpA=(T.dpA||0)+P.pot-v}
       if(C.j===1)conq('estreia');if(g&&C.g===g)conq('gol1');if(g>=3){conq('hat');C.hat++;notic(8,`${P.cam} faz três contra o ${cl(adv).n}`,`Hat-trick ${casa?'em casa':'fora de casa'}, nota ${f1(nota)}.`)}
       if(g&&P.lesG){conq('volta');P.lesG=0}if(P.ida>=38)conq('veterano');G.semJ=0}
     else{G.semJ++;bump('moral',es.r==='fora'?-1.5:-.5)}
@@ -210,12 +210,17 @@ function selSemana(pops){const G=S.g;if(!G.sel.conv||!SEL_W.includes(G.sem))retu
 /* ---------- evolução ---------- */
 const TAXA={16:.55,17:.5,18:.45,19:.4,20:.36,21:.32,22:.28,23:.24,24:.2,25:.16,26:.12,27:.08,28:.06,29:.04};
 const DECL={30:.6,31:1,32:1.5,33:2,34:2.6,35:3.2,36:3.8,37:4.5,38:5,39:5.5};
+/* quanto o esforço da semana mexe no teto (sem sorteio; a tela usa para explicar). Depois dos 21, 60% */
+function potEsf(jogou){const G=S.g,P=S.p,A=G.acts,L=[];const ad=(t,v)=>{if(v)L.push([t,v])};
+  ad(G.treino==='leve'?'treino leve':'treino',G.treino==='leve'?-.02:.02);ad('academia',A.academia?.025:0);ad('treino extra',A.extra?.035:0);
+  if(jogou)ad(jogou==='tit'?'jogar de titular':'entrar no jogo',jogou==='tit'?.025:jogou==='res'?.01:0);ad('festa',A.festa?-.04:0);ad('balada',A.balada?-.04:0);ad('cansaço',P.en<25?-.03:0);ad('moral baixa',P.moral<30?-.02:0);
+  const f=P.ida<=21?1:P.ida<=23?.6:0;L.forEach(x=>x[1]*=f);return {t:L.reduce((s,x)=>s+x[1],0),L,f}}
 function cresce(jogou){const G=S.g,P=S.p,A=G.acts;let m=1+(ESTJ[P.est].tr===G.treino?.12:0)+(A.academia?.12:0)+(A.extra?.2:0)+(jogou==='tit'?.2:jogou==='res'?.06:-.08);
   if(temClube()){const k=compDe(G.clube);m+=ehBR(k)?{A:.12,B:.05,C:-.03,D:-.08}[k]:.15}else m-=.25;
   if(G.tec&&G.tec.est==='base'&&P.ida<=21)m+=.08;if(P.en<25)m-=.2;if(P.moral<30)m-=.12;if(G.treino==='leve')m*=.35;m=clamp(m,.2,1.9);
-  /* até os 21 anos o teto também se constrói: treino, academia, treino extra e minutos sobem o potencial; treino leve, festa, cansaço e moral baixa derrubam */
-  if(P.ida<=21){if(P.pot0==null)P.pot0=P.pot;const d=(G.treino!=='leve'?.01:-.012)+(A.academia?.012:0)+(A.extra?.015:0)+(jogou==='tit'?.015:jogou==='res'?.005:0)-(A.festa?.025:0)-(A.balada?.025:0)-(P.en<25?.02:0)-(P.moral<30?.012:0);
-    const v=P.pot;P.pot=clamp(P.pot+d,Math.min(v,Math.max(P.xf,P.pot0-8)),Math.max(v,Math.min(96,P.pot0+10)));G.temp.dpot=(G.temp.dpot||0)+P.pot-v}
+  /* até os 23 anos o teto também se constrói (potEsf): treino, academia, treino extra e minutos sobem o potencial; treino leve, festa, cansaço e moral baixa derrubam */
+  if(P.ida<=23){if(P.pot0==null)P.pot0=P.pot;const d=potEsf(jogou).t;
+    const v=P.pot;P.pot=clamp(P.pot+d,Math.min(v,Math.max(P.xf,P.pot0-8)),Math.max(v,Math.min(96,P.pot0+14)));G.temp.dpot=(G.temp.dpot||0)+P.pot-v;G.temp.dpE=(G.temp.dpE||0)+P.pot-v}
   if(P.ida<=29){const gap=Math.max(0,P.pot-P.xf);P.xf+=gap*TAXA[P.ida]*m/SEMS}
   else{const d=DECL[Math.min(39,P.ida)]||5.5;P.xf-=d/SEMS*(A.academia?.7:1)*(G.treino==='fis'?.85:1)*(P.forma<40?1.2:1)*(P.est==='fis'?.85:1);if(P.pot>P.xf)P.pot=P.xf}
   P.xf=clamp(P.xf,30,97)}
@@ -298,8 +303,8 @@ function fimTemporada(){const G=S.g,P=S.p,me=G.clube,c=meu(),T=G.temp;
   if(ps.temps>=10&&!ps.base)conq('bandeira');if(T.j>=20&&!T.am&&!T.vm)conq('limpo');
   /* teto da temporada (até os 21): boa temporada em campo também conta; a mensagem só diz a direção */
   /* desempenho: até os 23 anos, temporada boa sobe o teto (7,2: +1; 7,6: +2; 8,0: +3; depois dos 21, 60%), até pot0+16 */
-  if(P.ida<=23&&!G.base&&T.j>=15&&res.nota>=7.2){const v=P.pot,b=(res.nota>=8?3:res.nota>=7.6?2:1)*(P.ida<=21?1:.6);P.pot=Math.max(v,Math.min(96,(P.pot0||P.pot)+16,P.pot+b));T.dpot=(T.dpot||0)+P.pot-v}
-  if(P.ida<=23){const d=T.dpot||0;res.pot=d>=1?'A comissão técnica vê você indo mais longe: o esforço e as atuações da temporada subiram o seu teto.':d<=-.5?'Os olheiros notaram o descuido: a temporada custou parte do seu teto.':d>0?'O seu teto subiu um pouco com o esforço da temporada.':'O seu teto ficou onde estava.'}
+  if(P.ida<=23&&!G.base&&T.j>=15&&res.nota>=7.2){const v=P.pot,b=(res.nota>=8?3:res.nota>=7.6?2:1)*(P.ida<=21?1:.6);P.pot=Math.max(v,Math.min(96,(P.pot0||P.pot)+18,P.pot+b));T.dpot=(T.dpot||0)+P.pot-v;T.dpA=(T.dpA||0)+P.pot-v}
+  if(P.ida<=23){const d=T.dpot||0;res.pot=d>=1?`A comissão técnica vê você indo mais longe: o teto subiu ${f1(d)} na temporada (esforço ${f1(T.dpE||0)}, atuações ${f1(T.dpA||0)}).`:d<=-.5?'Os olheiros notaram o descuido: a temporada custou parte do seu teto.':d>0?'O seu teto subiu um pouco com o esforço da temporada.':'O seu teto ficou onde estava.'}
   G.hist.push(res);P.ida++;
   /* contrato, empréstimo e base */
   const fimMsgs=[];
