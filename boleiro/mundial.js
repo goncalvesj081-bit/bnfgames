@@ -66,7 +66,7 @@ function mundSemana(pops){const G=S.g,M=G.mund;if(!M||M.ano!==G.ano||M.camp!=nul
   K.f++;K.ties=[];for(let i=0;i<nx.length;i+=2)K.ties.push({h:nx[i],a:nx[i+1]})}
 /* título: conta na carreira (mesma via dos torneios: G.temp.titB) */
 function mundFim(n,ano,camp,eu,lv){const G=S.g,P=S.p,me=G.clube,c=cl(camp);G.mundH=(G.mundH||[]).concat({n,ano,camp:c.n,lv:eu&&!G.base?lv:'',cl:eu&&!G.base?meu().n:''});
-  if(camp===me&&!G.base){const tt=`${n} ${ano}`;G.tits.push(tt);passAt().tit.push(tt);G.temp.titB=(G.temp.titB||[]).concat(tt);conq('tit1');conq('mundial');
+  if(camp===me&&!G.base){const tt=`${n} ${ano}`;G.tits.push(tt);passAt().tit.push(tt);G.temp.titB=(G.temp.titB||[]).concat(tt);conq('tit1');conq('mundcl');
     bump('fama',(n===MUN_N?14:10)*famaW('A'));bump('tor',14);bump('moral',12);notic(10,`${meu().n} é campeão do mundo!`,`${P.cam} conquista o ${n}.`);
     G.pop.push({k:'info',t:'Campeão do mundo!',txt:`O ${meu().n} vence a final e conquista o ${n}. A cidade para; o seu nome fica para sempre na história do clube.`,e:'Título mundial · fama, torcida e moral lá em cima.'})}
   else notic(eu?7:4,`${c.n} conquista o ${n}`,eu&&lv==='vice'?`O ${meu().n} fica com o vice.`:'Título mundial.')}

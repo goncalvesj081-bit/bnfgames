@@ -203,15 +203,7 @@ function selConvoca(){const G=S.g,P=S.p;if(!SEL_W.includes(G.sem+1)||P.les>2){G.
     notic(n===3?9:5,`${P.cam} é convocado para a ${t}`,n===3?'Primeira lista com o nome dele, para alegria da torcida.':'Mais um garoto revelado no Brasil chamado para a base.')}}
 function selSemana(pops){const G=S.g;if(!G.sel.conv||!SEL_W.includes(G.sem))return;const n=G.sel.convT,ops=shuffle(SELS.map((s,i)=>i)).slice(0,2);
   ops.forEach((i,k)=>{const h=k===0?'BRA':'s'+i,a=k===0?'s'+i:'BRA';meuJogo({tipo:'sel',h,a,rot:(n===3?'Seleção':'Seleção '+(n===2?'sub-20':'sub-17'))+' · '+(n===3&&chance(.5)?'Eliminatórias':'amistoso')},pops)});G.sel.conv=0}
-/* Copa do Mundo (anos pares de 4 em 4: 2030, 2034...) e Mundial sub-20 (anos ímpares), formato simplificado */
-function torneioSel(sub){const G=S.g,P=S.p;G.sel.convT=sub?2:3;const pops=[];const fortes=SELS.map((s,i)=>i).sort((a,b)=>SELS[b][1]-SELS[a][1]);
-  const grupo=shuffle(fortes.slice(8)).slice(0,2).concat([pick(fortes.slice(0,10))]);let pts=0,sg=0,fase='Fase de grupos',camp=0;
-  grupo.forEach((i,k)=>{const r=meuJogo({tipo:'sel',h:'BRA',a:'s'+i,rot:(sub?'Mundial sub-20':'Copa do Mundo')+` · ${k+1}º jogo do grupo`,neu:1},pops);pts+=r.gh>r.ga?3:r.gh===r.ga?1:0;sg+=r.gh-r.ga});
-  if(pts>=5||(pts>=4&&sg>=0)||(pts>=3&&sg>0)){const ko=['Oitavas de final','Quartas de final','Semifinal','Final'];let vivo=1;const usados=new Set(grupo);
-    for(let k=0;k<4&&vivo;k++){const pool=fortes.slice(0,k<2?16:8).filter(i=>!usados.has(i)),i=pick(pool);usados.add(i);fase=ko[k];const r=meuJogo({tipo:'sel',h:'BRA',a:'s'+i,rot:(sub?'Mundial sub-20':'Copa do Mundo')+' · '+ko[k],neu:1,ko:1},pops);if(r.w!=='BRA')vivo=0;else if(k===3)camp=1}}
-  const nome=(sub?'Mundial sub-20 ':'Copa do Mundo ')+G.ano;G.sel.cps.push({n:nome,f:camp?'Campeão':fase,sub:sub?1:0});
-  if(camp){G.tits.push(nome);if(sub)conq('sub20');else{conq('mundial');G.sel.titM++}bump('fama',sub?8:25);bump('moral',20);notic(10,sub?`Brasil campeão do Mundial sub-20 com ${P.cam}`:`O Brasil é campeão do mundo! ${P.cam} na história`,'Festa no país inteiro.')}
-  else bump('fama',sub?1:4);G.sel.convT=0;return {pops,nome,f:camp?'Campeão':fase}}
+/* Copa do Mundo e Mundial sub-20: selecao.js (wcRun) */
 
 /* ---------- evolução ---------- */
 const TAXA={16:.55,17:.5,18:.45,19:.4,20:.36,21:.32,22:.28,23:.24,24:.2,25:.16,26:.12,27:.08,28:.06,29:.04};
@@ -292,8 +284,8 @@ function fimTemporada(){const G=S.g,P=S.p,me=G.clube,c=meu(),T=G.temp;
   premios(res);
   if(T.titB)res.tit=res.tit.concat(T.titB);if(T.premB)res.prem=res.prem.concat(T.premB);
   /* seleção: Copa do Mundo e Mundial sub-20 */
-  const extra=[];if(G.ano%4===2&&G.sel.ult===3&&P.les<4){const r=torneioSel(0);extra.push(...r.pops);res.cps=r.nome+': '+r.f}
-  else if(G.ano%2===1&&P.ida<=20&&G.sel.ult===2&&P.les<4){const r=torneioSel(1);extra.push(...r.pops);res.cps=r.nome+': '+r.f}
+  const extra=[];if(G.ano%4===2){const eu=G.sel.ult===3&&P.les<4,r=wcRun(0,eu);extra.push(...r.pops);res.cps=r.nome+': '+(eu?r.f:`campeão ${r.camp}; o Brasil (sem você) parou em: ${r.f.toLowerCase()}`)}
+  else if(G.ano%2===1){const eu=P.ida<=20&&G.sel.ult===2&&P.les<4,r=wcRun(1,eu);extra.push(...r.pops);if(eu)res.cps=r.nome+': '+r.f}
   /* acesso e rebaixamento no mundo todo */
   promoveTudo();
   /* passagem e histórico */
