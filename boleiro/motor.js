@@ -15,7 +15,7 @@ const famaW=k=>DIVS[k]?DIVS[k].fama:LIGAS[k].fama;
 const extIx=id=>Math.floor((id-1000)/100)*12+(id-1000)%100;
 function cl(id){if(id==null)return null;if(id==='BRA')return {id:'BRA',n:'Brasil',sg:'BRA',c1:'#FFDF00',c2:'#009C3B',f:BRA_F};
   if(typeof id==='string'&&id[0]==='s'){const x=SELS[+id.slice(1)],h=hashS(x[0]);return {id,n:x[0],sg:x[0].replace(/[^A-Za-zÀ-ú]/g,'').slice(0,3).toUpperCase(),c1:`hsl(${h%360},55%,40%)`,c2:'#FFFFFF',f:x[1],sel:1}}
-  return id>=1000?S.g.ext[extIx(id)]:S.g.clubs[id]}
+  return id>=2000?LIBC[id-2000]:id>=1000?S.g.ext[extIx(id)]:S.g.clubs[id]}
 const meu=()=>cl(S.g.clube);
 const compDe=id=>cl(id).div;
 const ligaMe=()=>temClube()?S.g.lgs[compDe(S.g.clube)]:null;
