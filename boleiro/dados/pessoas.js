@@ -55,6 +55,7 @@ const MARCAS=[
 /* conquistas (ids nunca mudam) */
 const CONQ={
   lib:['Campeão da América','Venceu a Copa Libertadores.'],
+  sula:['Campeão da Sul-Americana','Venceu a Copa Sul-Americana.'],
   estreia:['Estreia','Jogou a primeira partida como profissional.'],
   gol1:['Primeiro gol','Marcou o primeiro gol como profissional.'],
   hat:['Hat-trick','Três gols no mesmo jogo.'],

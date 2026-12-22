@@ -31,6 +31,7 @@ while(temps<N&&guard++<20000){let s=await st();
   if(s.pop){if(shots<6&&s.ch==null){await shot('aviso-'+s.pop+'-'+shots);shots++}
     if(s.pop==='ev'&&s.ch==null){await txt('evento');const iv=await p.$$eval('[data-a=evInv]:not([disabled])',a=>a.map(x=>x.dataset.v));if(iv.length&&R()<.6)await A('evInv',iv[0]);
       const v=await p.evaluate(m=>{const b=m==='ruim'?document.querySelector('[data-a=evC]:not([data-ok])'):document.querySelector('[data-a=evC][data-ok]');const all=[...document.querySelectorAll('[data-a=evC]')];return (b||all[0]).dataset.v},MODO);await A('evC',v);await txt('evento-res');continue}
+    if(s.pop==='lance'){await txt('lance');const n=await p.$$eval('[data-a=lanC]',a=>a.length);await A('lanC',String(Math.floor(R()*n)));continue}
     if(s.pop==='entrev'){if(s.ch==null){await txt('coletiva');await A('entC',MODO==='ruim'?1:0)}else await A('entN');continue}
     await txt('aviso-'+s.pop);await A('popOk');continue}
   /* semana: treino, agenda, propostas, renovação, empresário */

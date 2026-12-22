@@ -24,8 +24,9 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.4.0',SAVE_VERSION=2,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
+const VERSION='1.5.0',SAVE_VERSION=2,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
 const CHANGELOG=[
+  {v:'1.5.0',d:'22/12/2026',t:'Sul-Americana e lances decisivos',i:['Copa Sul-Americana com 32 clubes reais: seis brasileiros e 26 de nove países da América do Sul.','Quem vai para onde: Libertadores do 1º ao 6º da Série A, mais o campeão da Copa do Brasil (se ele já estiver entre os seis, entra o 7º); Sul-Americana com os seis seguintes. A tabela da Série A mostra as zonas com legenda, e o Painel diz para onde você vai hoje.','Lances decisivos: em finais, mata-matas, copas continentais, clássicos e, às vezes, num jogo comum, você escolhe o que fazer num lance (pênalti, cara a cara, falta, provocação, coxa repuxando, pênalti contra no gol, último lance na defesa).','A chance de dar certo depende das suas valências, da força e da moral; ver os vídeos do adversário ajuda o goleiro e a fisioterapia diminui o risco de lesão. A opção segura rende pouco; a ousada rende muito ou cobra caro.']},
   {v:'1.4.0',d:'22/12/2026',t:'Copa Libertadores',i:['Libertadores com 32 clubes reais: sete brasileiros (os seis primeiros da Série A e o campeão da Copa do Brasil) e 25 de Argentina, Uruguai, Chile, Colômbia, Paraguai, Equador, Peru e Bolívia.','Oito grupos de quatro em ida e volta, mata-mata em ida e volta com pênaltis no empate do agregado e final única em campo neutro (formato simplificado).','Tabela e chaves na aba Jogos, opção Libertadores; os jogos aparecem em Próximos jogos e o título conta na carreira.','O próximo jogo mostra "em casa" ou "fora de casa" ao lado do adversário.']},
   {v:'1.3.0',d:'22/12/2026',t:'Clubes do exterior reais',i:['Inglaterra, Espanha, Itália, Portugal e Arábia Saudita agora têm clubes com nomes reais, como Real Madrid, Liverpool, Juventus, Benfica e Al-Hilal. Escudo genérico, só com as cores; força e elencos são do jogo.','Saves antigos trocam os nomes automaticamente, inclusive nas passagens da carreira.']},
   {v:'1.2.0',d:'21/12/2026',t:'Valências separadas',i:['O treino da semana mostra quatro valências: técnica, físico, tático e finalização (reflexos, no goleiro), cada uma com barra e quanto subiu na temporada.','O foco do treino puxa a valência treinada para cima e as outras recuam um pouco; treino extra, academia e o seu estilo aceleram.','Cada valência pesa no jogo: finalização nos gols, técnica nas assistências, físico em lesões e forma, tático na confiança do técnico, e a da sua posição na nota.']},
@@ -49,7 +50,6 @@ const CHANGELOG=[
     'Eventos com escolha e consequência semanas depois: festa na véspera, polêmica nas redes, lesão, briga no treino, mudança de posição, patrocínio e seleção (base e principal, com Copa do Mundo).',
     'Envelhecimento com pico entre 27 e 30 anos, aposentadoria a partir dos 33 (obrigatória aos 40), despedida, legado e galeria de carreiras.']}];
 const ROADMAP=[
-  {t:'Sul-Americana',d:'A segunda copa do continente, para quem fica entre o 7º e o 12º.'},
   {t:'Vida depois da bola',d:'Virar técnico, comentarista ou dirigente depois de pendurar as chuteiras.'},
   {t:'Família',d:'Casamento, filhos e a escolha entre a carreira e quem fica em casa.'},
   {t:'Jogo decisivo',d:'Pênalti na final e lances em que você decide na hora.'}];
@@ -65,7 +65,7 @@ function migrate(s){if(!s)return s;s.sv=s.sv||1;
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 /* acertos que precisam do jogo carregado */
-function postLoad(){if(!S||!S.g)return;const G=S.g;if(S.p&&!S.p.va)vaIni(S.p);if(!G.lib&&G.lgs&&G.sem<LIB_GW[0])libNova();
+function postLoad(){if(!S||!S.g)return;const G=S.g;if(S.p&&!S.p.va)vaIni(S.p);if(G.lgs&&G.sem<LIB_GW[0])CK.forEach(k=>{if(!G[k])contNova(k)});
   /* 1.3.0: clubes estrangeiros com nome real; saves antigos trocam nome, sigla e cores pelo id */
   const ex=c=>{const e=c&&c.id>=1000&&EXTC.find(x=>x.id===c.id);if(e){c.n=e.n;c.sg=e.sg;c.c1=e.c1;c.c2=e.c2}};(G.ext||[]).forEach(ex);(G.pass||[]).forEach(ex);if(!G.agenda)agendaNova();if(!G.dia)G.dia=[]}
 function hallGet(){try{return JSON.parse(store.get(HALL_KEY)||'[]')}catch(e){return []}}

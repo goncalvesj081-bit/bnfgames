@@ -15,7 +15,7 @@ const famaW=k=>DIVS[k]?DIVS[k].fama:LIGAS[k].fama;
 const extIx=id=>Math.floor((id-1000)/100)*12+(id-1000)%100;
 function cl(id){if(id==null)return null;if(id==='BRA')return {id:'BRA',n:'Brasil',sg:'BRA',c1:'#FFDF00',c2:'#009C3B',f:BRA_F};
   if(typeof id==='string'&&id[0]==='s'){const x=SELS[+id.slice(1)],h=hashS(x[0]);return {id,n:x[0],sg:x[0].replace(/[^A-Za-zÀ-ú]/g,'').slice(0,3).toUpperCase(),c1:`hsl(${h%360},55%,40%)`,c2:'#FFFFFF',f:x[1],sel:1}}
-  return id>=2000?LIBC[id-2000]:id>=1000?S.g.ext[extIx(id)]:S.g.clubs[id]}
+  return id>=2000?contCl(id):id>=1000?S.g.ext[extIx(id)]:S.g.clubs[id]}
 const meu=()=>cl(S.g.clube);
 const compDe=id=>cl(id).div;
 const ligaMe=()=>temClube()?S.g.lgs[compDe(S.g.clube)]:null;
@@ -130,11 +130,12 @@ const capitao=()=>S.g.cap?null:S.g.time.find(t=>t.cap);
 /* ---------- o jogo ---------- */
 const LCH=['chutou cruzado e parou no goleiro','acertou a trave','cabeceou por cima','perdeu cara a cara','bateu colocado e a bola raspou a trave'];
 function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,casa=cmp.h===me,adv=casa?cmp.a:cmp.h,o=P.xf,E=ESTJ[P.est];
-  const es=escala(cmp);let on=null;
+  const es=escala(cmp),LZ=lanceDo(cmp,es);let on=null;
   if(es.r==='tit')on=[0,chance(.22)?RI(60,86):90];else if(es.r==='res'&&chance(cmp.tipo==='sel'?.55:.6)){const e=RI(46,82);on=[e,90]}
+  if(LZ)on=[on?on[0]:0,90];
   const fr=on?(on[1]-on[0])/90:0,f0=forcaDe(me,cmp.tipo);let fMe=f0;const fOp=forcaDe(adv,cmp.tipo);
   if(on)fMe+=clamp((o-f0)*.08,-3,4)*fr*(P.forma<50?.6:1);
-  const [x,y]=placarBase(casa?fMe:fOp,casa?fOp:fMe,cmp.neu),nos=casa?x:y,eles=casa?y:x;
+  let [x,y]=placarBase(casa?fMe:fOp,casa?fOp:fMe,cmp.neu),nos=casa?x:y,eles=casa?y:x;
   const inOn=m=>on&&m>=on[0]&&m<=on[1];
   const mins=n=>Array.from({length:n},()=>RI(1,93)).sort((a,b)=>a-b);
   const mult=clamp(1+(o-f0)*.035,.5,2.2)*(P.forma<45?.8:1),pg=SHG[P.pos]*mult*E.g*(1+vaO('fin')*.015),pa=SHA[P.pos]*mult*E.a*(1+vaO('tec')*.015);
@@ -146,6 +147,9 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
       if(inOn(m)&&chance(pa)){a++;lc.push({m,tp:'ass',t:`Gol de ${scn}, com assistência sua.`})}else lc.push({m,tp:'golN',t:`Gol de ${scn}.`})}});
   mins(eles).forEach(m=>{if(inOn(m))gcOn++;lc.push({m,tp:'golC',t:`Gol do ${cl(adv).n}: ${nomeAdv()}.`})});
   let am=0,vm=0,def=0,np=0;
+  /* lance decisivo escolhido pelo jogador (lances.js) */
+  let LR=null;if(LZ){LR=lanceRes(LZ,on);nos+=LR.dn;eles+=LR.de;g+=LR.g;a+=LR.a;gcOn+=LR.de;def+=LR.def;if(LR.dn>LR.g)lc.push({m:LR.m,tp:'golN',t:'Gol do seu time.'});if(LR.de)lc.push({m:LR.m+1,tp:'golC',t:`Gol do ${cl(adv).n}.`});lc.push(...LR.lc);if(casa){x=nos;y=eles}else{x=eles;y=nos}
+    if(LR.am)am=1;if(LR.vm){vm=1;on[1]=LR.m}else if(LR.sai)on[1]=LR.sai}
   if(on){const cm=E.c*(['ZAG','VOL'].includes(P.pos)?1.4:1);if(chance(.1*cm)){am=1;lc.push({m:RI(on[0]+1,on[1]),tp:'card',t:'Cartão amarelo para você.'})}
     if(chance(.011*cm)){vm=1;const m=RI(Math.max(on[0]+5,20),on[1]);on[1]=m;lc.push({m,tp:'red',t:'Cartão vermelho! Você está fora do jogo.'})}
     if(P.pos==='GOL'){def=Math.round(poisson(clamp(1.7+(fOp-fMe)*.06,.4,4))*fr);if(def>=3)lc.push({m:RI(on[0]+1,on[1]),tp:'def',t:`Grande defesa sua num chute de ${nomeAdv()}.`});if(chance(.03*fr)){np=1;lc.push({m:RI(on[0]+1,on[1]),tp:'def',t:'Pênalti para o adversário... e você defende!'})}}
@@ -153,7 +157,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
     if(on[0]>0)lc.push({m:on[0],tp:'sub',t:'Você entra em campo.'});else if(on[1]<90&&!vm)lc.push({m:on[1],tp:'sub',t:'Você é substituído.'})}
   lc.sort((p,q)=>p.m-q.m);
   const rs=nos>eles?'v':nos<eles?'d':'e';let nota=null;
-  if(on){let n=6.1+g*1+a*.6+(rs==='v'?.35:rs==='d'?-.35:0)+(o-f0)*.025+(P.forma-70)*.01+vaO(VA_POS[P.pos])*.03+R(-.7,.7)-am*.2-vm*1.3;
+  if(on){let n=6.1+g*1+a*.6+(rs==='v'?.35:rs==='d'?-.35:0)+(o-f0)*.025+(P.forma-70)*.01+vaO(VA_POS[P.pos])*.03+(LR?LR.nota:0)+R(-.7,.7)-am*.2-vm*1.3;
     if(P.pos==='GOL'){n+=def*.22+np*.8-gcOn*.35+(eles===0&&fr>.9?.7:0)}else if(['ZAG','LAT'].includes(P.pos)){n+=(eles===0&&fr>.9?.4:0)-gcOn*.18}
     if(on[1]-on[0]<25)n=6+(n-6)*.6;nota=Math.round(clamp(n,3,10)*10)/10}
   /* pênaltis no mata-mata */
@@ -176,12 +180,12 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
     bump('moral',rs==='v'?2:rs==='d'?-2:0);bump('ves',rs==='v'?.4:0);bump('tor',rs==='v'?.4:rs==='d'?-.4:0)}
   if(on){P.forma=clamp(P.forma-fr*7*(P.est==='fis'?.75:1),0,100);P.en=clamp(P.en-fr*12,0,100);
     if(cmp.tipo!=='sub20'){if(am){T.am++;C.am++;if(cmp.tipo!=='sel'){P.amar++;if(P.amar>=3){P.amar=0;P.susp=1;lc.push({m:91,tp:'card',t:'Terceiro amarelo: você cumpre suspensão no próximo jogo.'})}}}if(vm){T.vm++;C.vm++;if(cmp.tipo!=='sel')P.susp=chance(.3)?2:1}}}
-  const pop={k:'jogo',tipo:cmp.tipo,rot:cmp.rot,h:cmp.h,a:cmp.a,gh:x,gh2:y,casa,es:es.r,mot:es.mot||'',on:on?[on[0],on[1]]:null,g,as:a,nota,def,lc,pen,res:rs,sem:G.sem};
+  const pop={k:'jogo',tipo:cmp.tipo,rot:cmp.rot,h:cmp.h,a:cmp.a,gh:x,gh2:y,casa,es:es.r,mot:es.mot||'',on:on?[on[0],on[1]]:null,g,as:a,nota,def,lc,pen,res:rs,sem:G.sem,dec:LR?LR.dec:null};
   if(cmp.tipo!=='sel'&&cmp.tipo!=='sub20')G.jogos.push({sem:G.sem,rot:cmp.rot,adv,casa,nos,eles,es:es.r,on:!!on,g,a,nota,pen:pen?(pen.pas?1:0):null,cl:G.clube});
   if(cmp.tipo==='sub20'){G.jogosB=G.jogosB||[];G.jogosB.push(Object.assign({sem:G.sem,rot:cmp.rot,adv,casa,nos,eles,es:es.r,on:!!on,g,a,nota,pen:pen?(pen.pas?1:0):null,cl:G.clube},{b:1}))}
   pops.push(pop);
   /* lesão */
-  if(on){const pl=(.017+(P.forma<50?.025:0)+(P.en<30?.025:0)+Math.max(0,P.ida-30)*.004)*E.l*(1-clamp(vaO('fis'),-10,10)*.02)*(G.acts.fisio?.7:1)*(G.treino==='leve'?.8:1)*fr;if(chance(pl))lesao(pops)}
+  if(LR&&LR.les)lesao(pops);else if(on){const pl=(.017+(P.forma<50?.025:0)+(P.en<30?.025:0)+Math.max(0,P.ida-30)*.004)*E.l*(1-clamp(vaO('fis'),-10,10)*.02)*(G.acts.fisio?.7:1)*(G.treino==='leve'?.8:1)*fr;if(chance(pl))lesao(pops)}
   return {gh:x,ga:y,w,pen}}
 
 /* ---------- lesão ---------- */

@@ -23,6 +23,11 @@ for(const fase of ['base','pro','vet']){
     EVT.forEach(e=>{if(e.peso>0&&e.cond&&!e.cond(S.g,S.p))return;[0,1].forEach(hv=>{reset();const G=S.g;let d;try{d=dEv(e.id)}catch(x){bad.push('mk '+e.id+' ERR '+x.message);return}
       ['ok','risco','grave','paga','golpe','bom','cont','viol','dono'].forEach(k=>{if(k in d)d[k]=hv});if(e.id==='lesao')d.sv=hv?3:2;
       const n=e.o(d).length;for(let i=0;i<n;i++){reset();S.g.h=99;S.g.pop=[{k:'ev',id:e.id,d:JSON.parse(JSON.stringify(d)),inv:{},ch:null}];chk('ev '+e.id);(e.inv||[]).forEach(q=>run('inv '+e.id,()=>evInv(q.k)));chk('ev-inv '+e.id);run('ev '+e.id+i,()=>evChoose(i));chk('ev-res '+e.id+':'+i)}})});
+    /* lances decisivos: todas as opções de todos os lances, várias vezes (o resultado é sorteado) */
+    if(fase!=='base'){const adv=G.clubs.find(c=>c.id!==G.clube&&c.div==='A').id;LANCES.forEach(D=>D.o.forEach((o,i)=>{for(let r=0;r<6;r++){reset();const G=S.g,P=S.p;P.pos=D.pos('GOL')&&!D.pos('ATA')?'GOL':'ATA';G.acts.video=r%2;
+      G.lance={ano:G.ano,sem:G.sem,abs:G.abs,adv,advN:cl(adv).n,rot:'Série A · 5ª rodada',imp:r%3?1:2,k:D.k,cob:'Fulano',rival:'Beltrano',dica:r%2?'direito':null,ch:null};G.pop=[{k:'lance'}];chk('lance '+D.k);
+      run('lance '+D.k+i,()=>lanceChoose(i));run('lance-jogo '+D.k+i,()=>{const ps=[];meuJogo({tipo:'liga',k:'A',h:G.clube,a:adv,rot:'Série A · 5ª rodada'},ps);G.pop=ps.concat(G.pop)});
+      while(S.g.pop.length){chk('lance-res '+D.k+i);S.g.pop.shift()}}}))}
     /* coletiva */
     ENTREV.forEach(q=>{for(let i=0;i<q.o.length;i++){reset();S.g.pop=[{k:'entrev',qs:[{id:q.id,rep:'Repórter'}],i:0,ch:null,r:''}];chk('ent '+q.id);run('ent '+q.id,()=>entChoose(i));chk('ent-res '+q.id+':'+i)}});
     /* consequências futuras */
