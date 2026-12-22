@@ -209,8 +209,9 @@ Simulador da carreira de um jogador de futebol, no molde do Diretoria: criação
 (nome, posição, estilo, estado), peneira aos 16 anos num clube real, base (sub-20), profissional,
 exterior, seleção e aposentadoria (opcional a partir dos 33, obrigatória aos 40), com despedida em
 cartões e galeria de carreiras. Clubes brasileiros reais (cópia própria em `boleiro/dados/clubes.js`,
-não carrega o arquivo do Diretoria), escudo genérico só com as cores. Pessoas, empresas, marcas,
-jornais e clubes estrangeiros são fictícios. Toda decisão é por botão ou alternativa; a única
+não carrega o arquivo do Diretoria) e clubes estrangeiros reais (pedido do usuário; o `postLoad` troca
+os nomes antigos pelo id), sempre com escudo genérico só com as cores. Pessoas, empresas, marcas e
+jornais são fictícios. Toda decisão é por botão ou alternativa; a única
 exceção, pedida pelo usuário, é o nome do jogador (primeiro nome, sobrenome e nome na camisa podem ser
 digitados em `vSetup`, limpos por `limpaNome`; os botões continuam como sugestão).
 
@@ -218,7 +219,7 @@ digitados em `vSetup`, limpos por `limpaNome`; os botões continuam como sugest�
 | --- | --- |
 | `boleiro/estilo.css` | Todo o CSS (base visual do Diretoria em azul-marinho) e a despedida (`.adeus`, `.ad-*`) |
 | `boleiro/base.js` | Utilidades (`R`, `RI`, `pick`, `hashS`, `sord`, `pl`, `mi`), `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY='boleiro_v1'`, `SAVE_VERSION`, `migrate`, `postLoad`), galeria (`HALL_KEY`, fora do save), som, nomes, `escudo()`, `camisa()` |
-| `boleiro/dados/clubes.js` | `CLUBES` (os 160 de 2027), `DIVS` (salário, nível, `sobe`/`cai`, fama, grupos da D), `DORD`, `UFGEO`, `UFN`, `PORTE`, `RIVAIS`, ligas estrangeiras fictícias (`LIGAS`, `LORD`, `EXTC` com id 1000+), seleções (`SELS`) |
+| `boleiro/dados/clubes.js` | `CLUBES` (os 160 de 2027), `DIVS` (salário, nível, `sobe`/`cai`, fama, grupos da D), `DORD`, `UFGEO`, `UFN`, `PORTE`, `RIVAIS`, ligas estrangeiras com clubes reais (`LIGAS`, `LORD`, `EXTC` com id 1000+ e sigla no 5º campo), seleções (`SELS`) |
 | `boleiro/dados/pessoas.js` | Posições (`POS`, `POSK`, `VAGAS`, `VIZ`), estilos do jogador (`ESTJ`), treinos (`TREINO`), estilos de técnico (`TECEST`), culturas de clube (`CULT`), jornais (`JORNL`, `GAZETA`), marcas (`MARCAS`), conquistas (`CONQ`) e prêmios (`PREM`) |
 | `boleiro/dados/agenda.js` | Peneira (`QP`), agenda fixa (`ACOES`) e convites (`AGP`: `k`, `t`, `d`, `h` horas, `en` energia, `cond`, `uma`, `run`), `agendaNova()` (três convites por semana), `acao(k)` (resultado em `G.agR`), coletiva (`ENTREV`, opção 0 é a melhor; `entrevista`, `entChoose`, `entNext`) |
 | `boleiro/dados/eventos.js` | `EVT` (eventos de escolha com fato escondido: `mk`, `t`, `txt`, `inv`, `o`, `ok`; `peso:0` só dispara pelo motor: lesão, atraso, empréstimo, promoção), `eventoSemana`, `evInv`, `evChoose` e `FUT` (consequências atrasadas) |

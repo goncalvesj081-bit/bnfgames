@@ -28,7 +28,7 @@ function vSetup(){const st=UI.setup;
   const cls=st.uf?(st.outros?CLUBES.filter(c=>c.div===(st.dv||'A')):CLUBES.filter(c=>c.uf===st.uf).sort((a,b)=>DORD.indexOf(a.div)-DORD.indexOf(b.div)||b.f-a.f)):[];
     const step=(n,t,body,done)=>`<div class="memo"><div class="mh"><b>${n}. ${t}</b>${done?bd('ok','ok'):''}</div><div class="mb">${body}</div></div>`;
   return `<div style="max-width:680px;margin:0 auto;padding:24px 14px 60px">
-  <div class="ttl"><h1>Novo jogador</h1><span class="sub">Pessoas, jornais e empresas do jogo são fictícios.</span></div>
+  <div class="ttl"><h1>Novo jogador</h1><span class="sub">Clubes reais com escudo genérico. Pessoas, jornais e empresas do jogo são fictícios.</span></div>
   ${step(1,'Nome e número',`<label class="lbl">Primeiro nome</label><input class="input" data-in="pn" maxlength="16" value="${esc(st.pn||'')}" placeholder="Digite o seu nome ou escolha abaixo" autocomplete="off" autocapitalize="words" spellcheck="false">
     <div class="chips" style="margin-top:8px">${nomesPg(NOMES,st.pg).map(n=>`<button class="chip ${st.pn===n?'on':''}" data-a="spn" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip mais" data-a="spg">Outros ↻</button></div>
     <label class="lbl" style="margin-top:14px">Sobrenome</label><input class="input" data-in="sn" maxlength="18" value="${esc(st.sn||'')}" placeholder="Digite o sobrenome ou escolha abaixo" autocomplete="off" autocapitalize="words" spellcheck="false">
