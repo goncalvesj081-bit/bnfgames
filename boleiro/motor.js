@@ -138,13 +138,13 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
   let [x,y]=placarBase(casa?fMe:fOp,casa?fOp:fMe,cmp.neu),nos=casa?x:y,eles=casa?y:x;
   const inOn=m=>on&&m>=on[0]&&m<=on[1];
   const mins=n=>Array.from({length:n},()=>RI(1,93)).sort((a,b)=>a-b);
-  const mult=clamp(1+(o-f0)*.035,.5,2.2)*(P.forma<45?.8:1),pg=SHG[P.pos]*mult*E.g*(1+vaO('fin')*.015),pa=SHA[P.pos]*mult*E.a*(1+vaO('tec')*.015);
+  const mult=clamp(1+(o-f0)*.035,.5,2.2)*(P.forma<45?.8:1),pg=SHG[P.pos]*mult*E.g*(1+vaO('fin')*.015)*(cmp.tipo==='sel'||cmp.tipo==='sub20'?1:relMult()),pa=SHA[P.pos]*mult*E.a*(1+vaO('tec')*.015)*(cmp.tipo==='sel'||cmp.tipo==='sub20'?1:relMult());
   const comp=cmp.tipo==='sel'?null:G.time,nm=()=>cmp.tipo==='sel'||cmp.tipo==='sub20'?nomeP():(()=>{const w=comp.filter(t=>t.pos!=='GOL');let s=0;const ws=w.map(t=>s+=SHG[t.pos]+.01);const r=Math.random()*s;return w[ws.findIndex(v=>v>=r)]||w[0]})();
   const nomeAdv=()=>{const c=cl(adv);return c.sel||c.ext?nomeX():nomeP()};
   const lc=[];let g=0,a=0,gcOn=0;
-  mins(nos).forEach(m=>{if(inOn(m)&&chance(pg)){g++;const as=chance(.6)?nm():null;lc.push({m,tp:'gol',t:`GOL! ${P.cam} marca${as?` depois do passe de ${typeof as==='string'?as:as.n}`:''}.`})}
+  mins(nos).forEach(m=>{if(inOn(m)&&chance(pg)){g++;const as=chance(.6)?(comp?relPasse(nm):nm()):null;if(comp)relGol(as,'gol');lc.push({m,tp:'gol',t:`GOL! ${P.cam} marca${as?` depois do passe de ${typeof as==='string'?as:as.n}`:''}.`})}
     else{const sc=nm(),scn=typeof sc==='string'?sc:sc.n;if(typeof sc==='object'&&cmp.tipo==='liga')sc.gL++;
-      if(inOn(m)&&chance(pa)){a++;lc.push({m,tp:'ass',t:`Gol de ${scn}, com assistência sua.`})}else lc.push({m,tp:'golN',t:`Gol de ${scn}.`})}});
+      if(inOn(m)&&chance(pa)){a++;if(comp)relGol(sc,'ass');lc.push({m,tp:'ass',t:`Gol de ${scn}, com assistência sua.`})}else lc.push({m,tp:'golN',t:`Gol de ${scn}.`})}});
   mins(eles).forEach(m=>{if(inOn(m))gcOn++;lc.push({m,tp:'golC',t:`Gol do ${cl(adv).n}: ${nomeAdv()}.`})});
   let am=0,vm=0,def=0,np=0;
   /* lance decisivo escolhido pelo jogador (lances.js) */

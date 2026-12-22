@@ -26,7 +26,7 @@ const EVT=[
       :[{t:'Tratamento completo',run:d=>{S.p.les=d.sem;S.p.lesN=d.n;return {txt:`${d.sem} semanas fora, sem pressa.`,e:{moral:-2}}}},
         {t:'Infiltração e jogar no sacrifício',run:d=>{S.p.les=1;S.p.lesN=d.n;if(!d.ok)fut(RI(1,3),'piora',{});return {txt:'Uma semana de tratamento e você volta com o local anestesiado.',e:{tec:3,tor:2}}}}],
     ok:d=>d.ok?1:0},
-  {id:'briga',peso:2,cond:(G,P)=>temClube()&&!G.base&&G.time.length>0,mk:(G)=>{const t=pick(G.time);return {n:t.n,dono:t.cap||chance(.35)?1:0}},t:()=>'Briga no treino',
+  {id:'briga',peso:2,cond:(G,P)=>temClube()&&!G.base&&G.time.length>0,mk:(G)=>{const lo=G.time.filter(x=>relOf(x)<=40),t=lo.length&&chance(.7)?pick(lo):pick(G.time);return {n:t.n,id:t.id,dono:t.cap||relPers(t)==='lider'||chance(.3)?1:0}},t:()=>'Briga no treino',
     txt:d=>`Uma dividida mais forte no coletivo e ${d.n} partiu para cima de você. Os dois foram separados pelo grupo.`,
     inv:[{k:'roup',t:'Perguntar ao roupeiro quem ele é no grupo',h:1,r:d=>d.dono?'O roupeiro baixa a voz: "Ele manda no vestiário. Metade do grupo fecha com ele."':'"Gente boa, mas pavio curto. Ninguém vai comprar briga por ele."'}],
     o:d=>[{t:'Pedir desculpas na frente do grupo',run:d=>({txt:'Gesto de grandeza. Ele apertou a sua mão.',e:{ves:d.dono?6:2,tec:2}})},
