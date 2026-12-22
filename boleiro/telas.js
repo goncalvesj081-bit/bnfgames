@@ -73,7 +73,7 @@ function shell(inner){const G=S.g,P=S.p,c=meu();
   <div class="sfoot"><button data-a="news">Novidades (v${VERSION})</button><button data-a="mute">${UI.mute?'Som: desligado':'Som: ligado'}</button><button data-a="askNew">Nova carreira</button><button data-a="cover">Sair para a capa</button></div></div>`;
   const f=potFaixa();
   h+=`<div class="main"><div class="ibar"><div><label>Força</label><b>${ovr()}</b>${f?`<span class="potb">pot. ${f[0]}–${f[1]}</span>`:''}${bar(ovr())}</div>${Object.keys(IND).map(k=>`<div><label>${IND[k]}</label><b>${Math.round(P[k])}</b>${bar(P[k],P[k]<25?'lo':'')}</div>`).join('')}<div><label>Conta</label><b style="${P.din<0?'color:#FF8A7A':''}">${mi(P.din)}</b></div></div><div class="wrap">${inner}</div></div>`;
-  h+=`<div class="foot"><div><div class="inf"><b>${G.ano} · Semana ${G.sem}/${SEMS}</b> · Horas <b>${G.h}/${HSEM}</b> · Energia <b class="${P.en<25?'er':''}">${Math.round(P.en)}</b>${janela()?' · '+bd('janela aberta','go'):''}</div><button class="btn" data-a="end">Jogar a semana ▸</button></div></div>`;
+  h+=`<div class="foot"><div><div class="inf"><b>${G.ano} · Semana ${G.sem}/${SEMS}</b> · Horas <b>${G.h}/${HSEM}</b> · Energia <b class="${P.en<25?'er':''}">${Math.round(P.en)}</b>${janela()?' · '+bd('janela aberta','go'):''}</div>${UI.auto?`<span class="xs mu">mais ${pl(UI.auto,'semana')} depois dos avisos</span>`:''}<div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn sec" data-a="end2" title="Joga duas semanas seguidas; os avisos aparecem entre uma e outra">2 semanas ▸▸</button><button class="btn" data-a="end">Jogar a semana ▸</button></div></div></div>`;
   return h}
 
 /* ---------- painel ---------- */
@@ -121,7 +121,7 @@ function vAlertas(){const G=S.g,P=S.p,a=[];if(P.les>0)a.push(`<div class="alert 
 function vUlt(){const js=(S.g.base?(S.g.jogosB||[]):S.g.jogos).slice(-4).reverse();if(!js.length)return '';return `<div class="pn"><h3>Últimos jogos</h3>${js.map(jRow).join('')}</div>`}
 function jRow(j){const a=cl(j.adv);return `<div class="li">${escudo(a,22)}<div class="t"><b>${j.casa?'':'@ '}${esc(a.n)} ${j.nos}–${j.eles}${j.pen!=null?' (pên.)':''}</b><span>${esc(j.rot)} · ${j.on?(j.es==='tit'?'titular':'entrou')+(j.g?' · '+pl(j.g,'gol'):'')+(j.a?' · '+pl(j.a,'assistência'):''):j.es==='res'?'no banco':'não relacionado'}</span></div>${j.nota!=null?`<b class="nota ${notaCls(j.nota)}">${f1(j.nota)}</b>`:''}${bd(j.nos>j.eles?'V':j.nos<j.eles?'D':'E',j.nos>j.eles?'ok':j.nos<j.eles?'er':'')}</div>`}
 function vPainel(){const P=S.p;return `<div class="ttl"><h1>${esc(P.cam)}</h1><span class="sub">${esc(POS[P.pos].n)} · ${esc(ESTJ[P.est].n.toLowerCase())} · ${P.ida} anos · ${esc(UFN[P.uf])}</span></div>${vAlertas()}
-  <div class="grid2"><div class="col">${vJogoCard()}${vTreino()}${vAgenda()}</div><div class="col">${vJornal()}${vSit()}${vUlt()}</div></div>`}
+  <div class="grid2"><div class="col">${vJogoCard()}${vRot()}${vTreino()}${vAgenda()}</div><div class="col">${vJornal()}${vSit()}${vUlt()}</div></div>`}
 
 /* ---------- jogos e tabela ---------- */
 function tabRows(L,ids,sob,cai,zf){const G=S.g,T=L.tab;return `<table class="tb"><tr><th>#</th><th>Clube</th><th class="n">P</th><th class="n">J</th><th class="n">V</th><th class="n hm">E</th><th class="n hm">D</th><th class="n">SG</th></tr>${ids.map((id,k)=>{const t=T[id],c=cl(id);return `<tr class="${id===G.clube?'me':''} ${zf?zf(k):k<sob?'up':''} ${k>=ids.length-cai?'dn':''}"><td>${k+1}</td><td>${escudo(c,16)} ${esc(c.n)}</td><td class="n"><b>${t.p}</b></td><td class="n">${t.j}</td><td class="n">${t.v}</td><td class="n hm">${t.e}</td><td class="n hm">${t.d}</td><td class="n">${t.gp-t.gc}</td></tr>`}).join('')}</table>`}
@@ -287,7 +287,9 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='empDemQ'&&a!=='empDem')UI.empD
   case 'cSub':UI.cSub=v;toTop();break;case 'jk':UI.jk=v;UI.jAll=0;break;case 'jAll':UI.jAll=1;break;case 'numAll':UI.numAll=1;break;case 'anJan':UI.anJan=+v;break;
   case 'treino':if(TREINO[v])G.treino=v;save();break;
   case 'acao':acao(v);save();break;
-  case 'end':if(G.pop.length)break;UI.open=null;endWeek();snd('apito');toTop();if(S.g.pop.some(p=>p.k==='jogo'&&p.g))snd('gol');break;
+  case 'end':UI.auto=0;rodaSemana();break;
+  case 'end2':if(G.pop.length)break;UI.auto=1;rodaSemana();break;
+  case 'rotOn':rotinaLiga(v);save();break;case 'rotSave':rotSalva();save();break;case 'rotDel':rotApaga(v);save();break;
   case 'popOk':G.pop.shift();save();break;
   case 'lanC':lanceChoose(+v);UI.open=null;endWeek();snd('apito');toTop();if(S.g.pop.some(p=>p.k==='jogo'&&p.g))snd('gol');break;
   case 'evInv':evInv(v);save();break;case 'evC':evChoose(+v);save();break;
@@ -308,9 +310,9 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='empDemQ'&&a!=='empDem')UI.empD
   case 'adeusRe':if(G&&G.leg)adeusShow(G.leg);return;
   case 'posK':if(G&&G.leg&&!G.pos&&POSC[v])posInicia(v);break;
   case 'posO':if(G&&G.pos&&!G.pos.fim){posEscolhe(+v);snd&&snd('apito')}break;
-  case 'proxTemp':if(G.pop.length)break;novaTemporada();UI.tab='painel';save();toTop();break;
+  case 'proxTemp':if(G.pop.length)break;novaTemporada();UI.tab='painel';rotTick();save();toTop();break;
   }
-  render()}
+  rotAuto();render()}
 /* campos de nome: atualiza o estado sem redesenhar a tela (o teclado do celular não fecha) */
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.in;if(!k||UI.screen!=='setup')return;const st=UI.setup,v=limpaNome(e.target.value);
   if(k==='cam'){st.cam=v||null;st.camT=v?1:0}else{st[k]=v||null;if(!st.camT)st.cam=null;document.querySelectorAll(`[data-a=${k==='pn'?'spn':'ssn'}]`).forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
