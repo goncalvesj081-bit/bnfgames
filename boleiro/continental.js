@@ -31,7 +31,7 @@ const SULX=[
   ['Always Ready','BOL','#E30613','#FFFFFF',63,'ALW'],['Wilstermann','BOL','#E30613','#1D3F8F',62,'WIL'],['Caracas','VEN','#E30613','#FFFFFF',64,'CAR']];
 const contMk=(X,b,dv)=>X.map((x,i)=>({id:b+i,n:x[0],sg:x[5],cid:PAISN[x[1]],pais:x[1],uf:'',c1:x[2],c2:x[3],div:dv,f:x[4],por:3,ext:1,cont:1}));
 const LIBC=contMk(LIBX,2000,'LIB'),SULC=contMk(SULX,2100,'SULA');
-const contCl=id=>id>=2100?SULC[id-2100]:LIBC[id-2000];
+const contCl=id=>id>=2200?MUNC[id-2200]:id>=2100?SULC[id-2100]:LIBC[id-2000];
 const CONTS={
   lib:{n:'Copa Libertadores',cur:'Libertadores',x:LIBC,nbr:7,h:'libH',q:'libQ',conq:'lib',fama:10,camp:'Campeão da América!',campT:'conquista a América'},
   sula:{n:'Copa Sul-Americana',cur:'Sul-Americana',x:SULC,nbr:6,h:'sulaH',q:'sulaQ',conq:'sula',fama:6,camp:'Campeão da Sul-Americana!',campT:'conquista a Sul-Americana'}};
@@ -78,7 +78,7 @@ function contSemana(ck,pops){const G=S.g,B=G[ck],C=CONTS[ck];if(!B||B.ano!==G.an
 /* pênaltis no agregado */
 function libPen(h,a,pops){const G=S.g,me=G.clube,w=chance(.5+(fOf(h)-fOf(a))*.01)?h:a;
   if((h===me||a===me)&&!G.base)pops.push({k:'info',t:w===me?'Classificado nos pênaltis!':'Eliminado nos pênaltis',txt:`O agregado terminou empatado contra o ${cl(h===me?a:h).n} e a vaga foi decidida nas cobranças. ${w===me?'A torcida invade o gramado na comemoração.':'Silêncio no vestiário.'}`});return w}
-function contFim(ck,B){const G=S.g,P=S.p,C=CONTS[ck],me=G.clube,c=cl(B.camp),eu=B.ids.includes(me)&&!G.base;G[C.h]=G[C.h]||[];G[C.h].push({ano:B.ano,camp:c.n,lv:eu?B.lv:'',cl:eu?meu().n:''});
+function contFim(ck,B){const G=S.g,P=S.p,C=CONTS[ck],me=G.clube,c=cl(B.camp),eu=B.ids.includes(me)&&!G.base;G[C.h]=G[C.h]||[];G[C.h].push({ano:B.ano,id:B.camp,camp:c.n,lv:eu?B.lv:'',cl:eu?meu().n:''});
   if(B.camp===me&&!G.base){const tt=`${C.n} ${B.ano}`;G.tits.push(tt);passAt().tit.push(tt);G.temp.titB=(G.temp.titB||[]).concat(tt);conq('tit1');conq(C.conq);
     bump('fama',C.fama*famaW('A'));bump('tor',C.fama+2);bump('moral',10);notic(10,`${meu().n} é campeão da ${C.n}!`,`${P.cam} ${C.campT}.`);
     G.pop.push({k:'info',t:C.camp,txt:`O ${meu().n} vence a final e levanta a ${C.n}. Seu nome entra na história do clube.`,e:'Título continental · fama, torcida e moral em alta.'})}
@@ -107,6 +107,6 @@ function contVagaTxt(){const G=S.g,me=G.clube;if(G.base||!temClube()||compDe(me)
   const ft=fimTemporada;fimTemporada=function(){const G=S.g,q=contVagas();if(q){G.libQ=q.lib;G.sulaQ=q.sula}
     const me=G.clube,Bs=CK.map(k=>G[k]);const r=ft.apply(this,arguments);
     Bs.forEach((B,i)=>{if(B&&B.ids.includes(me)&&B.lv&&G.hist.length){const h=G.hist[G.hist.length-1];if(h&&h.ano===B.ano)h[CK[i]]=B.lv==='campeão'?'Campeão':B.lv==='vice'?'Vice':B.lv==='grupos'?'Fase de grupos':B.lv[0].toUpperCase()+B.lv.slice(1)}});
-    if(q&&!G.base){if(q.lib.includes(me))notic(8,`${meu().n} garante vaga na ${libN}`,'O clube volta a jogar contra os gigantes do continente.');else if(q.sula.includes(me))notic(7,`${meu().n} garante vaga na Copa Sul-Americana`,'Ano que vem tem viagem pelo continente.')}return r};
+    if(q&&!G.base&&temClube()&&G.clube===me){if(q.lib.includes(me))notic(8,`${meu().n} garante vaga na ${libN}`,'O clube volta a jogar contra os gigantes do continente.');else if(q.sula.includes(me))notic(7,`${meu().n} garante vaga na Copa Sul-Americana`,'Ano que vem tem viagem pelo continente.')}return r};
   const nt=novaTemporada;novaTemporada=function(){const r=nt.apply(this,arguments);CK.forEach(contNova);return r};
   const ls=ligasSemana;ligasSemana=function(pops){const r=ls.apply(this,arguments);CK.forEach(k=>contSemana(k,pops));return r}})();

@@ -83,7 +83,7 @@ function proxJogos(){const G=S.g,me=G.clube,out=[];if(!temClube())return out;
   const L=ligaMe();if(L){for(let r=L.r;r<L.rd.length;r++){if(L.grp&&r>=10){if(L.ko&&L.ko.vivos.includes(me)&&r===L.r){const i=L.ko.vivos.indexOf(me),o=L.ko.vivos[i^1];out.push({rot:rotLiga({k:L.k,grp:1,r}),sem:L.wk[r],adv:o,casa:i%2===0})}else if(!L.ko&&r===10)out.push({rot:compN(L.k)+' · mata-mata (se classificar)',sem:L.wk[r]});break}
     const m=L.rd[r].find(x=>x[0]===me||x[1]===me);if(m){out.push({rot:rotLiga({k:L.k,grp:L.grp,r}),sem:L.wk[r],adv:m[0]===me?m[1]:m[0],casa:m[0]===me});break}}}
   const C=G.copa;if(C&&copaViva(me)){const i=C.vivos.indexOf(me),o=C.vivos[i^1];if(o!=null)out.push({rot:'Copa do Brasil · '+COPA_F[C.f],sem:COPA_W[C.f],adv:o,casa:null})}
-  CK.forEach(k=>{const lp=contProx(k);if(lp)out.push(lp)});
+  CK.forEach(k=>{const lp=contProx(k);if(lp)out.push(lp)});out.push(...mundProx());
   if(G.sel.conv)out.push({rot:'Seleção · data FIFA (2 jogos)',sem:G.sem+(SEL_W.includes(G.sem)?0:1)});
   return out.sort((a,b)=>a.sem-b.sem)}
 /* próximo jogo do torneio de base (sem sorteio: lê o estado salvo) */
@@ -127,10 +127,11 @@ function vPainel(){const P=S.p;return `<div class="ttl"><h1>${esc(P.cam)}</h1><s
 function tabRows(L,ids,sob,cai,zf){const G=S.g,T=L.tab;return `<table class="tb"><tr><th>#</th><th>Clube</th><th class="n">P</th><th class="n">J</th><th class="n">V</th><th class="n hm">E</th><th class="n hm">D</th><th class="n">SG</th></tr>${ids.map((id,k)=>{const t=T[id],c=cl(id);return `<tr class="${id===G.clube?'me':''} ${zf?zf(k):k<sob?'up':''} ${k>=ids.length-cai?'dn':''}"><td>${k+1}</td><td>${escudo(c,16)} ${esc(c.n)}</td><td class="n"><b>${t.p}</b></td><td class="n">${t.j}</td><td class="n">${t.v}</td><td class="n hm">${t.e}</td><td class="n hm">${t.d}</td><td class="n">${t.gp-t.gc}</td></tr>`}).join('')}</table>`}
 function tieRow(t){const G=S.g,me=t[0]===G.clube||t[1]===G.clube;return `<div class="tie ${me?'me':''}"><span class="r ${t[5]===t[0]?'b':''}">${esc(cl(t[0]).n)}</span><span class="sc">${t[2]}–${t[3]}${t[4]?' (p)':''}</span><span class="${t[5]===t[1]?'b':''}">${esc(cl(t[1]).n)}</span></div>`}
 function vArt(L){const ar=artRank(L);if(!ar.length)return '';return `<div class="pn"><h3>Artilharia <span>${esc(compN(L.k))}</span></h3><table class="tb">${ar.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${escudo(cl(r.cl),14)} <span class="sm">${esc(cl(r.cl).n)}</span></td><td class="n"><b>${r.g}</b></td></tr>`).join('')}</table></div>`}
-function vJogos(){const G=S.g,me=G.clube,k0=G.base&&G.tc&&G.tc.ano===G.ano?'tc':temClube()?compDe(me):'A',k=(UI.jk==='tc'&&!(G.tc&&G.tc.ano===G.ano))?k0:(UI.jk||k0);const opts=(G.tc&&G.tc.ano===G.ano?[['tc','Sub-20']]:[]).concat(DORD.map(d=>[d,DIVS[d].n])).concat([['copa','Copa do Brasil']]).concat(G.lib?[['lib','Libertadores']]:[]).concat(G.sula?[['sula','Sul-Americana']]:[]).concat(LORD.map(l=>[l,LIGAS[l].p]));
+function vJogos(){const G=S.g,me=G.clube,k0=G.base&&G.tc&&G.tc.ano===G.ano?'tc':temClube()?compDe(me):'A',k=(UI.jk==='tc'&&!(G.tc&&G.tc.ano===G.ano))?k0:(UI.jk||k0);const opts=(G.tc&&G.tc.ano===G.ano?[['tc','Sub-20']]:[]).concat(DORD.map(d=>[d,DIVS[d].n])).concat([['copa','Copa do Brasil']]).concat(G.lib?[['lib','Libertadores']]:[]).concat(G.sula?[['sula','Sul-Americana']]:[]).concat([['mund','Mundial']]).concat(LORD.map(l=>[l,LIGAS[l].p]));
   let h=`<div class="ttl"><h1>Jogos</h1><span class="sub">${G.ano}</span></div><div class="seg wrapseg" style="margin-bottom:12px">${opts.map(([v,l])=>`<button class="${k===v?'on':''}" data-a="jk" data-v="${v}">${esc(l)}${v===k0&&temClube()?' •':''}</button>`).join('')}</div>`;
   if(k==='tc'&&G.tc)h+=vTc(G.tc);
   else if(k==='lib'||k==='sula')h+=vCont(k);
+  else if(k==='mund')h+=vMund();
   else if(k==='copa'){const C=G.copa;h+=`<div class="pn"><h3>Copa do Brasil ${G.ano} <span>64 clubes das Séries A, B e C, jogo único (formato simplificado do jogo)</span></h3>${C.hist.length?C.hist.slice().reverse().map(r=>`<div class="sub2">${COPA_F[r.f]}</div><div class="ties">${r.ties.slice().sort((a,b)=>((b[0]===me||b[1]===me)?1:0)-((a[0]===me||a[1]===me)?1:0)).map(tieRow).join('')}</div>`).join(''):`<div class="empty">A primeira fase é na semana ${COPA_W[0]}.</div>`}${C.camp!=null?`<div class="pb"><b>Campeão: ${esc(cl(C.camp).n)}</b></div>`:''}</div>`}
   else{const L=G.lgs[k],D=DIVS[k];
     if(L.grp){const g=Math.max(0,grupoDe(L,me));h+=L.ko?`<div class="pn"><h3>Mata-mata <span>${esc(KO_F[Math.min(4,L.ko.f)])}</span></h3>${L.ko.hist.slice().reverse().map(r=>`<div class="sub2">${KO_F[r.f]}</div><div class="ties">${r.ties.map(tieRow).join('')}</div>`).join('')}<div class="pb xs mu">Sobem os quatro semifinalistas (formato simplificado do jogo).</div></div>`:'';
@@ -218,6 +219,7 @@ function vTemp(){const G=S.g,P=S.p,r=G.tempRes;const c=r.cl!=null?cl(r.cl):null;
   if(r.tit.length)h+=`<div class="pn"><h3>Títulos</h3><div class="pb trof">${r.tit.map(t=>`<div class="tr1"><span>🏆</span><b>${esc(t)}</b></div>`).join('')}</div></div>`;
   if(r.prem.length)h+=`<div class="pn"><h3>Prêmios <span>${esc(GAZETA)}</span></h3><div class="pb">${r.prem.map(t=>`<div class="kv"><span>⭐ ${esc(t)}</span></div>`).join('')}</div></div>`;
   if(r.cps)h+=`<div class="alert ok">🌎 ${esc(r.cps)}</div>`;
+  if(r.mund)h+=`<div class="alert ok">🌍 ${esc(r.mund)}</div>`;
   if(r.sit==='Acesso')h+=`<div class="alert ok">Acesso! O ${esc(c.n)} sobe de divisão.</div>`;if(r.sit==='Rebaixado')h+=`<div class="alert er">Rebaixamento. O ${esc(c.n)} cai de divisão.</div>`;
   if(r.pot)h+=`<div class="alert ${/subiu/.test(r.pot)?'ok':/custou/.test(r.pot)?'er':'wa'}">📈 ${esc(r.pot)}</div>`;
   (r.msgs||[]).forEach(m=>h+=`<div class="alert wa">${esc(m)}</div>`);

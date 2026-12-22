@@ -48,7 +48,7 @@ const LANCES=[
      {t:'Recuar e fechar o passe',d:'Prudente: dá tempo para a defesa voltar.',p:()=>.68,ok:L=>({ef:{tec:.5},r:'Você fecha a linha do passe e o chute sai fraco.'}),no:L=>({golS:1,ef:{tor:-1},r:'Ele chuta mesmo assim e acerta o canto.'})}]}];
 const lanceDef=k=>LANCES.find(x=>x.k===k);
 /* importância do jogo (sem sorteio) */
-function lanceImp(j){const G=S.g;if(/· Final/.test(j.rot))return 2;if(/Semifinal|Quartas|Oitavas|volta|Copa do Brasil/.test(j.rot))return 1.5;
+function lanceImp(j){const G=S.g;if(/· Final/.test(j.rot))return 2;if(/Mundial|Intercontinental/.test(j.rot))return 1.6;if(/Semifinal|Quartas|Oitavas|volta|Copa do Brasil/.test(j.rot))return 1.5;
   if(/Libertadores|Sul-Americana/.test(j.rot))return 1.3;if(rivaisDe(G.clube).includes(j.adv))return 1.4;return 1}
 /* oferta: no começo do endWeek, antes de qualquer jogo da semana */
 function lanceOferta(){const G=S.g,P=S.p;if(G.lance&&G.lance.ano===G.ano&&G.lance.sem===G.sem)return false;
