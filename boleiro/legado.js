@@ -34,11 +34,11 @@ function artRank(L){const G=S.g,me=G.clube,rows=[];for(const id in L.art){const 
   if(me!=null&&L.ids.includes(me)){G.time.forEach(t=>{if(t.gL)rows.push({n:t.n,cl:me,g:t.gL})})}
   const mg=G.temp.gl[L.k]||0;if(mg)rows.push({n:S.p.cam,cl:me,g:mg,me:1});
   return rows.sort((a,b)=>b.g-a.g||(b.me?1:0)-(a.me?1:0)||a.n.localeCompare(b.n,'pt-BR')).slice(0,10)}
-function premios(res){const G=S.g,P=S.p,T=G.temp,c=meu();if(!c||G.base)return;const L=G.lgs[c.div],cn=compN(c.div),nota=(T.nn?T.ns/T.nn:0)+(['GOL','ZAG','LAT','VOL'].includes(P.pos)?.3:0),add=(k,t)=>{res.prem.push(t);G.prem.push(t+' '+G.ano)};
+function premios(res){const G=S.g,P=S.p,T=G.temp,c=meu();if(!c||G.base){estAno(res,()=>{});return}const L=G.lgs[c.div],cn=compN(c.div),nota=(T.nn?T.ns/T.nn:0)+(['GOL','ZAG','LAT','VOL'].includes(P.pos)?.3:0),add=(k,t)=>{res.prem.push(t);G.prem.push(t+' '+G.ano)};
   const ar=artRank(L);if(ar[0]&&ar[0].me&&ar[0].g>=3){add('art',`Artilheiro da ${cn} (${ar[0].g} gols)`);conq('artilheiro');bump('fama',4*famaW(c.div));notic(8,`${P.cam} é o artilheiro da ${cn}`,`${ar[0].g} gols na temporada.`)}
   if(T.j>=15){if(nota>=7.4&&(res.pos<=4||nota>=7.7)){add('craque',`Craque da ${cn}`);conq('craque');bump('fama',5*famaW(c.div))}else if(nota>=7.0||(T.tit/T.j>=.7&&P.xf>=nvDe(c.div)+12))add('sel',`Seleção da ${cn}`);
     if(P.ida<=21&&nota>=6.9)add('rev',`Revelação da ${cn}`);if(P.tor>=85)add('galera',`Craque da Galera (${c.n})`)}
-  const sc=P.xf+P.fama*.1+res.tit.length*2+(T.g+T.a)*.05;if(P.xf>=87&&P.fama>=75&&T.j>=20){if(sc>=104){add('estrela','Troféu Estrela Mundial');conq('estrela');bump('fama',10);notic(10,`${P.cam} ganha o Troféu Estrela Mundial`,'O melhor jogador do planeta na temporada.')}else if(sc>=98)add('estrela3','Top 3 do Troféu Estrela Mundial')}}
+  estAno(res,add)}
 
 /* ---------- aposentadoria e legado ---------- */
 const NIVEL=[[1600,'Lenda do futebol'],[950,'Ídolo nacional'],[550,'Craque'],[280,'Jogador consagrado'],[120,'Profissional respeitado'],[25,'Boleiro de verdade'],[-1,'A promessa que não vingou']];

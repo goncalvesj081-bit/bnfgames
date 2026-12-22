@@ -82,6 +82,7 @@ const CONQ={
   estrela:['Estrela Mundial','Ganhou o Troféu Estrela Mundial.'],
   idolo:['Ídolo','Virou ídolo de um clube.'],
   capitao:['Capitão','Recebeu a braçadeira.'],
+  recorde:['Recordista','Passou um recorde histórico do clube ou da seleção.'],
   milhao:['Primeiro milhão','Patrimônio de R$ 1 milhão.'],
   dezmi:['Independência','Patrimônio de R$ 10 milhões.'],
   casa:['Casa da família','Deu uma casa para a família.'],

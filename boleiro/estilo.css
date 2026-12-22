@@ -250,3 +250,4 @@ ul.lc li.gol{background:var(--ok2);font-weight:600}ul.lc li.ass{background:var(-
 .tb tr.zl td:first-child{box-shadow:inset 3px 0 #2B6CB0}.tb tr.zs td:first-child{box-shadow:inset 3px 0 #E08A1B}
 .zleg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px 12px;font-size:12px;color:var(--mu)}.zleg span{display:inline-flex;align-items:center;gap:6px}.zleg span::before{content:'';width:10px;height:10px;border-radius:2px;background:#3FB07A;flex:none}.zleg .zl::before{background:#2B6CB0}.zleg .zs::before{background:#E08A1B}.zleg .dn::before{background:#E0483A}
 ul.lc li.dec{background:var(--ok2);font-weight:600;border-left:3px solid var(--ok)}ul.lc li.decx{background:var(--er2);font-weight:600;border-left:3px solid var(--er)}
+.li.me{box-shadow:inset 3px 0 0 var(--go)}

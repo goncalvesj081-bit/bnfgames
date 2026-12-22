@@ -47,7 +47,7 @@ function mundNova(){const G=S.g;if(!mundAno(G.ano)){G.mund=null;return}
   const fortes=G.clubs.filter(c=>c.div==='A').concat(LIBC).sort((a,b)=>b.f-a.f||a.id-b.id).map(c=>c.id);fortes.forEach(id=>{if(sa.length<6&&!sa.includes(id))sa.push(id)});
   const ara=G.ext.filter(c=>c.div==='ARA').sort((a,b)=>b.f-a.f||a.id-b.id).slice(0,2).map(c=>c.id);
   const ids=eu.concat(sa,ara,MREG('AFC'),MREG('CAF'),MREG('CON'),MREG('OFC'));
-  const reg=id=>id>=2200?MUNC[id-2200].reg:id>=2000?'SA':id>=1000?(cl(id).div==='ARA'?'AFC':'EUR'):'SA';
+  const reg=id=>id>=2300?'EUR':id>=2200?MUNC[id-2200].reg:id>=2000?'SA':id>=1000?(cl(id).div==='ARA'?'AFC':'EUR'):'SA';
   const cab=ids.slice().sort((a,b)=>fOf(b)-fOf(a)||a-b).slice(0,8),grp=shuffle(cab).map(c=>[c]);
   shuffle(ids.filter(id=>!cab.includes(id))).forEach(id=>{let best=null;grp.forEach(g=>{if(g.length>=4)return;const rep=g.filter(x=>reg(x)===reg(id)).length;if(!best||rep<best.rep||(rep===best.rep&&g.length<best.g.length))best={g,rep}});best.g.push(id)});
   const tab={};ids.forEach(id=>tab[id]={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0});
