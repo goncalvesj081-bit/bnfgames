@@ -49,7 +49,7 @@ const LANCES=[
 const lanceDef=k=>LANCES.find(x=>x.k===k);
 /* importância do jogo (sem sorteio) */
 function lanceImp(j){const G=S.g;if(/· Final/.test(j.rot))return 2;if(/Mundial|Intercontinental/.test(j.rot))return 1.6;if(/Semifinal|Quartas|Oitavas|volta|Copa do Brasil/.test(j.rot))return 1.5;
-  if(/Libertadores|Sul-Americana/.test(j.rot))return 1.3;if(rivaisDe(G.clube).includes(j.adv))return 1.4;return 1}
+  if(/Libertadores|Sul-Americana|Champions/.test(j.rot))return 1.3;if(rivaisDe(G.clube).includes(j.adv))return 1.4;return 1}
 /* oferta: no começo do endWeek, antes de qualquer jogo da semana */
 function lanceOferta(){const G=S.g,P=S.p;if(G.lance&&G.lance.ano===G.ano&&G.lance.sem===G.sem)return false;
   if(G.base||!temClube()||P.les>0||P.susp>0||G.pun>0||(G.sel.conv&&SEL_W.includes(G.sem)))return false;

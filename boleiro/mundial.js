@@ -2,11 +2,10 @@
 /* BOLEIRO · títulos mundiais de clubes (formato simplificado), clubes reais com escudo genérico:
    - Copa Intercontinental, todo ano, no fim da temporada (semanas 38 a 40), em campo neutro e jogo único:
      Dérbi das Américas (campeão da Libertadores x representante da Concacaf) e Play-off África-Ásia (líder da liga
-     árabe x representante africano) na 38; Desafio (vencedores) na 39; final contra o representante da Europa na 40.
-     Europa: o líder mais forte entre Inglaterra, Espanha, Itália e Portugal (o jogo não tem a Liga dos Campeões).
+     árabe x representante africano) na 38; Desafio (vencedores) na 39; final contra o campeão da Champions League na 40.
    - Mundial de Clubes, a cada quatro anos (2029, 2033...), no meio da temporada: 32 clubes, oito grupos de quatro em
      turno único (semanas 19 a 21) e mata-mata em jogo único (oitavas 22, quartas 23, semi 24, final 25, neutra).
-     Vagas: 12 da Europa (os 8 mais fortes das ligas do jogo e 4 convidados), 6 da América do Sul (campeões da
+     Vagas: 12 da Europa (campeões da Champions League dos últimos quatro anos e os mais fortes), 6 da América do Sul (campeões da
      Libertadores dos últimos quatro anos e os mais fortes), 4 da Ásia, 4 da África, 5 da Concacaf e 1 da Oceania.
    Estado em G.inter e G.mund, histórico em G.mundH. Clubes novos com ids a partir de 2200 (MUNC, fora do save). */
 const MUNX=[
@@ -34,14 +33,15 @@ function interSemana(pops){const G=S.g,i=INT_W.indexOf(G.sem);if(i<0)return;cons
     interNotic(0);return}
   const I=G.inter;if(!I||I.ano!==G.ano||I.camp!=null)return;
   if(i===1){const [d,p]=I.ties;const r=mJogo(d.w,p.w,`${INT_N} · Desafio`,1,pops);I.ties.push({f:1,n:'Desafio',h:d.w,a:p.w,x:r.x,y:r.y,w:r.w,pen:r.pen});interNotic(1);return}
-  const eu=['ING','ESP','ITA','POR'].map(lider).filter(x=>x!=null).sort((a,b)=>fOf(b)-fOf(a)||a-b)[0];I.eu=eu;const ch=I.ties[2];
+  const U=G.ucl&&G.ucl.ano===G.ano&&G.ucl.camp!=null?G.ucl.camp:null,eu=U!=null?U:['ING','ESP','ITA','POR'].map(lider).filter(x=>x!=null).sort((a,b)=>fOf(b)-fOf(a)||a-b)[0];I.eu=eu;const ch=I.ties[2];
   const r=mJogo(ch.w,eu,`${INT_N} · Final`,1,pops);I.ties.push({f:2,n:'Final',h:ch.w,a:eu,x:r.x,y:r.y,w:r.w,pen:r.pen});I.camp=r.w;mundFim(INT_N,I.ano,r.w,I.ties.some(t=>t.h===me||t.a===me),interLv(I))}
 function interLv(I){const me=S.g.clube,t=I.ties.filter(x=>x.h===me||x.a===me).pop();if(!t)return '';return t.w===me?(t.f===2?'campeão':'final'):t.f===2?'vice':t.n.toLowerCase()}
 function interNotic(f){const G=S.g,me=G.clube,t=G.inter.ties.filter(x=>x.f===f).find(x=>x.h===me||x.a===me);if(!t||G.base)return;
   notic(8,t.w===me?`${meu().n} vence o ${t.n} e segue no ${INT_N}`:`${meu().n} cai no ${t.n} do ${INT_N}`,t.w===me?'Mais um passo rumo ao título mundial.':'Fim do sonho mundial.')}
 /* ---------- Mundial de Clubes (a cada quatro anos) ---------- */
 function mundNova(){const G=S.g;if(!mundAno(G.ano)){G.mund=null;return}
-  const eu=G.ext.filter(c=>c.div!=='ARA').sort((a,b)=>b.f-a.f||a.id-b.id).slice(0,8).map(c=>c.id).concat(MREG('EUR'));
+  const eu=[];(G.uclH||[]).filter(h=>h.ano>=G.ano-4).forEach(h=>{if(!eu.includes(h.id))eu.push(h.id)});
+  G.ext.filter(c=>c.div!=='ARA').concat(MUNC.filter(c=>c.reg==='EUR'),UCLC).sort((a,b)=>b.f-a.f||a.id-b.id).forEach(c=>{if(eu.length<12&&!eu.includes(c.id))eu.push(c.id)});
   const libc=(G.libH||[]).filter(h=>h.ano>=G.ano-4).map(h=>h.id!=null?h.id:(G.clubs.find(c=>c.n===h.camp)||LIBC.find(c=>c.n===h.camp)||{}).id).filter(x=>x!=null);
   const sa=[];libc.forEach(id=>{if(!sa.includes(id))sa.push(id)});
   const fortes=G.clubs.filter(c=>c.div==='A').concat(LIBC).sort((a,b)=>b.f-a.f||a.id-b.id).map(c=>c.id);fortes.forEach(id=>{if(sa.length<6&&!sa.includes(id))sa.push(id)});
@@ -79,13 +79,13 @@ function mundProx(){const G=S.g,me=G.clube,out=[];if(G.base||!temClube())return 
   return out}
 function vMund(){const G=S.g,me=G.clube,M=G.mund,I=G.inter;let h='';
   const tr=t=>`<div class="tie ${t.h===me||t.a===me?'me':''}"><span class="r ${t.w===t.h?'b':''}">${esc(cl(t.h).n)}</span><span class="sc">${t.x!=null?t.x+'–'+t.y+(t.pen?' (pên.)':''):'–'}</span><span class="${t.w===t.a?'b':''}">${esc(cl(t.a).n)}</span></div>`;
-  h+=`<div class="pn"><h3>${INT_N} <span>todo ano, nas semanas 38 a 40 · jogo único em campo neutro (formato simplificado)</span></h3><div class="pb sm mu">O campeão da Libertadores joga o Dérbi das Américas contra um clube da Concacaf; o vencedor enfrenta o vencedor do Play-off África-Ásia no Desafio, e quem passa decide o título contra o representante da Europa (o líder mais forte entre Inglaterra, Espanha, Itália e Portugal).</div>`;
+  h+=`<div class="pn"><h3>${INT_N} <span>todo ano, nas semanas 38 a 40 · jogo único em campo neutro (formato simplificado)</span></h3><div class="pb sm mu">O campeão da Libertadores joga o Dérbi das Américas contra um clube da Concacaf; o vencedor enfrenta o vencedor do Play-off África-Ásia no Desafio, e quem passa decide o título contra o campeão da Champions League.</div>`;
   if(I&&I.ano===G.ano)h+=[0,1,2].map(f=>{const ts=I.ties.filter(t=>t.f===f);return ts.length?`<div class="sub2">${['Primeira fase','Desafio','Final'][f]}</div><div class="ties">${ts.map(tr).join('')}</div>`:''}).join('');
   else h+=`<div class="pb sm">${G.lib&&G.lib.camp!=null?'Começa na semana 38.':'Começa na semana 38, com o campeão da Libertadores desta temporada.'}</div>`;h+='</div>';
   if(M&&M.ano===G.ano){h+=`<div class="pn"><h3>${MUN_N} ${M.ano} <span>32 clubes · grupos de 4 em turno único e mata-mata em jogo único, campo neutro (formato simplificado)${M.camp!=null?' · campeão: '+esc(cl(M.camp).n):''}</span></h3>`;
     if(M.ko){if(M.camp==null)h+=`<div class="sub2">${MUND_F[M.ko.f]}</div><div class="ties">${M.ko.ties.map(t=>tr(Object.assign({x:null},t))).join('')}</div>`;h+=M.ko.hist.slice().reverse().map(r=>`<div class="sub2">${MUND_F[r.f]}</div><div class="ties">${r.ties.map(tr).join('')}</div>`).join('')}
     h+=`<div class="tcg">${M.grp.map((g,k)=>`<div><div class="sub2">Grupo ${'ABCDEFGH'[k]}</div>${tabRows(M,contOrd(M,g),M.r>=3?2:0,0)}</div>`).join('')}</div></div>`}
-  else{const pr=[0,1,2,3,4].map(i=>G.ano+i).find(mundAno);h+=`<div class="pn"><h3>${MUN_N} <span>a cada quatro anos</span></h3><div class="pb sm">Próxima edição: ${pr}, nas semanas 19 a 25. Vão 12 clubes da Europa, 6 da América do Sul (os campeões da Libertadores dos últimos quatro anos e os mais fortes), 4 da Ásia, 4 da África, 5 da Concacaf e 1 da Oceania.</div></div>`}
+  else{const pr=[0,1,2,3,4].map(i=>G.ano+i).find(mundAno);h+=`<div class="pn"><h3>${MUN_N} <span>a cada quatro anos</span></h3><div class="pb sm">Próxima edição: ${pr}, nas semanas 19 a 25. Vão 12 clubes da Europa (os campeões da Champions League dos últimos quatro anos e os mais fortes), 6 da América do Sul (os campeões da Libertadores dos últimos quatro anos e os mais fortes), 4 da Ásia, 4 da África, 5 da Concacaf e 1 da Oceania.</div></div>`}
   if(G.mundH&&G.mundH.length)h+=`<div class="pn"><h3>Campeões mundiais</h3><div class="pb sm">${G.mundH.slice().reverse().map(x=>`${x.ano} · ${esc(x.n)}: <b>${esc(x.camp)}</b>${x.cl?` · ${esc(x.cl)}: ${esc(x.lv)}`:''}`).join('<br>')}</div></div>`;
   return h}
 (function(){

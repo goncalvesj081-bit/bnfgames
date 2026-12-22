@@ -47,7 +47,7 @@ while(temps<N&&guard++<20000){let s=await st();
   if(G.ida>=36&&!G.apo&&R()<.08){await A('tab','carreira');await A('apoQ');await A('apoAnuncia');await A('tab','painel')}
   if(sem%8===1){for(const t of ['painel','jogos','carreira','fin','clube','analise']){await A('tab',t);await txt('aba '+t)}
     for(const c of ['hist','conq','dia','ctr']){await A('cSub',c);await txt('carreira '+c)}
-    for(const k of ['tc','A','D','copa','lib','sula','mund','ING']){await A('tab','jogos');await A('jk',k);await txt('jogos '+k)}await A('jk',await p.evaluate(()=>temClube()?compDe(__bol.S.g.clube):'A'));
+    for(const k of ['tc','A','D','copa','lib','sula','mund','ucl','ING']){await A('tab','jogos');await A('jk',k);await txt('jogos '+k)}await A('jk',await p.evaluate(()=>temClube()?compDe(__bol.S.g.clube):'A'));
     if(sem<40&&OUT&&sem%16===1){for(const t of ['painel','jogos','carreira','fin','clube','analise']){await A('tab',t);await shot(`aba-${t}-${sem}`)}}
     await A('tab','painel')}
   await A('end')}

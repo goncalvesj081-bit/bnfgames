@@ -56,6 +56,7 @@ const MARCAS=[
 const CONQ={
   lib:['Campeão da América','Venceu a Copa Libertadores.'],
   sula:['Campeão da Sul-Americana','Venceu a Copa Sul-Americana.'],
+  ucl:['Campeão da Europa','Venceu a Champions League.'],
   mundial:['Campeão do mundo','Venceu o Mundial de Clubes ou a Copa Intercontinental.'],
   estreia:['Estreia','Jogou a primeira partida como profissional.'],
   gol1:['Primeiro gol','Marcou o primeiro gol como profissional.'],

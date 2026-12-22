@@ -31,7 +31,7 @@ const SULX=[
   ['Always Ready','BOL','#E30613','#FFFFFF',63,'ALW'],['Wilstermann','BOL','#E30613','#1D3F8F',62,'WIL'],['Caracas','VEN','#E30613','#FFFFFF',64,'CAR']];
 const contMk=(X,b,dv)=>X.map((x,i)=>({id:b+i,n:x[0],sg:x[5],cid:PAISN[x[1]],pais:x[1],uf:'',c1:x[2],c2:x[3],div:dv,f:x[4],por:3,ext:1,cont:1}));
 const LIBC=contMk(LIBX,2000,'LIB'),SULC=contMk(SULX,2100,'SULA');
-const contCl=id=>id>=2200?MUNC[id-2200]:id>=2100?SULC[id-2100]:LIBC[id-2000];
+const contCl=id=>id>=2300?UCLC[id-2300]:id>=2200?MUNC[id-2200]:id>=2100?SULC[id-2100]:LIBC[id-2000];
 const CONTS={
   lib:{n:'Copa Libertadores',cur:'Libertadores',x:LIBC,nbr:7,h:'libH',q:'libQ',conq:'lib',fama:10,camp:'Campeão da América!',campT:'conquista a América'},
   sula:{n:'Copa Sul-Americana',cur:'Sul-Americana',x:SULC,nbr:6,h:'sulaH',q:'sulaQ',conq:'sula',fama:6,camp:'Campeão da Sul-Americana!',campT:'conquista a Sul-Americana'}};
