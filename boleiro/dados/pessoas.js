@@ -61,6 +61,8 @@ const CONQ={
   estreia:['Estreia','Jogou a primeira partida como profissional.'],
   gol1:['Primeiro gol','Marcou o primeiro gol como profissional.'],
   hat:['Hat-trick','Três gols no mesmo jogo.'],
+  muralha:['Muralha','Eleito o melhor goleiro de uma liga.'],
+  xerife:['Xerife','Eleito o melhor defensor de uma liga.'],
   j100:['100 jogos','Cem partidas como profissional.'],
   j300:['300 jogos','Trezentas partidas como profissional.'],
   g50:['50 gols','Cinquenta gols como profissional.'],
@@ -91,4 +93,4 @@ const CONQ={
   veterano:['Veterano','Jogou como profissional aos 38 anos.'],
   limpo:['Fair play','Uma temporada inteira (20+ jogos) sem cartão.']};
 /* prêmios fictícios de fim de temporada (Gazeta da Bola) */
-const PREM={art:'Artilheiro',craque:'Craque do campeonato',sel:'Seleção do campeonato',rev:'Revelação',estrela:'Troféu Estrela Mundial',estrela3:'Top 3 do Troféu Estrela Mundial',galera:'Craque da Galera'};
+const PREM={art:'Artilheiro',craque:'Craque do campeonato',sel:'Seleção do campeonato',rev:'Revelação',estrela:'Troféu Estrela Mundial',estrela3:'Top 3 do Troféu Estrela Mundial',galera:'Craque da Galera',gk:'Melhor goleiro',df:'Melhor defensor'};

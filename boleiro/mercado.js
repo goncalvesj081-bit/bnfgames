@@ -25,10 +25,10 @@ const aplVals=()=>{const d=S.p.din;return [1e4,5e4,2e5,1e6,5e6].filter(v=>v<=d).
 function compraCasa(i){const P=S.p,c=CASAS[i];if(!c||P.casa>i||P.din<c.v-(P.casa?CASAS[P.casa-1].v*.9:0))return;P.din-=c.v-(P.casa?CASAS[P.casa-1].v*.9:0);P.casa=i+1;bump('fam',20);bump('moral',10);conq('casa');decisao('Comprou: '+c.n.toLowerCase());notic(6,`${P.cam} dá ${c.n.toLowerCase()}`,'"Era o sonho da minha mãe", disse o jogador.')}
 
 /* ---------- propostas ---------- */
-function propNova(livre){const G=S.g,P=S.p,o=P.xf,em=G.emp,cur=temClube()?G.clube:null,pool=[];
+function propNova(livre,forc){const G=S.g,P=S.p,o=P.xf,em=G.emp,cur=temClube()?G.clube:null,pool=[];
   G.clubs.forEach(c=>{if(c.id===cur)return;const d=o-c.f;if(d<-6||d>(livre?26:12))return;pool.push({c,w:Math.max(.1,1+(c.por||1)*.15-Math.abs(d-2)*.07)})});
   if(o>=66&&(em&&em.ext||P.fama>=35))G.ext.forEach(c=>{if(c.id===cur)return;const d=o-c.f;if(d<-5||d>12)return;pool.push({c,w:em&&em.ext?1.3:.8})});
-  if(!pool.length)return null;const tot=pool.reduce((s,x)=>s+x.w,0);let r=Math.random()*tot;const c=(pool.find(x=>(r-=x.w)<=0)||pool[0]).c;
+  if(!forc&&!pool.length)return null;const tot=pool.reduce((s,x)=>s+x.w,0);let r=Math.random()*tot;const c=forc||(pool.find(x=>(r-=x.w)<=0)||pool[0]).c;
   if(G.props.some(p=>p.cl===c.id))return null;
   const sal=Math.round(salMerc(o,c.div)*R(.85,1.25)*(1+(em?em.rede*.03:0))/100)*100,conc=Math.round(c.f+R(-5,7)),papel=o>=c.f+2?'tit':o>=c.f-3?(chance(.5)?'tit':'rod'):'res';
   return {id:'pr'+RI(1e5,9e5),cl:c.id,sal,anos:P.ida>=32?1:RI(2,4),luv:Math.round(sal*R(1,5)/1e3)*1e3,papel,conc,atr:atrasa(c),empF:em&&em.eti===0&&chance(.5)?1:0,fee:cur&&!G.base?Math.round(valM()*R(.8,1.3)/1e4)*1e4:0,inv:{},exp:G.abs+2,cp:0,emp:G.empr?1:0}}

@@ -128,6 +128,7 @@ function timeTemp(){const G=S.g,c=meu();if(!c)return [];const sai=[],chega=[];
 const capitao=()=>S.g.cap?null:S.g.time.find(t=>t.cap);
 
 /* ---------- o jogo ---------- */
+const DEFP=['GOL','ZAG','LAT','VOL'];
 const LCH=['chutou cruzado e parou no goleiro','acertou a trave','cabeceou por cima','perdeu cara a cara','bateu colocado e a bola raspou a trave'];
 function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,casa=cmp.h===me,adv=casa?cmp.a:cmp.h,o=P.xf,E=ESTJ[P.est];
   const es=escala(cmp),LZ=lanceDo(cmp,es);let on=null;
@@ -171,7 +172,7 @@ function meuJogo(cmp,pops){const G=S.g,P=S.p,me=cmp.tipo==='sel'?'BRA':G.clube,c
   else if(cmp.tipo==='sub20'){if(on){C.jb++;C.gb+=g;C.ab+=a;T.jb++;T.gb+=g;T.ab+=a;bump('fama',g*.15);bump('tec',(nota-6.5)*.5)}bump('moral',rs==='v'?1:rs==='d'?-1:0)}
   else{if(on){T.j++;C.j++;T.g+=g;C.g+=g;T.a+=a;C.a+=a;T.min+=on[1]-on[0];C.min+=on[1]-on[0];T.ns+=nota;T.nn++;C.ns+=nota;C.nn++;if(es.r==='tit'){T.tit++;C.tit++}
       if(cmp.tipo==='liga')T.gl[cmp.k]=(T.gl[cmp.k]||0)+g;else T.cps+=g;
-      const ps=passAt();ps.j++;ps.g+=g;ps.a+=a;
+      const ps=passAt();ps.j++;ps.g+=g;ps.a+=a;const cs=eles===0&&fr>.9&&DEFP.includes(P.pos)?1:0;if(cs){T.cs=(T.cs||0)+1;C.cs=(C.cs||0)+1;ps.cs=(ps.cs||0)+1;bump('tor',P.pos==='GOL'?1.5:.9);bump('fama',.4*famaW(compDe(G.clube)))}if(P.pos==='GOL'&&def)bump('tor',Math.min(def,6)*.25+np*2);
       bump('moral',(nota-6.5)*1.5);bump('tor',((nota-6.5)*1.2+g*1.5)*E.t);bump('tec',(nota-6.5)*.8);bump('fama',(g*.8+a*.3+(nota>=8?.5:0))*famaW(compDe(G.clube))*E.f);
       if(C.j===1)conq('estreia');if(g&&C.g===g)conq('gol1');if(g>=3){conq('hat');C.hat++;notic(8,`${P.cam} faz três contra o ${cl(adv).n}`,`Hat-trick ${casa?'em casa':'fora de casa'}, nota ${f1(nota)}.`)}
       if(g&&P.lesG){conq('volta');P.lesG=0}if(P.ida>=38)conq('veterano');G.semJ=0}
@@ -226,7 +227,10 @@ function semanaEvolui(jogou){const G=S.g,P=S.p,A=G.acts;cresce(jogou);
   if(P.fama>famaTeto())P.fama=Math.max(0,P.fama-.3);if(P.vida==='conf')bump('moral',.3);if(P.vida==='luxo'){bump('moral',.6);bump('fama',.15)}
   if(G.pun>0)G.pun--}
 /* faixa provável do potencial (estável: sai do id do jogador, sem sorteio) */
-function potFaixa(){const P=S.p;if(P.ida>=29)return null;const o=ovr(),pt=Math.round(Math.max(P.pot,P.xf)),w=Math.round(clamp(16-(P.ida-16)*1.6-P.obs*3,2,16)),off=hashS(P.id+':'+w+':'+pt)%(w+1);let lo=Math.max(o,pt-off),hi=Math.max(lo+1,lo+w);if(hi>99){lo-=hi-99;hi=99}return [Math.max(o,lo),hi]}
+/* faixa do potencial: o topo acompanha o teto escondido (sobe e desce junto com ele, com uma folga fixa por jogador);
+   com a idade e os olheiros a faixa estreita pelo lado de baixo, então o esforço nunca aparece como teto menor */
+function potFaixa(){const P=S.p;if(P.ida>=29)return null;const o=ovr(),pt=Math.max(o,Math.round(Math.max(P.pot,P.xf))),w=Math.round(clamp(16-(P.ida-16)*1.6-P.obs*3,2,16)),u=hashS(P.id+':pf')%(Math.min(w,4)+1);
+  const hi=Math.min(99,pt+u),lo=Math.max(o,Math.min(pt,hi-w));return [lo,Math.max(lo+1,hi)]}
 
 /* ---------- indicadores ---------- */
 const IND={forma:'Forma',moral:'Moral',tec:'Técnico',tor:'Torcida',ves:'Vestiário',fama:'Fama'};
@@ -271,7 +275,7 @@ const atrasa=c=>c.ext?(c.div==='ARA'?(chance(.12)?1:0):(chance(.05)?1:0)):(chanc
 
 /* ---------- temporada ---------- */
 function fimTemporada(){const G=S.g,P=S.p,me=G.clube,c=meu(),T=G.temp;
-  const res={ano:G.ano,ida:P.ida,cl:me,clN:c?c.n:'Sem clube',div:c?c.div:'',j:T.j,g:T.g,a:T.a,nota:T.nn?T.ns/T.nn:null,tit:[],prem:[],pos:null,sit:'',base:G.base?1:0,o0:G.serie.find(s=>s.y===G.ano)?G.serie.find(s=>s.y===G.ano).o:Math.round(P.xf),o:Math.round(P.xf),sel:T.sj,selg:T.sg,jb:T.jb,gb:T.gb,cps:null};
+  const res={ano:G.ano,ida:P.ida,cl:me,clN:c?c.n:'Sem clube',div:c?c.div:'',j:T.j,g:T.g,a:T.a,cs:T.cs||0,nota:T.nn?T.ns/T.nn:null,tit:[],prem:[],pos:null,sit:'',base:G.base?1:0,o0:G.serie.find(s=>s.y===G.ano)?G.serie.find(s=>s.y===G.ano).o:Math.round(P.xf),o:Math.round(P.xf),sel:T.sj,selg:T.sg,jb:T.jb,gb:T.gb,cps:null};
   /* posição e títulos do clube atual */
   if(c&&!G.base){const L=G.lgs[c.div],o=classif(L),pos=o.indexOf(me)+1;res.pos=pos;const br=ehBR(c.div);
     if(pos===1){const t=(br?(c.div==='A'?'Campeão brasileiro':'Campeão da '+DIVS[c.div].n):'Campeão da '+LIGAS[c.div].n)+' '+G.ano;res.tit.push(t);if(c.div==='A')conq('bras')}

@@ -24,8 +24,9 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.11.0',SAVE_VERSION=2,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
+const VERSION='1.12.0',SAVE_VERSION=3,KEY='boleiro_v1',HALL_KEY='boleiro_galeria';
 const CHANGELOG=[
+  {v:'1.12.0',d:'22/12/2026',t:'Defensores, mercado e momentos',i:['Goleiro e defensores: jogos sem sofrer gol contam na temporada, na torcida e no legado. Prêmios novos de Melhor goleiro e Melhor defensor, conquistas Muralha e Xerife, e recorde de jogos sem sofrer gol no clube.','Proposta do maior rival: paga mais, mas a torcida está olhando. Recusar vira festa; aceitar vira traição, com vaia na volta ao estádio antigo.','Negociação: o empresário pode pedir luvas maiores, e você escolhe a cláusula de rescisão (baixa, padrão ou alta).','Volta para casa: a partir dos 32 anos, o clube que te revelou pode chamar você de volta.','Momentos marcantes: estreia, primeiro gol, finais, pênaltis decisivos, títulos e recordes ficam guardados em Carreira › Momentos e aparecem na despedida.','Correção: a faixa do potencial não encolhe mais por cima quando o esforço sobe o teto. O topo da faixa acompanha o teto; com a idade, ela só estreita por baixo.']},
   {v:'1.11.0',d:'22/12/2026',t:'Técnico e companheiros',i:['Cada companheiro tem a sua relação com você e uma personalidade (parceiro, líder, vaidoso, brincalhão, fechado). Amigos ajudam o vestiário; desafetos pesam toda semana.','Parceiro em campo: o amigo de linha com 70 de relação vira a sua dupla. Ele procura você nos lances, você marca e dá passes um pouco mais, e os gols da dupla são contados.','O técnico tem temperamento escondido (orgulhoso, aberto ou frio), que decide a melhor resposta quando ele te cobra em público. Converse com ele para descobrir.','Eventos novos: o preferido do técnico, garoto pedindo conselho, provocação do concorrente, amigo pensando em sair. Agenda nova: churrasco, fazer as pazes e treino de tabelas.','Aba Clube: painel de Relações e a coluna Rel. no elenco.']},
   {v:'1.10.1',d:'22/12/2026',t:'Arrumação geral',i:['Celular: os indicadores do topo cabem na tela em duas linhas e as abas não escondem mais a Análise.','Aba Jogos: competições agrupadas (Brasil, Internacional, Ligas do exterior); em cada competição aparecem só os seus jogos dela, e na do seu clube os 10 últimos com "Ver todos".','Jogo em que você não foi relacionado aparece como "não relacionado" (antes era "fora", que confundia com fora de casa).','Criação mais curta: números de 1 a 30 à mostra, o resto num toque.','Ranking da Estrela Mundial mostra o top 3 e recolhe o resto; craques brasileiros com nome brasileiro; recorde da seleção só aparece depois da estreia.']},
   {v:'1.10.0',d:'22/12/2026',t:'Pós-carreira',i:['Depois de pendurar as chuteiras, escolha o caminho: técnico, comentarista, dirigente ou formador de base.','Seis anos de decisões, cada uma com uma saída segura, uma média e uma ousada, com a chance à mostra. O que você fez em campo ajuda.','Cada caminho tem seis níveis, do auxiliar do sub-20 ao técnico da seleção; o título final vai para a galeria de carreiras.']},
@@ -69,13 +70,15 @@ function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
 /* campo novo entra aqui, de forma aditiva, subindo SAVE_VERSION (nunca apagar, renomear nem trocar IDs) */
 function migrate(s){if(!s)return s;s.sv=s.sv||1;
   if(s.sv<2&&s.p){if(s.p.pot0==null)s.p.pot0=s.p.pot;if(s.p.numP==null)s.p.numP=s.p.num}
+  /* 1.12.0: jogos sem sofrer gol (car.cs, temp.cs, pass[].cs) e momentos marcantes (g.mom, g.momT; os títulos antigos entram no momIni) */
+  if(s.sv<3&&s.g){const G=s.g;if(G.car&&G.car.cs==null)G.car.cs=0;if(G.temp&&G.temp.cs==null)G.temp.cs=0;(G.pass||[]).forEach(p=>{if(p.cs==null)p.cs=0})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 /* acertos que precisam do jogo carregado */
 function postLoad(){if(!S||!S.g)return;const G=S.g;if(S.p&&!S.p.va)vaIni(S.p);if(G.lgs&&G.sem<LIB_GW[0])CK.forEach(k=>{if(!G[k])contNova(k)});if(G.lgs&&!G.ucl&&G.sem<UCL_LW[0])uclNova();
   /* 1.8.0: conquista do Mundial de Clubes tinha a chave da Copa do Mundo */ if(S.conq&&S.conq.mundial&&!G.sel.titM&&(G.mundH||[]).some(h=>h.lv==='campeão')){S.conq.mundcl=S.conq.mundial;delete S.conq.mundial}
   /* 1.3.0: clubes estrangeiros com nome real; saves antigos trocam nome, sigla e cores pelo id */
-  const ex=c=>{const e=c&&c.id>=1000&&EXTC.find(x=>x.id===c.id);if(e){c.n=e.n;c.sg=e.sg;c.c1=e.c1;c.c2=e.c2}};(G.ext||[]).forEach(ex);(G.pass||[]).forEach(ex);if(!G.agenda)agendaNova();if(!G.dia)G.dia=[]}
+  const ex=c=>{const e=c&&c.id>=1000&&EXTC.find(x=>x.id===c.id);if(e){c.n=e.n;c.sg=e.sg;c.c1=e.c1;c.c2=e.c2}};(G.ext||[]).forEach(ex);(G.pass||[]).forEach(ex);if(!G.agenda)agendaNova();if(!G.dia)G.dia=[];if(!G.mom)momIni()}
 function hallGet(){try{return JSON.parse(store.get(HALL_KEY)||'[]')}catch(e){return []}}
 function hallAdd(r){const h=hallGet();h.unshift(r);store.set(HALL_KEY,JSON.stringify(h.slice(0,30)))}
 
