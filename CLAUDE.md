@@ -257,3 +257,27 @@ digitados em `vSetup`, limpos por `limpaNome`; os botões continuam como sugest�
 node tests/boleiro-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [posição]   # robô joga a carreira e varre as abas
 node tests/boleiro-textos.js       # executa toda agenda, evento, pergunta e consequência e acusa código vazando na tela
 ```
+
+## Bingo (`bingo.html` + pasta `bingo/`)
+
+Bingo online em salas com código, link (`?sala=CODIGO`) e QR Code. Não usa tabela no banco: só mensagens
+ao vivo do Supabase Realtime (broadcast e presença) no canal público `bnf-bingo-CODIGO`.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `bingo/regras.js` | Cartelas de 75 e 90 bolas (`cartela(sala,rod,id,i,sal,tipo)`, determinística), prêmios (`PREMIOS`, `grupos`, `faltam`), frases das bolas (`CANTO`) |
+| `bingo/rede.js` | `Rede.entrar()`: transporte Supabase, ou `BroadcastChannel` entre abas com `#dev` |
+| `bingo/sala.js` | Estado da sala `S`, sorteio, conferência (`confere`), troca de anfitrião (`assume`, `passa`), entrada e saída, relógio |
+| `bingo/telas.js` | Telas (`v*`), sons, voz, `render()` e `act()` |
+| `bingo/lib/` | `supabase.js` e `qrcode.js` (MIT, sem alteração) |
+
+- Só o anfitrião muda o estado, sempre por `muda(f)`, e manda o estado inteiro (`st`). Quem recebe compara `ep`
+  (troca de anfitrião) e `v` em `maisNovo`. `dono` é quem criou a sala: se ele cai, outro assume e devolve quando ele volta.
+- Tudo o que vem da rede passa por `limpaSt`/`limpaNome` e `esc()`: qualquer um com o código pode mandar mensagem.
+- Mudar `cartela()` muda as cartelas de salas abertas: suba o `VERSION` e o `?v=` do `bingo.html`.
+
+```bash
+node tests/bingo.js [pasta]   # cartelas e uma sala com três abas (rodada, recarregar, queda do anfitrião)
+```
+
+O `node tests/bingo-rede.js` testa a biblioteca real do Supabase contra um servidor simulado (entrada, bolas, reconexão).
