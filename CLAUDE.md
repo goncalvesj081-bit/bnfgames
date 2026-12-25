@@ -281,3 +281,8 @@ node tests/bingo.js [pasta]   # cartelas e uma sala com três abas (rodada, reca
 ```
 
 O `node tests/bingo-rede.js` testa a biblioteca real do Supabase contra um servidor simulado (entrada, bolas, reconexão).
+
+## Supabase
+
+Projeto `bnf-games` (`bnf-config.js`, chave pública). Esquema das estatísticas em `docs/bnf-schema.sql`; o `admin.html` só mostra
+dados a usuários incluídos em `bnf_admins`. O `nexus.html` ainda aponta para o projeto antigo (contas, `profiles` e `cards`), que não responde.
