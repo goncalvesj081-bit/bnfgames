@@ -21,8 +21,15 @@ const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-B
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(1).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.0.0',SAVE_VERSION=1,KEY='mandato_v1',HALL_KEY='mandato_galeria';
+const VERSION='1.1.0',SAVE_VERSION=2,KEY='mandato_v1',HALL_KEY='mandato_galeria';
 const CHANGELOG=[
+  {v:'1.1.0',d:'28/12/2026',t:'Deputado e governador',i:[
+    'Deputado: emendas para as regiões (com quem executa podendo ser uma roubada), comissões, projetos na Assembleia e fiscalização do governo.',
+    'Governador: hospitais, escolas, estradas, água e segurança, obras estaduais, dívida, Assembleia e prefeitos pedindo convênio.',
+    'O estado vira um segundo território: oito regiões em volta de cidades reais, cada uma com um prefeito que pesa na eleição.',
+    'As eleições estaduais caem dois anos depois das municipais. No meio do mandato, dá para se arriscar a outro cargo: vereador e deputado mantêm a cadeira se perderem; prefeito e governador precisam sair antes.',
+    'Duas entradas novas: "Direto na Assembleia" e "Direto no governo", com o estado quebrado.',
+    '17 pautas novas com fato escondido, sete eventos e seis conquistas. Carreiras já começadas continuam e podem subir para o estado.']},
   {v:'1.0.0',d:'28/12/2026',t:'Primeiro mandato',i:[
     'Duas entradas: "Carreira completa", da campanha para vereador em diante, ou "Direto na prefeitura", com uma cidade já quebrada.',
     '270 cidades reais dos 27 estados. Políticos, partidos, empresas e valores são fictícios.',
@@ -34,9 +41,8 @@ const CHANGELOG=[
     'Balanço das promessas, despedida em cartões e galeria de carreiras.']}];
 const ROADMAP=[
   {t:'Secretário completo',d:'Um mandato inteiro cuidando de uma área, com meta e chefe.'},
-  {t:'Deputado',d:'Emendas, comissões e bases em várias cidades.'},
-  {t:'Governador',d:'Polícia, hospitais, dívida e prefeitos pedindo dinheiro.'},
-  {t:'Presidência da Câmara',d:'Disputar o comando da Casa como vereador.'}];
+  {t:'Brasília',d:'Deputado federal e senador, com emendas maiores e votações nacionais.'},
+  {t:'Presidência da Câmara',d:'Disputar o comando da Casa como vereador ou deputado.'}];
 
 /* ---------- save ---------- */
 const store={mem:{},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}},get(k){try{const r=localStorage.getItem(k);return r===null?(this.mem[k]||null):r}catch(e){return this.mem[k]||null}},del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]}};
@@ -44,7 +50,10 @@ let S=null;
 const UI={screen:'cover',tab:'painel',setup:{},modal:null,toast:null,mute:store.get('mandato_mute')==='1',open:null};
 function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
 /* campo novo entra aqui, de forma aditiva, subindo SAVE_VERSION (nunca apagar, renomear nem trocar IDs) */
-function migrate(s){if(!s)return s;s.sv=s.sv||1;s.sv=SAVE_VERSION;return s}
+function migrate(s){if(!s)return s;s.sv=s.sv||1;
+  /* 1.1.0: segundo território (o), escala (esc), eleição no meio do mandato (meio), cargos já exercidos (cg) e de qual cargo é a sequência (consecK) */
+  if(s.sv<2){s.esc=s.esc||'mun';if(s.o===undefined)s.o=null;if(s.meio===undefined)s.meio=null;if(!s.consecK)s.consecK='pref';if(!s.cg){s.cg={};(s.hist||[]).forEach(h=>s.cg[h.k]=1);if(s.g&&s.g.k)s.cg[s.g.k]=1}}
+  s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 function hallGet(){try{return JSON.parse(store.get(HALL_KEY)||'[]')}catch(e){return []}}
 function hallAdd(r){const h=hallGet();h.unshift(r);store.set(HALL_KEY,JSON.stringify(h.slice(0,30)))}

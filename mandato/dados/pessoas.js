@@ -14,8 +14,10 @@ const PART={
   ancora:{n:'Âncora',d:'Contas em dia. A folha e a dívida pesam um pouco menos.',c:'#3C5A73'},
   raiz:{n:'Raiz',d:'Tradição e família. Começa mais conhecido.',c:'#4B7F45'},
   semente:{n:'Semente',d:'Educação e juventude. Imagem melhor e redes mais fortes.',c:'#7A4E9A'}};
-const SV={sau:{n:'Saúde',s:'Secretaria de Saúde'},edu:{n:'Educação',s:'Secretaria de Educação'},obr:{n:'Ruas e obras',s:'Secretaria de Obras'},lim:{n:'Limpeza e ambiente',s:'Secretaria de Serviços Urbanos'},soc:{n:'Assistência e lazer',s:'Secretaria de Assistência Social'}};
-const SVK=Object.keys(SV);
+const SVM={sau:{n:'Saúde',s:'Secretaria de Saúde'},edu:{n:'Educação',s:'Secretaria de Educação'},obr:{n:'Ruas e obras',s:'Secretaria de Obras'},lim:{n:'Limpeza e ambiente',s:'Secretaria de Serviços Urbanos'},soc:{n:'Assistência e lazer',s:'Secretaria de Assistência Social'}};
+/* SV aponta para os serviços da cidade ou do estado (setEsc, em estado.js) */
+let SV=SVM;
+const SVK=Object.keys(SVM);
 /* c: custo em receitas mensais; m: meses de obra; s: serviço que melhora; h: humor do bairro na entrega */
 const OBRAS={
   tapa:{n:'Operação tapa-buraco',c:.18,m:2,s:'obr',x:3,h:7},
@@ -59,7 +61,7 @@ const VPROJ={
   gastos:{t:'Teto para propaganda oficial',d:'O prefeito odeia. A imprensa também.',f:-10,e:{img:6,con:3}}};
 const CONQ={
   eleito:['Diplomado','Vença a primeira eleição'],pref:['A chave da cidade','Assuma a prefeitura'],reel:['Mais quatro anos','Seja reeleito'],
-  lava:['De lavada','Vença para prefeito com 60% ou mais'],prom:['Palavra dada','Cumpra todas as promessas de um mandato'],azul:['Contas no azul','Feche um mandato de prefeito com caixa positivo'],
-  divida:['Nome limpo','Zere a dívida da prefeitura'],obras:['Mestre de obras','Entregue 8 obras num mandato'],amado:['Unanimidade','Tenha 75 ou mais em todos os bairros'],
-  volta:['A volta','Vença uma eleição depois de uma derrota'],limpo:['Ficha na mesa','Termine a carreira sem nenhum favor aceito'],fiscal:['Pegou no flagra','Comprove uma irregularidade do prefeito'],
-  resgate:['Do buraco ao asfalto','Seja reeleito começando direto na prefeitura quebrada'],longa:['Vida pública','Complete 16 anos de carreira']};
+  lava:['De lavada','Vença para prefeito ou governador com 60% ou mais'],prom:['Palavra dada','Cumpra todas as promessas de um mandato'],azul:['Contas no azul','Feche um mandato no Executivo com caixa positivo'],
+  divida:['Nome limpo','Zere a dívida da prefeitura ou do estado'],obras:['Mestre de obras','Entregue 8 obras num mandato'],amado:['Unanimidade','Tenha 75 ou mais em todos os bairros ou regiões'],
+  volta:['A volta','Vença uma eleição depois de uma derrota'],limpo:['Ficha na mesa','Termine a carreira sem nenhum favor aceito'],fiscal:['Pegou no flagra','Comprove uma irregularidade do governo'],
+  resgate:['Do buraco ao asfalto','Seja reeleito começando direto num governo quebrado'],longa:['Vida pública','Complete 16 anos de carreira']};

@@ -260,9 +260,9 @@ node tests/boleiro-textos.js       # executa toda agenda, evento, pergunta e con
 
 ## Mandato (`mandato.html` + pasta `mandato/`)
 
-Simulador de carreira política municipal, no molde do Diretoria: campanha de oito semanas, mandato de vereador
-(rodada de dois meses) ou de prefeito (rodada de um mês), balanço das promessas e nova eleição, com duas entradas
-("Carreira completa" e "Direto na prefeitura"). Cidades reais; políticos, partidos, empresas e valores fictícios;
+Simulador de carreira política, no molde do Diretoria: campanha de oito semanas, mandato de vereador ou deputado
+(rodada de dois meses), de prefeito ou governador (rodada de um mês), balanço das promessas e nova eleição, com quatro
+entradas ("Carreira completa", "Direto na prefeitura", "Direto na Assembleia" e "Direto no governo"). Cidades reais; políticos, partidos, empresas e valores fictícios;
 brasão genérico. Tudo por botão. O jogo não cita leis: as simplificações eleitorais e fiscais estão em
 `docs/mandato-regras.md` e aparecem no jogo como "a conferir".
 
@@ -273,7 +273,9 @@ brasão genérico. Tudo por botão. O jogo não cita leis: as simplificações e
 | `mandato/dados/pessoas.js` | `ORIG`, `PART`, serviços (`SV`), `OBRAS`, promessas (`PROM`, `ok(G)`), projetos do prefeito (`PROJ`) e do vereador (`VPROJ`), `CONQ` |
 | `mandato/dados/pautas.js` | `PAUTA` (fato escondido `h` 0/1: campo que é par `[a,b]` vale conforme `h`; `inv`, `o` com `q`/`e`/`r`, `w` explicação) e `FUT` (consequências atrasadas) |
 | `mandato/dados/eventos.js` | `EVT` (mesmo formato; `c:[]` só dispara pelo motor: `cobra`, `secesc`, `cassa`), `AGENDA`, `INTER`, `ENTREV` e `DEBATE` (opção 0 é a melhor), `FORA` (anos sem cargo), `CEV` (campanha) |
-| `mandato/motor.js` | Cidade `S.c` (a mesma a carreira inteira), efeitos (`apl(e,c)` devolve as etiquetas; ganhos encolhem perto do teto em `enc`), casos (`novoCaso`, `casoInv`, `casoDecide`), rodada (`passa`, `mesPref`, `mesNpc`, `contaMes`), secretários, Câmara (`tende`, `previsao`, `vota`), fiscalização, obras com licitação, cassação e `balanco` |
+| `mandato/dados/estado.js` | Conteúdo estadual: `UFPOP` (Censo 2022), serviços `SVE`, obras com `est:1`, projetos `PROJG` e `PROJD` (`tg`: quem gosta ou odeia), comissões `COM`, pedidos `PEDP` e o que é acrescentado a `PROM`, `PAUTA`, `EVT`, `FUT`, `ENTREV`, `AGENDA` e `CONQ`. Carregado depois do `eventos.js` |
+| `mandato/estado.js` | Dois territórios: `S.esc` (`mun`/`est`), `S.c` é sempre o atual e `S.o` guarda o outro (`trocaEsc`, `novoEstado`, `setEsc`); eleição no meio do mandato (`meioOferece`, `meioVai`, `meioFim`, `S.meio`), emendas (`emAbre`, `emFecha`, `G.em`), comissões, pedidos dos prefeitos (`G.ped`, `pedFecha`; `b.pf` é o prefeito da região) |
+| `mandato/motor.js` | Território `S.c`, efeitos (`apl(e,c)` devolve as etiquetas; ganhos encolhem perto do teto em `enc`), casos (`novoCaso`, `casoInv`, `casoDecide`), rodada (`passa`, `mesPref`, `mesNpc`, `contaMes`), secretários, Câmara (`tende`, `previsao`, `vota`), fiscalização, obras com licitação, cassação e `balanco` |
 | `mandato/campanha.js` | `iniciaCamp`, `forcaB`/`pesq` (sem sorteio), ações `CACT`, aliança, debate, `eleicao`, `posEleicao` e os anos fora do cargo |
 | `mandato/legado.js` | `legado()`, `fimJogo` e a despedida em cartões (`adeusShow`) |
 | `mandato/telas.js` | Telas, `render()`, `act()` e inicialização (`window.__man` no `#dev`) |
@@ -281,10 +283,14 @@ brasão genérico. Tudo por botão. O jogo não cita leis: as simplificações e
 - Caixa e dívida ficam em **receitas mensais** (`S.c.cx`, `S.c.div`); a tela converte com `mv()`. Nas pautas, `cx` só vale para o prefeito.
 - Fases em `S.phase`: `camp`, `apura`, `game`, `bal`, `cand`, `fora`, `fim`. Depois do balanço, `S.ano` já é o começo do próximo mandato.
 - Favor aceito (`e.fav`) entra em `S.fav` e é cobrado em qualquer mandato seguinte (`EVT.cobra`). Consequências em `S.fut`, com o mês absoluto `S.abs`.
+- Cargos: `ver`, `pref`, `dep`, `gov`. Nunca compare `k==='pref'`: use `ex(k)` (Executivo), `isP()` (cargo atual é Executivo),
+  `escCargo(k)` e `W(municipal, estadual)` para textos e valores. Nos textos do conteúdo: `{casa} {membros} {ogoverno} {nogoverno} {dolugar} {Ochefe}`.
+- Quem larga um cargo executivo no meio perde imagem e 4 pontos de força em toda campanha seguinte (`cp.larg`).
 - Mesmas regras de save, versão, `?v=` e sorteio dos outros jogos.
 
 ```bash
-node tests/mandato-jogar.js [eleições] [semente] [pasta] [bom|meio|ruim] [carreira|prefeitura] [fem]   # robô clica nos botões reais
+node tests/mandato-migracao.js [ref-git]   # save antigo carregado e jogado na versão atual
+node tests/mandato-jogar.js [eleições] [semente] [pasta] [bom|meio|ruim] [carreira|prefeitura|deputado|governo] [fem]   # robô clica nos botões reais
 node tests/mandato-textos.js     # toda pauta tem opção boa para cada fato, chaves válidas e textos sem marca sobrando
 ```
 
