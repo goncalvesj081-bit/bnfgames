@@ -29,3 +29,6 @@ A população dos estados (`UFPOP`, em `dados/estado.js`) é a do Censo 2022, co
 (`servicodados.ibge.gov.br`, agregado 4714, variável 93) em 28/12/2026.
 
 Divisão da folha entre as áreas (`FOLP`), economia dos cortes (`CORTES`) e adiantamento da dívida sem multa são valores e regras do jogo.
+
+⚠ Impostos: o jogo deixa mudar IPTU, ISS, IPVA e ICMS uma vez por ano, com efeito no mês seguinte e sem votação. Quem
+pode mudar o quê, por qual caminho e a partir de quando está a conferir. Percentuais e reações são valores do jogo.

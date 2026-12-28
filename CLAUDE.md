@@ -283,6 +283,7 @@ brasão genérico. Tudo por botão. O jogo não cita leis: as simplificações e
 - Caixa e dívida ficam em **receitas mensais** (`S.c.cx`, `S.c.div`); a tela converte com `mv()`. Nas pautas, `cx` só vale para o prefeito.
 - Fases em `S.phase`: `camp`, `apura`, `game`, `bal`, `cand`, `fora`, `fim`. Depois do balanço, `S.ano` já é o começo do próximo mandato.
 - Gasto por área: `gastoArea(k)` divide a folha pelos pesos `FOLP`; `CORTES`/`corteFaz` (um de cada por ano, `G.cort`), `congela` (`G.cong`) e o painel `vReduz`, na aba Cidade.
+- Impostos: `IMPO` (`a` IPTU/IPVA, `b` ISS/ICMS), nível em `S.c.imp` (−1, 0, 1), `impMuda` (uma mudança por ano), `impB(b)` na meta de cada bairro, `devCobra` e o painel `vImp`. Voltam ao normal quando outro mandato começa.
 - `amortiza(p)` (em `motor.js`) usa 25, 50 ou 100% do que o caixa cobre para abater a dívida (`vAmort`, em Contas do mês).
 - Favor aceito (`e.fav`) entra em `S.fav` e é cobrado em qualquer mandato seguinte (`EVT.cobra`). Consequências em `S.fut`, com o mês absoluto `S.abs`.
 - Cargos: `ver`, `pref`, `dep`, `gov`. Nunca compare `k==='pref'`: use `ex(k)` (Executivo), `isP()` (cargo atual é Executivo),

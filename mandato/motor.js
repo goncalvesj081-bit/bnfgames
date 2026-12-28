@@ -103,6 +103,7 @@ function casoFecha(c){const G=S.g;G.pau=G.pau.filter(x=>x!==c);const vota=c.vota
 
 /* ---------- mandato ---------- */
 function startMandato(k){const keep=S.g&&S.g.k===k&&ex(k)?S.g.obras.filter(o=>!o.fim):[];
+  if(!(S.g&&S.g.k===k&&ex(k)))S.c.imp={a:0,b:0,m:{}};
   S.g={k,m:0,h:HTURNO[k],pau:[],pop:[],at:0,vis:{},ent:0,fis:0,fisOk:0,leis:{},pos:'ind',obras:keep,lic:null,prom:(S.camp&&S.camp.prom)||[],dec:0,boas:0,ser:[],cas:0,agR:null,agU:{},projM:-9,scand:{},entH:{},luz:0};
   S.phase='game';S.camp=null;const C=S.c;conq(k==='ver'?'eleito':k);S.cg=S.cg||{};S.cg[k]=1;if(S.cg.ver&&S.cg.pref&&S.cg.dep&&S.cg.gov)conq('quatro');if(k==='gov'&&S.modo==='carreira')conq('vila');if(k==='dep')S.g.em=3;if(k==='gov'){pedNovo();pedNovo()}
   if(ex(k)){SVK.forEach(s=>{if(!C.sec[s])S.g.scand[s]=candSec()});S.consec=S.consecK===k?S.consec+1:1;S.consecK=k}else S.consec=0;
@@ -115,8 +116,25 @@ function secTroca(k){S.c.sec[k]=null;S.g.scand[k]=candSec()}
 function serie(){S.g.ser.push({m:S.g.m,a:Math.round(aprov()*10)/10,c:Math.round(S.c.cx*100)/100})}
 
 /* conta do mês da prefeitura, em receitas mensais (sem sorteio: a tela usa a mesma função) */
-function contaMes(){const C=S.c,anc=S.p.part==='ancora'?.985:1,mes=S.g?S.g.m%12:5;const x={rec:(1+C.recx/100)*(mes===11?1.12:mes===0?1.08:mes>=6&&mes<=8?.95:1),fol:C.fol/100*anc,cus:SVK.reduce((a,k)=>a+CUST[C.nv[k]],0)+C.cusx/100,cam:W(.05,.1),par:Math.min(C.div,C.div>0?Math.max(.012,C.div*.012):0),jur:C.div*.006*anc};x.sal=x.rec-x.fol-x.cus-x.cam-x.par-x.jur;return x}
+function contaMes(){const C=S.c,anc=S.p.part==='ancora'?.985:1,mes=S.g?S.g.m%12:5;const x={rec:(1+C.recx/100+impRec())*(mes===11?1.12:mes===0?1.08:mes>=6&&mes<=8?.95:1),fol:C.fol/100*anc,cus:SVK.reduce((a,k)=>a+CUST[C.nv[k]],0)+C.cusx/100,cam:W(.05,.1),par:Math.min(C.div,C.div>0?Math.max(.012,C.div*.012):0),jur:C.div*.006*anc};x.sal=x.rec-x.fol-x.cus-x.cam-x.par-x.jur;return x}
 const alvoSv=k=>{const C=S.c,s=C.sec[k];return clamp(26+C.nv[k]*15+(s?s.comp:22)*.3-(C.cx<-1?8:0)-(S.g&&S.g.cong&&isP()?3:0),5,95)};
+/* impostos: C.imp guarda o nível de cada um (-1 baixo, 0 normal, 1 alto) e o mês da última mudança (m). Valores do jogo.
+   r: % da receita por nível; bai: pontos na meta de cada bairro [baixo, alto]; mov: % de receita ganho ou perdido por mês pelo movimento do comércio */
+const IMPO={
+  a:{n:['IPTU','IPVA'],d:['Pesa em cada casa. Os bairros sentem direto.','Pesa em quem tem carro ou moto. As regiões sentem direto.'],r:.02,bai:[3,-5],mov:0},
+  b:{n:['ISS','ICMS'],d:['Pesa no comércio e nos serviços. Alto demais, o movimento cai aos poucos; baixo, cresce.','Pesa em tudo o que se compra. Alto demais, empresa vai embora aos poucos; baixo, o movimento cresce.'],r:.025,bai:[1.5,-2.5],mov:.06}};
+const impDe=()=>S.c.imp||(S.c.imp={a:0,b:0,m:{}});
+const impN=k=>W(IMPO[k].n[0],IMPO[k].n[1]);
+const impRec=()=>{const I=S.c.imp;return I?I.a*IMPO.a.r+I.b*IMPO.b.r:0};
+/* cada bairro sente de um jeito (0,6 a 1,4), sem sorteio */
+const impSen=b=>.6+(hashS(b.n+'imp')%9)/10;
+const impB=b=>{const I=S.c.imp;return I?['a','b'].reduce((t,k)=>t+(I[k]?IMPO[k].bai[I[k]>0?1:0]:0),0)*impSen(b):0};
+const impFalta=k=>{const m=impDe().m[k];return m==null?0:Math.max(0,12-(S.abs-m))};
+function impMuda(k,n){if(!IMPO[k]||![-1,0,1].includes(n)||!isP()||S.phase!=='game')return;const I=impDe(),d=n-I[k];if(!d||impFalta(k))return;I[k]=n;I.m[k]=S.abs;const t=`${impN(k)} ${n>0?'alto':n<0?'baixo':'normal'}`;
+  UI.imR={t,x:d>0?'O carnê chegou antes da explicação.':'A notícia correu mais rápido que o decreto.',fx:apl(d>0?{hum:-2*d,img:-2*d,cam:-2*d}:{hum:-1.5*d,img:-1*d},{dec:t})};diario(`Mudou o imposto: ${t}`);notic(d>0?`Sobe o ${impN(k)}`:`Cai o ${impN(k)}`,d>0?'Comerciantes e moradores fazem a conta.':'O governo diz que cabe no orçamento.')}
+/* cobrança de devedores: entra uma vez por ano */
+const devFalta=()=>{const m=impDe().m.dev;return m==null?0:Math.max(0,12-(S.abs-m))};
+function devCobra(){const G=S.g;if(!isP()||S.phase!=='game'||G.h<2||devFalta())return;G.h-=2;impDe().m.dev=S.abs;UI.imR={t:'Cobrança de devedores',x:'Metade era empresa grande que "tinha esquecido".',fx:apl({cx:.05,hum:-1,art:-1},{dec:'Cobrança de devedores'})};diario('Cobrou os maiores devedores de imposto')}
 /* gasto por área: a folha é dividida por pesos do jogo; o resto (adm) é o gabinete e a administração */
 const FOLP={mun:{sau:.27,edu:.38,obr:.09,lim:.08,soc:.07},est:{sau:.2,edu:.34,obr:.05,lim:.04,soc:.26}};
 function gastoArea(k){const x=contaMes(),pes=x.fol*FOLP[S.esc][k],ver=CUST[S.c.nv[k]];return {pes,ver,tot:pes+ver,pc:(pes+ver)/x.rec*100}}
@@ -135,10 +153,10 @@ const AMORT=[25,50,100];
 const amortV=p=>Math.max(0,Math.min(S.c.cx,S.c.div))*p/100;
 function amortiza(p){if(!isP()||S.phase!=='game'||!AMORT.includes(p))return;const C=S.c,v=amortV(p);if(v<=0)return;const t=mv(v);C.cx-=v;C.div-=v;if(C.div<1e-6)C.div=0;if(C.cx<1e-6)C.cx=0;
   if(C.div<=0){conq('divida');diario(`Quitou a dívida ${W('da prefeitura','do estado')}, com ${t} do caixa`)}else diario(`Adiantou ${t} da dívida`);UI.amR=C.div<=0?`Dívida quitada com ${t}. A parcela sumiu das contas.`:`${t} abatidos da dívida.`}
-function mesPref(){const C=S.c,G=S.g,x=contaMes();C.cx+=x.sal;C.div=Math.max(0,C.div-x.par);if(!G.cong)C.fol+=W(.045,.03);if(C.div<=0)conq('divida');
+function mesPref(){const C=S.c,G=S.g,x=contaMes();C.cx+=x.sal;C.div=Math.max(0,C.div-x.par);if(C.imp&&C.imp.b)C.recx-=C.imp.b*IMPO.b.mov;if(!G.cong)C.fol+=W(.045,.03);if(C.div<=0)conq('divida');
   SVK.forEach(k=>C.sv[k]=clamp(C.sv[k]+(alvoSv(k)-C.sv[k])*.07+R(-.6,.6),0,100));
   const med=avg(SVK.map(k=>C.sv[k]));
-  C.bai.forEach(b=>{const alvo=.5*C.sv[b.nec]+.2*med+.22*S.p.img;b.h=clamp(b.h+(alvo-b.h)*.055+R(-.7,.7),0,100)});
+  C.bai.forEach(b=>{const alvo=.5*C.sv[b.nec]+.2*med+.22*S.p.img+impB(b);b.h=clamp(b.h+(alvo-b.h)*.055+R(-.7,.7),0,100)});
   if(C.cx<-1&&!(G.m%3)){const fx=apl({hum:-3,img:-2,cam:-1});msg('Salário atrasado','O caixa não fechou a folha. Servidores fazem fila no banco e a cidade inteira fica sabendo.',fx,'Caixa muito negativo')}
   if(C.fol>limF()&&G.m%6===5){const fx=apl({img:-3});msg('Alerta sobre a folha',`A folha consome ${f1(C.fol)}% da receita, acima do limite de ${limF()}% usado pelo jogo (a conferir). O órgão de contas mandou um aviso, e o aviso vazou.`,fx)}
   /* obras */

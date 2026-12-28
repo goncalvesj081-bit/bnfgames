@@ -21,8 +21,12 @@ const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-B
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(1).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.2.0',SAVE_VERSION=2,KEY='mandato_v1',HALL_KEY='mandato_galeria';
+const VERSION='1.3.0',SAVE_VERSION=3,KEY='mandato_v1',HALL_KEY='mandato_galeria';
 const CHANGELOG=[
+  {v:'1.3.0',d:'28/12/2026',t:'Impostos',i:[
+    'Prefeito mexe no IPTU e no ISS; governador, no IPVA e no ICMS: baixo, normal ou alto, com uma mudança por ano em cada um.',
+    'Cada bairro ou região sente de um jeito, e o painel mostra quem mais sente. Imposto alto no comércio espanta o movimento aos poucos; baixo faz crescer.',
+    'Cobrança de grandes devedores: dinheiro de uma vez só, uma vez por ano.']},
   {v:'1.2.0',d:'28/12/2026',t:'Controle do dinheiro',i:[
     'Prefeito e governador veem quanto cada área gasta por mês, em pessoal e em verba, e quanto custa cada nível.',
     'Painel novo "Onde dá para reduzir": a economia e o preço de cada corte, com cargos de confiança, contratos e contratações congeladas.',
@@ -57,6 +61,8 @@ function save(){if(S){S.sv=SAVE_VERSION;store.set(KEY,JSON.stringify(S))}}
 function migrate(s){if(!s)return s;s.sv=s.sv||1;
   /* 1.1.0: segundo território (o), escala (esc), eleição no meio do mandato (meio), cargos já exercidos (cg) e de qual cargo é a sequência (consecK) */
   if(s.sv<2){s.esc=s.esc||'mun';if(s.o===undefined)s.o=null;if(s.meio===undefined)s.meio=null;if(!s.consecK)s.consecK='pref';if(!s.cg){s.cg={};(s.hist||[]).forEach(h=>s.cg[h.k]=1);if(s.g&&s.g.k)s.cg[s.g.k]=1}}
+  /* 1.3.0: impostos em cada território; cortes e contratações congeladas no mandato (1.2.0) */
+  if(s.sv<3){[s.c,s.o].forEach(c=>{if(c&&!c.imp)c.imp={a:0,b:0,m:{}}});[s.g,s.meio&&s.meio.g].forEach(g=>{if(g){g.cort=g.cort||{};g.cong=g.cong||0}})}
   s.sv=SAVE_VERSION;return s}
 function load(){try{const r=store.get(KEY);return r?migrate(JSON.parse(r)):null}catch(e){return null}}
 function hallGet(){try{return JSON.parse(store.get(HALL_KEY)||'[]')}catch(e){return []}}
