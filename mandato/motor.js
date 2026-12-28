@@ -82,7 +82,7 @@ function apl(e,c){c=c||{};const P=S.p,C=S.c,fx=[],sg=x=>(x>0?'+':'−')+f1(Math.
       else if(k==='div'){C.div=Math.max(0,C.div+v);fx.push(['Dívida '+(v>0?'+':'')+mv(v),v>0?'er':'ok'])}
       else if(k==='fol'){C.fol=clamp(C.fol+v,30,80);fx.push(['Folha '+sg(v)+' pt',v>0?'er':'ok'])}
       else if(k==='rec'){C.recx+=v;fx.push(['Receita '+sg(v)+'%',v>0?'ok':'er'])}
-      else if(k==='cus'){C.cusx+=v;fx.push(['Custo mensal +'+mv(v/100),'er'])}}}
+      else if(k==='cus'){C.cusx+=v;fx.push(['Custo mensal '+(v>0?'+':'')+mv(v/100),v>0?'er':'ok'])}}}
   return fx}
 function fut(m,k,d){S.fut.push({q:S.abs+m,k,d:Object.assign({e:S.esc},d||{})})}
 
@@ -116,8 +116,26 @@ function serie(){S.g.ser.push({m:S.g.m,a:Math.round(aprov()*10)/10,c:Math.round(
 
 /* conta do mês da prefeitura, em receitas mensais (sem sorteio: a tela usa a mesma função) */
 function contaMes(){const C=S.c,anc=S.p.part==='ancora'?.985:1,mes=S.g?S.g.m%12:5;const x={rec:(1+C.recx/100)*(mes===11?1.12:mes===0?1.08:mes>=6&&mes<=8?.95:1),fol:C.fol/100*anc,cus:SVK.reduce((a,k)=>a+CUST[C.nv[k]],0)+C.cusx/100,cam:W(.05,.1),par:Math.min(C.div,C.div>0?Math.max(.012,C.div*.012):0),jur:C.div*.006*anc};x.sal=x.rec-x.fol-x.cus-x.cam-x.par-x.jur;return x}
-const alvoSv=k=>{const C=S.c,s=C.sec[k];return clamp(26+C.nv[k]*15+(s?s.comp:22)*.3-(C.cx<-1?8:0),5,95)};
-function mesPref(){const C=S.c,G=S.g,x=contaMes();C.cx+=x.sal;C.div=Math.max(0,C.div-x.par);C.fol+=W(.045,.03);if(C.div<=0)conq('divida');
+const alvoSv=k=>{const C=S.c,s=C.sec[k];return clamp(26+C.nv[k]*15+(s?s.comp:22)*.3-(C.cx<-1?8:0)-(S.g&&S.g.cong&&isP()?3:0),5,95)};
+/* gasto por área: a folha é dividida por pesos do jogo; o resto (adm) é o gabinete e a administração */
+const FOLP={mun:{sau:.27,edu:.38,obr:.09,lim:.08,soc:.07},est:{sau:.2,edu:.34,obr:.05,lim:.04,soc:.26}};
+function gastoArea(k){const x=contaMes(),pes=x.fol*FOLP[S.esc][k],ver=CUST[S.c.nv[k]];return {pes,ver,tot:pes+ver,pc:(pes+ver)/x.rec*100}}
+function gastoAdm(){return contaMes().fol*(1-SVK.reduce((a,k)=>a+FOLP[S.esc][k],0))}
+const alvoCom=(k,n)=>{const C=S.c,o=C.nv[k];C.nv[k]=n;const r=alvoSv(k);C.nv[k]=o;return r};
+/* cortes fora das áreas: um de cada por ano. eco = economia por mês, em receitas mensais */
+const CORTES={
+  cc:{t:'Cortar cargos de confiança',d:'Baixa a folha. Os padrinhos ficam nas cadeiras do plenário.',h:2,eco:.012,e:{fol:-1.2,cam:-5}},
+  ctr:{t:'Renegociar contratos',d:'Aluguel, combustível, telefone. Ninguém perde nada, menos o seu dia.',h:3,eco:.007,e:{cus:-.7,en:-8}}};
+const corteFalta=k=>{const m=(S.g.cort||{})[k];return m==null?0:Math.max(0,12-(S.g.m-m))};
+function corteFaz(k){const G=S.g,X=CORTES[k];if(!X||!isP()||S.phase!=='game'||corteFalta(k)||G.h<X.h)return;G.h-=X.h;(G.cort=G.cort||{})[k]=G.m;const eco=mv(X.eco);UI.coR={t:X.t,fx:apl(X.e,{dec:X.t})};diario(`${X.t}: economia de ${eco} por mês`)}
+/* contratações congeladas: a folha para de crescer e todo serviço tende a 3 pontos a menos */
+function congela(){if(isP()&&S.phase==='game')S.g.cong=S.g.cong?0:1}
+/* adiantar a dívida com o caixa: % do que dá para pagar hoje (nunca deixa o caixa negativo) */
+const AMORT=[25,50,100];
+const amortV=p=>Math.max(0,Math.min(S.c.cx,S.c.div))*p/100;
+function amortiza(p){if(!isP()||S.phase!=='game'||!AMORT.includes(p))return;const C=S.c,v=amortV(p);if(v<=0)return;const t=mv(v);C.cx-=v;C.div-=v;if(C.div<1e-6)C.div=0;if(C.cx<1e-6)C.cx=0;
+  if(C.div<=0){conq('divida');diario(`Quitou a dívida ${W('da prefeitura','do estado')}, com ${t} do caixa`)}else diario(`Adiantou ${t} da dívida`);UI.amR=C.div<=0?`Dívida quitada com ${t}. A parcela sumiu das contas.`:`${t} abatidos da dívida.`}
+function mesPref(){const C=S.c,G=S.g,x=contaMes();C.cx+=x.sal;C.div=Math.max(0,C.div-x.par);if(!G.cong)C.fol+=W(.045,.03);if(C.div<=0)conq('divida');
   SVK.forEach(k=>C.sv[k]=clamp(C.sv[k]+(alvoSv(k)-C.sv[k])*.07+R(-.6,.6),0,100));
   const med=avg(SVK.map(k=>C.sv[k]));
   C.bai.forEach(b=>{const alvo=.5*C.sv[b.nec]+.2*med+.22*S.p.img;b.h=clamp(b.h+(alvo-b.h)*.055+R(-.7,.7),0,100)});

@@ -27,3 +27,5 @@ nenhuma. São simplificações, mostradas no jogo como "a conferir" ou "formato 
 
 A população dos estados (`UFPOP`, em `dados/estado.js`) é a do Censo 2022, conferida na API do IBGE
 (`servicodados.ibge.gov.br`, agregado 4714, variável 93) em 28/12/2026.
+
+Divisão da folha entre as áreas (`FOLP`), economia dos cortes (`CORTES`) e adiantamento da dívida sem multa são valores e regras do jogo.

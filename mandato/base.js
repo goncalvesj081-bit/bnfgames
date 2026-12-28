@@ -21,15 +21,19 @@ const money=x=>(x<0?'−':'')+'R$ '+Math.abs(Math.round(x)).toLocaleString('pt-B
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(1).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e4?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
 const pl=(n,s,p)=>n+' '+(n===1?s:(p||s+'s'));
 
-const VERSION='1.1.0',SAVE_VERSION=2,KEY='mandato_v1',HALL_KEY='mandato_galeria';
+const VERSION='1.2.0',SAVE_VERSION=2,KEY='mandato_v1',HALL_KEY='mandato_galeria';
 const CHANGELOG=[
+  {v:'1.2.0',d:'28/12/2026',t:'Controle do dinheiro',i:[
+    'Prefeito e governador veem quanto cada área gasta por mês, em pessoal e em verba, e quanto custa cada nível.',
+    'Painel novo "Onde dá para reduzir": a economia e o preço de cada corte, com cargos de confiança, contratos e contratações congeladas.',
+    'Prefeito e governador podem usar o caixa para adiantar ou quitar a dívida, em Contas do mês. A parcela e os juros caem no mês seguinte.']},
   {v:'1.1.0',d:'28/12/2026',t:'Deputado e governador',i:[
     'Deputado: emendas para as regiões (com quem executa podendo ser uma roubada), comissões, projetos na Assembleia e fiscalização do governo.',
     'Governador: hospitais, escolas, estradas, água e segurança, obras estaduais, dívida, Assembleia e prefeitos pedindo convênio.',
     'O estado vira um segundo território: oito regiões em volta de cidades reais, cada uma com um prefeito que pesa na eleição.',
     'As eleições estaduais caem dois anos depois das municipais. No meio do mandato, dá para se arriscar a outro cargo: vereador e deputado mantêm a cadeira se perderem; prefeito e governador precisam sair antes.',
     'Duas entradas novas: "Direto na Assembleia" e "Direto no governo", com o estado quebrado.',
-    '17 pautas novas com fato escondido, sete eventos e seis conquistas. Carreiras já começadas continuam e podem subir para o estado.']},
+    '16 pautas novas com fato escondido, sete eventos e seis conquistas. Carreiras já começadas continuam e podem subir para o estado.']},
   {v:'1.0.0',d:'28/12/2026',t:'Primeiro mandato',i:[
     'Duas entradas: "Carreira completa", da campanha para vereador em diante, ou "Direto na prefeitura", com uma cidade já quebrada.',
     '270 cidades reais dos 27 estados. Políticos, partidos, empresas e valores são fictícios.',
