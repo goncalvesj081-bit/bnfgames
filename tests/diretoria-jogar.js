@@ -26,6 +26,7 @@ while(temps<N&&guard++<4000){s=await st();
   if(s.ph==='reel'){const r=await p.evaluate(()=>__dir.S.g.reel);console.log('REELEIÇÃO',r.v,'x',r.c);await A(r.ok?'pReel':'pFim');continue}
   if(s.pop){if(shots<4&&s.ch==null){await shot('aviso-'+s.pop+'-'+shots);shots++}
     if(s.pop==='ev'&&s.ch==null){await A('evC',MODO==='ruim'?'1':'0');continue}
+    if(s.pop==='inter'){const v=await p.evaluate(m=>{const b=[...document.querySelectorAll('[data-a=intC]:not([disabled])')];return b[m==='ruim'?0:Math.floor(Math.random()*b.length)].dataset.v},MODO);const i=await p.evaluate(()=>{const I=__dir.S.g.inter;return I.mot+' '+I.a+'x'+I.b});await A('intC',v);console.log('INTERVALO',i,v,await p.evaluate(()=>{const q=(__dir.S.g.pop||[]).find(x=>x.meio);return q?'final '+q.nos+'x'+q.eles+' | '+q.meio.r+' '+q.meio.e:'SEM RESULTADO'}));if(shots<9){await shot('intervalo-'+shots);shots++}continue}
     if(s.pop==='oferta'){await A('ofSim');continue}
     if(s.pop==='ass'&&s.ch==null){if(Math.random()<.6)await A('assI','j');const v=await p.evaluate(m=>{const b=m==='ruim'?null:document.querySelector('[data-a=assC][data-ok]');return b?b.dataset.v:String(Math.floor(Math.random()*5))},MODO);await A('assC',v);console.log('ASS:',await p.evaluate(()=>{const q=__dir.S.g.pop[0];return q.ch+' '+q.r}));continue}
     if(s.pop==='arena'&&s.ch==null){const n=await p.$$eval('[data-a=arC]',a=>a.length);const v=String(Math.floor(Math.random()*n));await A('arC',v);if(await p.evaluate(()=>__dir.S.g.pop[0].ch==null))await A('arC',String(n-1));console.log('ARENA',await p.evaluate(()=>{const q=__dir.S.g.pop[0];return q.t+' '+q.r}));continue}
@@ -89,7 +90,7 @@ while(temps<N&&guard++<4000){s=await st();
   if(MODO==='bom'){const k=await p.evaluate(()=>{const G=__dir.S.g;if(G.obra)return null;const ks=['ct','med','base','loja','soc','est'].filter(k=>__dir.nivObra(k)<3&&G.cx>__dir.custoObra(k)+__dir.folhaM()*2);return ks[0]||null});if(k)await A('obra',k+':v')}
   /* de vez em quando olha a análise e ordena o elenco por uma coluna */
   if(Math.random()<.1){await A('tab','analise');await A('anJan',String([38,76,160][Math.floor(Math.random()*3)]));await A('tab','elenco');await A('ord',['n','pos','ida','ovr','pot','sal','fim','val'][Math.floor(Math.random()*8)])}
-  await A('tab','painel');await A('end')}
+  await A('tab','painel');if((await st()).pop)continue;await A('end')}
 for(const t of ['fin','elenco','tabela','analise','clube','prazos','manual']){await A('tab',t);await shot('aba-'+t)}
 const final=await p.evaluate(()=>{const S=__dir.S,G=S.g;return {fase:S.phase,mand:G.mand,hist:G.hist.length,pautas:G.pautas.length,certas:G.certas}});
 console.log('final',JSON.stringify(final));

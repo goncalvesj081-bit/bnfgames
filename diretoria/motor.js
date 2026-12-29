@@ -61,7 +61,9 @@ function potFaixa(j){if(!j.pot)return null;const G=S.g,w=Math.max(2,9-(G.baseLvl
 const potSort=j=>{const f=potFaixa(j);return f?(f[0]+f[1])/2:j.ovr};
 function mkElenco(f){const e=[];POSL.forEach((p,i)=>{e.push(mkJog(clamp(f+R(-7,5),40,85),RI(21,33),p))});
   for(let i=0;i<3;i++)e.push(mkJog(f+R(-5,1),RI(17,19),pick(['MEI','ATA','LAT','ZAG']),true));return e}
-function forca(){const G=S.g,ps=G.ele.map(p=>p.les&&hashS(p.id+G.abs)%2?p.ovr*.5:p.ovr).sort((a,b)=>b-a).slice(0,11);return avg(ps)+G.tec.q*.6+(G.ind.ves-50)/20-3+((G.obras||{}).ct||0)+(G.estudo===G.abs?1.5:0)}
+/* fora por seleção ou afastamento: j.fora={ate:semana absoluta,m:motivo} */
+const foraJ=j=>!!(j.fora&&j.fora.ate>=S.g.abs);
+function forca(){const G=S.g,ps=G.ele.map(p=>foraJ(p)||p.les&&hashS(p.id+G.abs)%2?p.ovr*.5:p.ovr).sort((a,b)=>b-a).slice(0,11);return avg(ps)+G.tec.q*.6+(G.ind.ves-50)/20-3+((G.obras||{}).ct||0)+(G.estudo===G.abs?1.5:0)}
 const nivelDiv=()=>avg(S.g.clubs.filter(c=>c.div===meu().div&&c.id!==S.g.clube).map(c=>c.f));
 
 /* ---------- novo jogo ---------- */
@@ -192,9 +194,12 @@ const ultRod=()=>(S.g.fix[meu().div]||[]).length;
 function fOf(id){return id===S.g.clube?forca():cl(id).f+R(-2,2)}
 /* a diferença de força é suavizada (tanh) para que jogos entre séries distantes deem placares de futebol */
 /* placar: fh já traz o mando; meLado diz de que lado está o meu clube, para o estilo do técnico */
-function placarF(fh,fw,neu,meLado){const d=12*Math.tanh((fh-fw)/12);let lh=(neu?1.17:1.3)*Math.exp(d/14),lw=(neu?1.17:1.05)*Math.exp(-d/14);
-  if(meLado){const T=estT(),gf=T.gf||1,gs=T.gs||1;if(meLado==='h'){lh*=gf;lw*=gs}else{lw*=gf;lh*=gs}}return [poisson(lh),poisson(lw)]}
-function jogo(h,w,neu){const G=S.g;return placarF(fOf(h)+(neu?0:2.5),fOf(w),neu,h===G.clube?'h':w===G.clube?'w':null)}
+function lambF(fh,fw,neu,meLado){const d=12*Math.tanh((fh-fw)/12);let lh=(neu?1.17:1.3)*Math.exp(d/14),lw=(neu?1.17:1.05)*Math.exp(-d/14);
+  if(meLado){const T=estT(),gf=T.gf||1,gs=T.gs||1;if(meLado==='h'){lh*=gf;lw*=gs}else{lw*=gf;lh*=gs}}return [lh,lw]}
+function placarF(fh,fw,neu,meLado){const [lh,lw]=lambF(fh,fw,neu,meLado),I=meLado?interPlacar(lh,lw,meLado):null;return I||[poisson(lh),poisson(lw)]}
+/* mando vendido (pauta 'mando'): o jogo em casa da semana perde a vantagem */
+const mandoFora0=()=>{const m=S.g.mandoV;return !!m&&m.ano===S.g.ano&&m.sem===S.g.sem},mandoFora=h=>h===S.g.clube&&INTC==='liga'&&mandoFora0();
+function jogo(h,w,neu){const G=S.g;return placarF(fOf(h)+(neu||mandoFora(h)?0:2.5),fOf(w),neu,h===G.clube?'h':w===G.clube?'w':null)}
 const placar2=(fa,fb)=>placarF(fa+2.5,fb,false,null);
 const publico=pr=>Math.round(Math.min(capOf(),PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+S.g.ind.tor/100)*(1+S.g.res.slice(0,3).filter(x=>x==='v').length*.08)*Math.pow(40/pr,.8)*(typeof arenaDem==='function'?arenaDem():1)));
 function rodada(){const G=S.g,r=G.sem-1;let mine=null;
@@ -238,11 +243,11 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   const p=prox(),rot=rotRod(),m=rodada();
   if(m){const nos=m.h===G.clube?m.a:m.b,eles=m.h===G.clube?m.b:m.a,adv=cl(m.h===G.clube?m.w:m.h),casa=m.h===G.clube;
     const r=nos>eles?'v':nos===eles?'e':'d';G.res.unshift(r);G.res=G.res.slice(0,10);
-    const cla=classico(adv.id);let bil=0,pub=0;if(casa){const je=G.jogoEsp&&(!G.jogoEsp.s||G.jogoEsp.s===G.sem&&G.jogoEsp.riv===adv.id)?G.jogoEsp:null,pr=je?je.p:G.preco;pub=je?je.pub:publico(pr);if(cla&&!je)pub=Math.min(capOf(),Math.round(pub*1.5));bil=pub*pr;if(je)G.jogoEsp=null;G.cx+=bil;G.st.rec+=bil;G.st.mov.push([G.abs,bil]);}
+    const cla=classico(adv.id);let bil=0,pub=0;if(casa){const je=G.jogoEsp&&(!G.jogoEsp.s||G.jogoEsp.s===G.sem&&G.jogoEsp.riv===adv.id)?G.jogoEsp:null,pr=je?je.p:G.preco;pub=je?je.pub:publico(pr);if(cla&&!je)pub=Math.min(capOf(),Math.round(pub*1.5));bil=pub*pr;if(je)G.jogoEsp=null;if(G.mandoV&&G.mandoV.ano===G.ano&&G.mandoV.sem===G.sem){bil=0;pub=0}G.cx+=bil;G.st.rec+=bil;G.st.mov.push([G.abs,bil]);}
     ef(r==='v'?{tor:1+(cla?3:0)+(estT()===ESTT.ofens?1:0),ves:1+(cla?1:0)}:r==='d'?{tor:-1-(cla?3:0),ves:-1-(cla?1:0)}:{});
     if(cla){const c=G.st.cla=G.st.cla||{j:0,v:0,d:0};c.j++;if(r==='v')c.v++;if(r==='d')c.d++}
     const tie=(()=>{const M=mmDe(meu().div),Q=qdDe(meu().div),P=pfDe(meu().div);if(P&&P.f===1&&G.sem===P.nG+2){const t=pfTie(P,G.clube);if(t)return t}if(Q&&Q.f===2&&Q.fin&&(Q.fin.a===G.clube||Q.fin.b===G.clube)&&G.sem===Q.nG+8)return Q.fin;return M&&M.hist.length&&M.hist[M.hist.length-1].ties.concat(M.hist[M.hist.length-1].po).find(t=>(t.a===G.clube||t.b===G.clube)&&t.j.length&&t.j[t.j.length-1][0]===m.h&&t.j[t.j.length-1][1]===m.w&&G.sem-M.nG===2*(M.hist.length))})();
-    G.pop.push({k:'jogo',nos,eles,adv:adv.id,casa,pub,bil,r,rod:G.sem,rot,pos:posMeu(),st:situ().txt,cla:cla||undefined,agg:tie?{nos:tie.a===G.clube?tie.ga:tie.gb,eles:tie.a===G.clube?tie.gb:tie.ga,pen:tie.pen,camp:tie.camp,pas:tie.w===G.clube}:null,div:meu().div});
+    G.pop.push({k:'jogo',mv:casa&&mandoFora0()?G.mandoV.cid:undefined,nos,eles,adv:adv.id,casa,pub,bil,r,rod:G.sem,rot,pos:posMeu(),st:situ().txt,cla:cla||undefined,agg:tie?{nos:tie.a===G.clube?tie.ga:tie.gb,eles:tie.a===G.clube?tie.gb:tie.ga,pen:tie.pen,camp:tie.camp,pas:tie.w===G.clube}:null,div:meu().div});
     dia(`${rot.charAt(0).toUpperCase()+rot.slice(1)}: ${casa?meu().n+' '+nos+' x '+eles+' '+adv.n:adv.n+' '+eles+' x '+nos+' '+meu().n+' (fora)'}${casa?` · público ${pub.toLocaleString('pt-BR')}, renda ${mi(bil)}`:''}.`)}
   const mc=copaSemana();
   if(mc){const casa=mc.h===G.clube&&!mc.F.neutro,nos=mc.h===G.clube?mc.a:mc.b,eles=mc.h===G.clube?mc.b:mc.a,adv=cl(mc.h===G.clube?mc.w:mc.h),r=nos>eles?'v':nos===eles?'e':'d';G.res.unshift(r);G.res=G.res.slice(0,10);

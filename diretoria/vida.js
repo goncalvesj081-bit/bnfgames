@@ -44,11 +44,11 @@ const advNome=(n,i)=>{const h=hashS(n+'#j'+i);return NOMES[h%NOMES.length]+' '+S
 const JREA={corneta:{v:['Ganhou, mas jogando assim não vai longe.','Vitória que esconde os problemas.'],e:['Empate com cara de derrota.','Ponto que não serve para nada.'],d:['Vexame. A conta é da diretoria.','Time sem alma, diretoria sem rumo.']},
   chapa:{v:['Atuação de gala. O projeto está dando certo.','É disso que a torcida gosta.'],e:['Um ponto que vale muito na tabela.','O empate mostra um time competitivo.'],d:['Tropeço normal; o trabalho é sólido.','Ninguém ganha todas. Confiança mantida.']},
   invest:{v:['Boa vitória. Agora queremos ver os números do clube.','Três pontos. E o balanço, quando sai?'],e:['Empate. E o contrato do patrocínio, quando sai?','Jogo morno, como as respostas da diretoria.'],d:['Derrota em campo; fora dele, ainda faltam respostas.','Quem responde pela derrota?']}};
-function lances(p){const G=S.g,T=G.ele.filter(j=>!j.les).sort((a,b)=>b.ovr-a.ovr).slice(0,11),adv=p.ext?p.ext:cl(p.adv),an=adv.n,ev=[];
-  const ms=new Set(),mn=()=>{let m;do m=RI(1,90);while(ms.has(m));ms.add(m);return m};
+function lances(p){const G=S.g,T=G.ele.filter(j=>!j.les&&!foraJ(j)).sort((a,b)=>b.ovr-a.ovr).slice(0,11),adv=p.ext?p.ext:cl(p.adv),an=adv.n,ev=[];
+  const ms=new Set(),M=meioDe(p),mn=(i,n)=>{let m;do m=!M||i==null?RI(1,90):i<n?RI(1,45):RI(46,90);while(ms.has(m));ms.add(m);return m};
   for(let i=0;i<p.nos;i++){const j=sorteiaJ(T,x=>(PESO_G[x.pos]||1)*Math.pow(x.ovr/70,2)),pen=chance(.1),a=!pen&&chance(.6)?sorteiaJ(T.filter(x=>x!==j),x=>PESO_A[x.pos]||1):null;
-    ev.push({m:mn(),t:'g',id:j.id,n:j.n,pen:pen?1:0,a:a?a.n:null});j.g=(j.g||0)+1;const A=G.artT=G.artT&&G.artT.ano===G.ano?G.artT:{ano:G.ano,g:{}};A.g[j.id]=(A.g[j.id]||0)+1}
-  for(let i=0;i<p.eles;i++)ev.push({m:mn(),t:'gc',n:advNome(an,RI(0,2)),pen:chance(.1)?1:0});
+    ev.push({m:mn(i,M&&M.a),t:'g',id:j.id,n:j.n,pen:pen?1:0,a:a?a.n:null});j.g=(j.g||0)+1;const A=G.artT=G.artT&&G.artT.ano===G.ano?G.artT:{ano:G.ano,g:{}};A.g[j.id]=(A.g[j.id]||0)+1}
+  for(let i=0;i<p.eles;i++)ev.push({m:mn(i,M&&M.b),t:'gc',n:advNome(an,RI(0,2)),pen:chance(.1)?1:0});
   if(chance(.07)){const j=pick(T.filter(x=>x.pos!=='GOL'));ev.push({m:RI(30,88),t:'v',n:j.n})}
   if(chance(.07))ev.push({m:RI(30,88),t:'vc',n:advNome(an,RI(3,8))});
   ev.sort((a,b)=>a.m-b.m);const gl=ev.filter(e=>e.t==='g'||e.t==='gc');if(gl.length&&chance(.12)){const u=gl[gl.length-1];if(u.m>=85)u.m=90,u.ac=RI(1,5)}

@@ -22,8 +22,9 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 
 const mi=x=>{const a=Math.abs(x),sg=x<0?'−':'';return a>=1e9?sg+'R$ '+(a/1e9).toFixed(a>=1e10?1:2).replace('.',',')+' bi':a>=1e6?sg+'R$ '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' mi':a>=1e3?sg+'R$ '+Math.round(a/1e3)+' mil':money(x)};
-const VERSION='1.26.1',SAVE_VERSION=12,KEY='diretoria_v1';
+const VERSION='1.27.0',SAVE_VERSION=12,KEY='diretoria_v1';
 const CHANGELOG=[
+  {v:'1.27.0',d:'29/12/2026',t:'Jogo grande e situações novas',i:['Jogo grande: em clássico, mata-mata decisivo e última rodada que vale vaga, você vê o placar do intervalo e decide o que fazer. A escolha muda o segundo tempo.','Onze pautas novas, com fato escondido e consequência: show no estádio, venda do mando de campo, bloqueio de receitas, desconto à vista na dívida, empresário do garoto da base, invasão do sistema, cartão sob suspeita, comprador que não paga, documentário, material esportivo e denúncia interna.','Convocação para a seleção: jogador de alto nível pode ser chamado, desfalca o time na rodada e volta melhor, igual ou machucado.','Doze eventos novos, seis perguntas de coletiva, seis compromissos na agenda e duas conquistas.']},
   {v:'1.26.1',d:'29/12/2026',t:'Clássico de verdade',i:['A pauta do ingresso agora sai da tabela: mostra o clássico em casa das próximas semanas, com a semana do jogo, e o preço vale para aquela partida. Sem clássico à vista na posse, a pauta trata do próximo jogo em casa e não chama de clássico.','Clubes com rivais conhecidos não ganham mais um clássico inventado contra um vizinho qualquer. Entraram clássicos que faltavam, como Santos x São Paulo, Santos x Palmeiras e América-MG x Atlético-MG e Cruzeiro.','A previsão de público do clássico agora bate com o público do jogo.','Quem está com essa pauta aberta tem o adversário corrigido ao abrir o jogo.']},
   {v:'1.26.0',d:'29/12/2026',t:'Jogos salvos e casos reais',i:['Jogos salvos: seis espaços para guardar carreiras diferentes, abrir, salvar por cima ou apagar. O jogo atual continua salvando sozinho. O botão fica na capa, no menu, no topo do celular e na aba Clube.','Modo Caso real, na candidatura: 40 clubes começam com a dívida que têm nos balanços de 2025, como o Atlético-MG com R$ 2,66 bilhões e o Corinthians com R$ 2,76 bilhões.','No caso real, receita, folha e preços acompanham o tamanho do clube, e cada caso tem uma meta de dívida para o fim da 3ª temporada. A divisão entre credores, os juros e as parcelas são do jogo.','Começar uma nova carreira não apaga mais o mandato na hora: ele só é trocado quando você registra a candidatura.']},
   {v:'1.25.0',d:'21/12/2026',t:'Categorias de base',i:['A aba Elenco agora tem a parte Base: os garotos de 15 a 19 anos ficam lá, fora do profissional, com força, evolução na temporada e potencial provável.','Você decide quem sobe ao profissional (primeiro contrato de três temporadas), observa um garoto para estreitar o potencial (1 hora) ou dispensa.','Os garotos evoluem todo mês, mais rápido com a base melhor e com técnico formador. O coordenador avisa quando um está pronto. Aos 20 anos, quem tem nível sobe e o resto sai.','Turma nova a cada temporada, Torneio Nacional Sub-20 no meio do ano e eventos: proposta do exterior pela joia, alojamento e o pai que cobra chance.','A peneira e o olheiro da agenda mandam os garotos para a base. Com o elenco abaixo do mínimo, sobem primeiro os da base.']},
@@ -233,10 +234,7 @@ const CHANGELOG=[
     'Manual do Dirigente, citado no feedback de cada decisão',
     'Mandato de três temporadas, reeleição, afastamento pelo Conselho e conquistas']}];
 const ROADMAP=[
-  {t:'Jogo grande',d:'Clássico, final e jogo de acesso com decisão presidencial no intervalo.'},
-  {t:'Shows no estádio',d:'Alugar o estádio para shows: renda extra contra o desgaste do gramado.'},
-  {t:'Conselho com grupos',d:'Conselheiros com interesses próprios: resultado, finanças, tradição.'},
-  {t:'Seleção',d:'Convocações, desfalques e o prêmio por jogador cedido.'}];
+  {t:'Conselho com grupos',d:'Conselheiros com interesses próprios: resultado, finanças, tradição.'}];
 
 /* ---------- save ---------- */
 const store={mem:{},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}},get(k){try{const r=localStorage.getItem(k);return r===null?(this.mem[k]||null):r}catch(e){return this.mem[k]||null}},del(k){try{localStorage.removeItem(k)}catch(e){}delete this.mem[k]}};
