@@ -345,3 +345,4 @@ exceção à regra geral, sem `bnf-tela-cheia.js` e com manifesto próprio.
 - `2027/sw.js` busca na rede primeiro: publicar no `main` já atualiza o app no celular.
 - `2027/android/` é a casca do APK (WebView). Só gere outro APK se a casca mudar: workflow "APK do 2027", com a versão
   maior que a anterior. A chave de assinatura está nos secrets `APK2027_CHAVE` e `APK2027_SENHA`; sem ela, o APK novo não instala por cima.
+  Depois, troque a versão no link de `2027/baixar.html` (página de download, também fora do `index.html`).
