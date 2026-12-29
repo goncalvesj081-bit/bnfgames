@@ -32,6 +32,11 @@ function vJornal(){const J=S.g.jorn;if(!J||!J.its.length)return '';const [a,...r
 
 /* ---------- modo desafio ---------- */
 const DESAF={
+  real:{n:'Caso real',d:'O clube começa com a dívida que tem de verdade, nos balanços de 2025, e com a receita perto da real. Só para clubes com número publicado.',divs:['A','B','C'],
+    obj:'Ao fim da 3ª temporada: dívida abaixo da meta do caso (de 60% a 90% da herdada, conforme o tamanho do buraco) e o clube na mesma divisão ou acima.',
+    aplica(G){const X=realOf(meu());if(!X||!G.real)return;msg('Diretoria financeira',`Caso real: o ${meu().n} deve ${mi(G.real.dv)}${G.real.rc?' e teve receita de '+mi(G.real.rc)+' em 2025':''}. ${realFonte(X)} A divisão entre credores, os juros e as parcelas são do jogo. A meta é chegar ao fim da 3ª temporada devendo menos de ${mi(G.real.dv*G.real.pct)}.`)},
+    ok:G=>!!G.real&&dividaT()<G.real.dv*G.real.pct&&DORD.indexOf(meu().div)<=DORD.indexOf(G.desaf.div0),
+    prog:G=>`dívida ${mi(dividaT())} de ${mi(G.real.dv)} herdados · meta: abaixo de ${mi(G.real.dv*G.real.pct)}, sem cair de divisão`},
   crise:{n:'Terra arrasada',d:'Dívida 2,5 vezes maior, caixa zerado, a folha de fevereiro ainda em aberto, Conselho e torcida desconfiados e crédito quase nulo.',
     obj:'Ao fim da 3ª temporada: dívida menor que a herdada e nenhuma folha atrasada nessa temporada.',
     aplica(G){G.divs.forEach(d=>{d.saldo=Math.round(d.saldo*2.5/1e4)*1e4;d.parc=Math.round(d.parc*2.5/1e3)*1e3});G.cx=0;G.ind.con=35;G.ind.tor=35;G.ind.cre=15;

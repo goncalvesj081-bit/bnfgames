@@ -4,7 +4,7 @@
    intro(c), inv (perguntas: revelam fatos e custam horas), ops(c), q(c,k) (qualidade 0–1 dada a verdade),
    run(c,k) (efeitos e consequências futuras via fut()), why(c) (explicação) e m (Manual do Dirigente).
    Consequências futuras ficam em FUT (o save guarda só a chave e os dados). */
-const sc=()=>Math.max(.05,DIVS[meu().div].pat*(.6+.2*porMeu())/5e5);
+const sc=()=>Math.max(.05,patB()*(.6+.2*porMeu())/5e5);
 const r5=x=>x>=1e6?Math.round(x/1e5)*1e5:Math.max(1e4,Math.round(x/1e4)*1e4);
 const aperto=()=>S.g.cx<folhaM()*1.2;
 const PAUTA={

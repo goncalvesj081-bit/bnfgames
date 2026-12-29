@@ -31,7 +31,7 @@ h1,h2,h3{font-family:var(--cond);letter-spacing:.01em}
 .nav i.r{background:#E0483A;color:#fff}
 .sfoot{padding:10px 18px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px}
 .sfoot button{color:#A9C6B6;font-size:12.5px}.sfoot button:hover{color:#fff}
-.mobhd{display:none}
+.mobhd{display:none}.mobsv{color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:600}
 .main{margin-left:var(--sw);min-height:100vh;padding-bottom:80px}
 .ibar{display:flex;gap:2px;background:var(--hd2);color:#fff;position:sticky;top:0;z-index:30;overflow-x:auto}
 .ibar>div{flex:1;min-width:96px;padding:8px 12px}
@@ -270,3 +270,6 @@ svg.gr{width:100%;max-width:100%;height:auto;display:block;touch-action:pan-y}
 .lcr{display:flex;flex-direction:column;padding:6px 0;border-top:1px dashed var(--ln2)}
 
 .li.bas{flex-wrap:wrap}.li.bas .row{width:100%;justify-content:flex-end;gap:6px}
+/* jogos salvos */
+.li.svl .av{min-width:30px}
+@media (max-width:620px){.li.svl{flex-wrap:wrap}.li.svl .t{flex:1 1 calc(100% - 60px)}.li.svl>.row{width:100%}}

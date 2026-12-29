@@ -13,7 +13,7 @@ function vCover(){const s=load();
   return `<div class="cover"><div class="pitch"></div><div class="kick">BNF GAMES apresenta</div>
   <h1>DIRETO<i>R</i>IA</h1><div class="tag">O clube é seu. A dívida também.</div>
   <div class="lines">Um clube tradicional, uma torcida apaixonada e uma dívida que ninguém teve coragem de abrir. Vença a eleição no Conselho, pague a folha em dia, investigue antes de assinar e decida o que vender, quem contratar e com quem nunca fazer negócio.<br><br>Cada decisão tem conta, prazo e consequência.</div>
-  <div class="btns">${s?`<button class="btn gold" data-a="continue">Continuar mandato</button>`:''}<button class="btn ${s?'sec':'gold'}" data-a="${s?'askNew':'new'}">Nova carreira</button><button class="btn sec" data-a="hall">Galeria de presidentes</button><a class="btn sec" href="./index.html">Voltar ao BNF GAMES</a></div>
+  <div class="btns">${s?`<button class="btn gold" data-a="continue">Continuar mandato</button>`:''}${s||Object.keys(svIdx()).length?`<button class="btn sec" data-a="saves">Jogos salvos</button>`:''}<button class="btn ${s?'sec':'gold'}" data-a="${s?'askNew':'new'}">Nova carreira</button><button class="btn sec" data-a="hall">Galeria de presidentes</button><a class="btn sec" href="./index.html">Voltar ao BNF GAMES</a></div>
   <div class="ver">Versão ${VERSION} · <button data-a="news">Novidades e próximas atualizações</button></div></div>`}
 function vSetup(){const st=UI.setup;
   return `<div style="max-width:620px;margin:0 auto;padding:28px 16px 60px">
@@ -23,12 +23,12 @@ function vSetup(){const st=UI.setup;
   <div style="height:12px"></div><label class="lbl">Tratamento</label><div class="seg"><button class="${st.sx==='m'?'on':''}" data-a="sx" data-v="m">Presidente</button><button class="${st.sx==='f'?'on':''}" data-a="sx" data-v="f">Presidenta</button></div>
   <div style="height:12px"></div><label class="lbl">Formação</label><div class="seg wrapseg">${Object.keys(ORIG).map(k=>`<button class="${st.orig===k?'on':''}" data-a="sorig" data-v="${k}">${esc(ORIG[k].n)}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 0">${st.orig?esc(ORIG[st.orig].d):'Opcional: dá para escolher depois, na aba Clube.'}</p>
   <div style="height:12px"></div><label class="lbl">Temperamento</label><div class="seg wrapseg">${Object.keys(TEMPR).map(k=>`<button class="${st.temp===k?'on':''}" data-a="stemp" data-v="${k}">${esc(TEMPR[k].n)}</button>`).join('')}</div><p class="sm mu" style="margin:6px 0 0">${st.temp?esc(TEMPR[st.temp].d):'Muda o peso das suas escolhas na coletiva, nos eventos e na agenda.'}</p>
-  <div style="height:14px"></div><label class="lbl">Modo</label><div class="seg">${[['normal','Normal']].concat(Object.keys(DESAF).map(k=>[k,DESAF[k].n])).map(([k,n])=>`<button class="${(st.des||'normal')===k?'on':''}" data-a="sdes" data-v="${k}">${esc(n)}</button>`).join('')}</div>
+  <div style="height:14px"></div><label class="lbl">Modo</label><div class="seg wrapseg">${[['normal','Normal']].concat(Object.keys(DESAF).map(k=>[k,DESAF[k].n])).map(([k,n])=>`<button class="${(st.des||'normal')===k?'on':''}" data-a="sdes" data-v="${k}">${esc(n)}</button>`).join('')}</div>
   <p class="sm mu" style="margin:6px 0 0">${st.des&&DESAF[st.des]?`<b>Desafio:</b> ${esc(DESAF[st.des].d)} <b>Objetivo:</b> ${esc(DESAF[st.des].obj)}`:'Sem regras extras: o clube como ele é.'}</p>
   <div style="height:14px"></div><label class="lbl">Divisão</label><div class="seg">${DORD.filter(d=>!(st.des&&DESAF[st.des]&&DESAF[st.des].divs)||DESAF[st.des].divs.includes(d)).map(d=>`<button class="${st.div===d?'on':''}" data-a="sdiv" data-v="${d}">${DIVS[d].n}</button>`).join('')}</div>
   <p class="sm mu" style="margin:6px 0 10px">${esc(DIVS[st.div].dica)}</p>
-  <label class="lbl">Clube</label><div class="clgrid">${CLUBES.filter(c=>c.div===st.div).map(c=>`<button class="pick ${st.clube===c.id?'on':''}" data-a="clube" data-v="${c.id}">${escudo(c,26)}<div><b>${esc(c.n)}</b><div class="xs mu">${esc(c.cid)}/${c.uf} · torcida ${PORTE[c.por-1]}</div></div></button>`).join('')}</div>
-  <p class="xs mu">Os clubes são reais; escudos genéricos, só com as cores. Dirigentes, jogadores, empresas e valores são fictícios.</p></div></div>
+  <label class="lbl">Clube</label><div class="clgrid">${CLUBES.filter(c=>c.div===st.div&&(st.des!=='real'||realOf(c))).sort((a,b)=>st.des==='real'?realOf(b).dv-realOf(a).dv:0).map(c=>`<button class="pick ${st.clube===c.id?'on':''}" data-a="clube" data-v="${c.id}">${escudo(c,26)}<div><b>${esc(c.n)}</b><div class="xs mu">${esc(c.cid)}/${c.uf} · torcida ${PORTE[c.por-1]}</div>${st.des==='real'?`<div class="xs b">${realLinha(realOf(c))}</div>`:''}</div></button>`).join('')}</div>
+  <p class="xs mu">Os clubes são reais; escudos genéricos, só com as cores. Dirigentes, jogadores, empresas e valores são fictícios${st.des==='real'?', menos a dívida e a receita de 2025':''}.</p>${st.des==='real'&&st.clube!=null?`<p class="xs mu">${esc(CLUBES[st.clube].n)}: ${realFonte(realOf(CLUBES[st.clube]))} Outros levantamentos usam critérios diferentes.</p>`:''}</div></div>
   <button class="btn full" data-a="start" ${st.clube==null?'disabled':''}>Registrar candidatura${st.clube!=null?' · '+esc(CLUBES[st.clube].n):''}</button>
   <div style="height:8px"></div><button class="btn sec full" data-a="cover">Voltar</button></div>`}
 function preBar(sub){return `<div class="side" style="position:sticky;width:100%;height:auto;flex-direction:row;justify-content:space-between;align-items:center;padding:10px 16px"><div class="lg" style="font-size:19px">DIRETO<i>R</i>IA</div><span class="xs" style="color:#A9C6B6">${esc(sub)}</span></div>`}
@@ -63,9 +63,9 @@ const TABS=[['painel','Painel'],['pautas','Pautas'],['prazos','Prazos'],['fin','
 function navCount(k){const G=S.g;if(k==='pautas')return G.pautas.filter(c=>!c.res).length;if(k==='elenco')return (G.props||[]).length+(G.vendP||[]).length+(G.dir?0:1);if(k==='fin')return G.patOf||(patDef()&&patDef().rq!==G.ano)?1:0;if(k==='clube')return PF().orig&&PF().temp?0:1;if(k==='prazos')return G.pz.filter(z=>z.tp!=='pauta'&&z.ate<=G.abs+1).length;return 0}
 function shell(inner){const G=S.g,c=meu(),last=S.nome.split(' ').slice(-1)[0],dt=dividaT();
   let h=`<div class="side"><div class="brandbox">${escudo(c,34)}<div><div class="lg" style="font-size:20px">DIRETO<i>R</i>IA</div><div class="who"><b>${esc(PRES())} ${esc(last)}</b><br>${esc(c.n)}</div></div></div>
-  <div class="mobhd"><div class="lg" style="font-size:18px">DIRETO<i>R</i>IA</div><span>${esc(c.n)}<br>Semana ${Math.min(G.sem,SEMT())}/${SEMT()} · ${G.h}h</span></div>
+  <div class="mobhd"><div class="lg" style="font-size:18px">DIRETO<i>R</i>IA</div><span>${esc(c.n)}<br>Semana ${Math.min(G.sem,SEMT())}/${SEMT()} · ${G.h}h</span><button class="mobsv" data-a="saves">Salvar</button></div>
   <nav class="nav">${TABS.map(([k,l])=>{const n=navCount(k);return `<button class="${UI.tab===k&&!UI.open?'on':''}" data-a="tab" data-v="${k}"><span>${l}</span>${n?`<i class="${k==='prazos'?'r':''}">${n}</i>`:''}</button>`}).join('')}</nav>
-  <div class="sfoot"><button data-a="news">Novidades (v${VERSION})</button><button data-a="mute">${UI.mute?'Som: desligado':'Som: ligado'}</button><button data-a="askNew">Nova carreira</button><button data-a="cover">Sair para a capa</button></div></div>`;
+  <div class="sfoot"><button data-a="news">Novidades (v${VERSION})</button><button data-a="mute">${UI.mute?'Som: desligado':'Som: ligado'}</button><button data-a="saves">Salvar ou abrir jogo</button><button data-a="askNew">Nova carreira</button><button data-a="cover">Sair para a capa</button></div></div>`;
   h+=`<div class="main"><div class="ibar">${['con','tor','ves','cre'].map(k=>`<div title="${IND[k]}"><label>${IND[k]}</label><b>${Math.round(G.ind[k])}</b>${bar(G.ind[k],G.ind[k]<25?'lo':'')}</div>`).join('')}<div><label>Caixa</label><b class="${G.cx<0?'er':''}" style="${G.cx<0?'color:#FF8A7A':''}">${mi(G.cx)}</b></div><div><label>Dívida</label><b>${mi(dt)}</b></div></div><div class="wrap">${inner}</div></div>`;
   const due=G.pz.filter(z=>z.ate<=G.abs);
   h+=`<div class="foot"><div><div class="inf"><b>${G.ano} · Semana ${G.sem}/${SEMT()}</b> · ${mesN(G.sem)} · Horas: <b>${G.h}/${HSEM}</b>${due.length?` · <span class="er b">${due.length} vencimento${due.length>1?'s':''} esta semana</span>`:''}</div><button class="btn" data-a="end">Encerrar a semana ▸</button></div></div>`;
@@ -244,7 +244,7 @@ function vClube(){const G=S.g,c=meu(),sub=UI.cSub||'clube',pfx=!(PF().orig&&PF()
   if(sub==='clube')h+=`<div class="memo"><div class="mb">${esc(c.cid)}${c.uf?'/'+c.uf:''} · ${DIVS[c.div].n} · ${esc(torcLinha())} · estádio para ${capOf().toLocaleString('pt-BR')} pessoas. Escudo genérico, só com as cores do clube.</div></div>
   ${vIdent()}${vRival()}${vArena()}${vObras()}
   <div class="pn" style="margin-bottom:14px"><h3>Temporadas</h3><table class="tb"><tr><th>Ano</th><th>Divisão</th><th class="n">Posição</th><th class="n hm">Entradas</th><th class="n hm">Saídas</th><th class="n">Dívida</th><th></th></tr>${G.hist.map(r=>`<tr><td>${r.ano}</td><td>${DIVS[r.div].n}</td><td class="n">${r.posTxt?esc(r.posTxt):r.pos+'º'}</td><td class="n hm">${mi(r.rec)}</td><td class="n hm">${mi(r.desp)}</td><td class="n">${mi(r.div1)}</td><td>${r.campeao?bd('campeão','go'):''}${r.subiu?bd('acesso','ok'):''}${r.caiu?bd('rebaixado','er'):''}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Primeira temporada em andamento.</td></tr>'}</table></div>
-  <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`;
+  <button class="btn sec sm" data-a="saves">Salvar ou abrir jogo</button> <button class="btn sec sm" data-a="askRen">Renunciar ao mandato</button>`;
   else if(sub==='pres')h+=`${vPerfil()}${vVida()}${vCarr()}${vConq()}`;
   else if(sub==='gal')h+=`${vGaleria()}${vIdolos()}`;
   else h+=vDiario()||'<div class="empty">Nenhuma decisão registrada ainda.</div>';
@@ -307,11 +307,11 @@ function vFim(){const G=S.g,mot={afastado:'O Conselho votou o seu afastamento.',
   <div class="lines">${G.hist.length} temporada(s) · ${tit} título(s) · ${ac} acesso(s)<br>Dívida herdada: <b>${mi(G.divIni)}</b> · dívida deixada: <b>${mi(dividaT())}</b><br>Caixa deixado: <b>${mi(G.cx)}</b> · ${Object.keys(G.conq).length} conquista(s) · ${Object.keys(G.amb||{}).length} ambição(ões)${(()=>{const T=trofeus(G);return T.length?'<br>Taças: '+T.map(x=>esc(x.n)+' '+x.ano).join(' · '):''})()}${G.desaf?`<br>Desafio ${esc(DESAF[G.desaf.k].n)}: <b>${G.desaf.ok?'cumprido':'não cumprido'}</b>`:''}</div>
   ${vEpi()}${G.conv?`<div class="convf" style="width:min(640px,100%);margin:0 0 22px;text-align:left;position:relative;color:var(--tx)">${vConv(true)}</div>`:''}<div class="btns"><button class="btn gold" data-a="new">Nova carreira</button><button class="btn sec" data-a="hall">Galeria de presidentes</button><a class="btn sec" href="./index.html">Voltar ao BNF GAMES</a></div></div>`}
 function vNews(){return `<div class="ov"><div class="modal"><div class="mh">Novidades</div><div class="mb">${CHANGELOG.map(c=>`<p><b>${c.v} · ${esc(c.t)}</b> <span class="xs mu">${c.d}</span></p><ul class="sm">${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p><b>Próximas atualizações</b></p><ul class="sm">${ROADMAP.map(r=>`<li><b>${esc(r.t)}:</b> ${esc(r.d)}</li>`).join('')}</ul></div><div class="mf"><button class="btn" data-a="newsClose">Fechar</button></div></div></div>`}
-function vConfirm(){const ren=UI.modal==='ren';return `<div class="ov"><div class="modal"><div class="mh">${ren?'Renunciar?':'Começar de novo?'}</div><div class="mb"><p>${ren?'O mandato termina agora e o jogo mostra o seu legado.':'O mandato atual será apagado.'}</p></div><div class="mf"><button class="btn sec" data-a="confNo">Cancelar</button><button class="btn" data-a="${ren?'renuncia':'new'}">${ren?'Renunciar':'Apagar e começar'}</button></div></div></div>`}
+function vConfirm(){const ren=UI.modal==='ren';return `<div class="ov"><div class="modal"><div class="mh">${ren?'Renunciar?':'Começar de novo?'}</div><div class="mb"><p>${ren?'O mandato termina agora e o jogo mostra o seu legado.':'Quando você registrar a nova candidatura, ela toma o lugar do mandato atual. Para guardar o atual, salve num dos espaços antes.'}</p></div><div class="mf"><button class="btn sec" data-a="confNo">Cancelar</button>${ren?'':'<button class="btn sec" data-a="saves">Salvar antes</button>'}<button class="btn" data-a="${ren?'renuncia':'new'}">${ren?'Renunciar':'Começar sem salvar'}</button></div></div></div>`}
 
 /* ---------- render ---------- */
 function render(){let h='';
-  if(UI.screen==='cover')h=vCover();else if(UI.screen==='hall')h=vHall();else if(UI.screen==='setup')h=vSetup();
+  if(UI.screen==='cover')h=vCover();else if(UI.screen==='hall')h=vHall();else if(UI.screen==='setup')h=vSetup();else if(UI.screen==='saves')h=vSaves();
   else if(S){switch(S.phase){case 'tut':h=vTut();break;case 'elei':h=vElei();break;case 'eleres':h=vEleRes();break;case 'temp':h=vTemp();{const p=S.g.pop[0];if(p&&(p.k==='jogo'||p.k==='info'))h+=vPop()}break;case 'reel':h=vReel();break;case 'fim':h=vFim();break;
     default:{const c=UI.open&&pauta(UI.open);const inner=c?vPauta(c):({painel:vPainel,pautas:vPautas,prazos:vPrazos,fin:vFin,elenco:vElenco,tabela:vTabela,analise:vAnalise,clube:vClube,manual:vManual}[UI.tab]||vPainel)();h=shell(inner);if(S.g.pop.length)h+=vPop()}}
     if(S.phase!=='car'&&UI.tab==='manual'&&S.phase!=='fim')h=preBar('Manual do Dirigente')+`<div class="wrap" style="margin:0 auto;max-width:760px"><button class="lnk sm" data-a="manBack">← Voltar</button><div style="height:8px"></div>${vManual()}</div>`}
@@ -328,9 +328,11 @@ function render(){let h='';
 
 /* ---------- ações ---------- */
 function startElei(){S.tent++;const q=shuffle(QE.map((x,i)=>i)).slice(0,6);S.el={q,i:0,ans:[]};S.phase='elei';save()}
-function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;if(a!=='ciclo')UI.cicloConf=0;if(a!=='apo')UI.apoConf=0;if(a!=='basDisp')UI.basDc=0;
+function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='arGo')UI.arConf=0;if(a!=='patRompe')UI.romConf=0;if(a!=='ciclo')UI.cicloConf=0;if(a!=='apo')UI.apoConf=0;if(a!=='basDisp')UI.basDc=0;if(!/^sv[SLD]$/.test(a))UI.svConf=0;
   switch(a){
-  case 'new':store.del(KEY);S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
+  case 'saves':UI.svFrom=UI.screen;UI.screen='saves';UI.modal=null;UI.svConf=null;toTop();break;case 'svS':svSalva(v);break;case 'svL':svAbre(v);break;case 'svD':svApaga(v);break;
+  case 'svBack':UI.screen=UI.svFrom==='game'&&S?'game':'cover';UI.svConf=null;break;
+  case 'new':S=null;UI.modal=null;UI.screen='setup';UI.setup.nome='';UI.open=null;UI.tab='painel';break;
   case 'askNew':UI.modal='confirm';break;case 'askRen':UI.modal='ren';break;case 'confNo':UI.modal=null;break;
   case 'renuncia':UI.modal=null;fimJogo('renuncia');break;
   case 'cover':UI.screen='cover';UI.open=null;UI.man=null;break;
@@ -338,7 +340,7 @@ function act(a,v){const G=S&&S.g;DEC=null;if(a!=='safVoto')UI.safConf=0;if(a!=='
   case 'sx':UI.setup.sx=v;break;
   case 'sorig':UI.setup.orig=v;break;case 'stemp':UI.setup.temp=v;break;
   case 'pf':perfSet(v);save();break;case 'pfEd':UI.perfEd=!UI.perfEd;break;case 'cqE':UI.cqE=v;break;case 'cSub':UI.cSub=v;toTop();break;case 'eSub':UI.eSub=v;toTop();break;case 'basSub':basSobe(v);save();break;case 'basObs':basObserva(v);save();break;case 'basDisp':if(UI.basDc===v){basDispensa(v);UI.basDc=0;save()}else UI.basDc=v;break;case 'apo':if(UI.apoConf)sucGera();else UI.apoConf=1;break;case 'apoNao':G.suc=null;break;case 'apoSuc':aposenta(v);break;
-  case 'sdes':{UI.setup.des=v;const D=DESAF[v];if(D&&D.divs&&!D.divs.includes(UI.setup.div)){UI.setup.div=D.divs[0];UI.setup.clube=null}break}
+  case 'sdes':{UI.setup.des=v;const D=DESAF[v];if(D&&D.divs&&!D.divs.includes(UI.setup.div)){UI.setup.div=D.divs[0];UI.setup.clube=null}if(v==='real'&&UI.setup.clube!=null&&!realOf(CLUBES[UI.setup.clube]))UI.setup.clube=null;break}
   case 'desafN':desafNovo(v);save();break;case 'desafX':if(S.g.desaf)S.g.desaf.fechado=1;save();break;
   case 'hall':UI.screen='hall';break;case 'clube':UI.setup.clube=+v;break;case 'sdiv':UI.setup.div=v;UI.setup.clube=null;break;
   case 'start':if(UI.setup.clube==null)break;newGame();UI.screen='game';break;

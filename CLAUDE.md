@@ -111,7 +111,7 @@ prazos de folha e parcelas, dívidas com juros compostos, elenco, mercado, as
 quatro séries do Brasileiro e reeleição a cada três temporadas. Os clubes são
 reais (composição de 2027), mas o escudo é genérico, só com as cores: nunca
 reproduza escudo oficial. Dirigentes, jogadores, empresas e valores são
-fictícios. Toda decisão é por botão ou alternativa, nunca texto livre. O jogo não cita leis: o "Manual do Dirigente" traz só conceitos
+fictícios (exceção: dívida e receita no modo Caso real). Toda decisão é por botão ou alternativa, nunca texto livre. O jogo não cita leis: o "Manual do Dirigente" traz só conceitos
 gerais de finanças e governança.
 
 | Arquivo | Conteúdo |
@@ -119,6 +119,7 @@ gerais de finanças e governança.
 | `diretoria/estilo.css` | Todo o CSS |
 | `diretoria/base.js` | Utilidades, `VERSION`, `CHANGELOG`, `ROADMAP`, save (`KEY='diretoria_v1'`, `migrate`), som, nomes, `escudo()` e `face()` |
 | `diretoria/dados/clubes.js` | `CLUBES` (160 reais: A e B com 20, C com 24, D com os 96 de 2027), `DIVS` (receitas, turnos, `sobe`/`cai`, `jogos` em casa e `grp` da Série D), `DORD`, `UFGEO` (ordem regional dos grupos), `FASES` |
+| `diretoria/dados/real.js` | Modo "Caso real" (`DESAF.real`, `S.real`): `REAL` com dívida (`dv`, Anresf) e receita (`rc`, Sports Value) de 40 clubes, com as fontes no topo; `realK` calcula `G.ek`, a escala da economia (`ecoK()` multiplica TV e patrocínio, e o resto deriva da receita); `realDividas` monta os credores e baixa as taxas conforme dívida/receita; `G.real` guarda `dv`, `rc` e a meta `pct`. Número novo só entra com fonte publicada |
 | `diretoria/dados/manual.js` | `MAN` (Manual do Dirigente, `mlink()`) e `QE` (perguntas da eleição) |
 | `diretoria/dados/pautas.js` | `PAUTA` (templates: `make`, `intro`, `inv`, `ops`, `q`, `run`, `why`, `perder`, `m`) e `FUT` (consequências futuras) |
 | `diretoria/dados/eventos.js` | `EVT` (eventos da semana) e `CONQ` |
@@ -139,6 +140,7 @@ gerais de finanças e governança.
 | `diretoria/academia.js` | Categorias de base: `G.bas` (garotos fora do elenco: `xf` força com decimais, `pot`, `o0`, `obs`, `pr`), `basNovo`, `basEntra` (peneira e olheiro também usam), `basTurma` na `novaTemporada`, `basEvolui` a cada 4 semanas, `basSobe`/`basDispensa`/`basObserva`, `basIdade` aos 20 anos no `fimTemporada`, torneio sub-20 (`basTorneio`, `G.basTor`, `G.basTit`), eventos `bs_*`, `elencoCompleta` sobe primeiro da base e `vBase` na parte Base da aba Elenco (`UI.eSub`). `basIni` no `startMandato` e no `postLoad` |
 | `diretoria/adeus.js` | Despedida ao aceitar convite: `adeusDados(G)` junta o legado antes da troca (`tl` linha do tempo por temporada via `adeusLinha`, `th` torcida por temporada) e `adeusShow(D,novo,rever)` abre por cima de tudo, fora do `render`, cinco cartões em estilo stories (`.ad-c`, avanço automático, toque à direita avança e à esquerda volta, "Pular", e os botões voltar, pausar e avançar em `.ad-ctl`; a pausa congela as animações com `.pausa`; o voltar do celular recua um cartão por `popstate`): mosaico da torcida em canvas que revela o `escudo()`, a passagem com a linha do tempo, o crescimento da torcida, "O que fica" e a edição especial do jornal fictício "Diário do Torcedor" com o botão `.ad-go`. Chamada no `convAceita`; `S.carr[i].ad` guarda os dados e `adeusRever(i)` repete (botão em `vCarr`; saves antigos montam os dados em `adeusFix` pelo `tit`, pelo `leg`, pela galeria (`div0`) e pela divisão de 2027 em `CLUBES`, e gravam em `S.carr[i].ad`) |
 | `diretoria/graficos.js` | Aba Análise: gráficos em SVG sem biblioteca (`grLinha`, `grBarras`, `grHoriz`), tooltip (`gTip`) e `vAnalise()`. Carregado antes do `telas.js` |
+| `diretoria/saves.js` | Jogos salvos: seis cópias do save em `diretoria_v1_s1` a `_s6`, resumo em `diretoria_v1_idx`; `svSalva`, `svAbre`, `svApaga` (confirmação em `UI.svConf`), `vSaves`. O jogo atual segue em `KEY` |
 | `diretoria/telas.js` | Telas (`v*`), `render()`, `act()` e inicialização |
 
 - Consequência que chega semanas depois: `fut(semanas,'chave',dados)` e a função em `FUT`
@@ -199,7 +201,8 @@ gerais de finanças e governança.
   `fimTemporada` e na `reeleicao`.
 
 ```bash
-node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [clube]   # robô joga N temporadas
+node tests/diretoria-jogar.js [temporadas] [semente] [pasta] [bom|ruim] [clube] [desafio]   # robô joga N temporadas
+node tests/diretoria-saves.js [pasta]   # jogos salvos e caso real
 node tests/diretoria-textos.js     # executa toda agenda, evento e pergunta e acusa código vazando na tela
 ```
 

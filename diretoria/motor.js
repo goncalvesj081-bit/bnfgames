@@ -21,7 +21,10 @@ const divsAtivas=()=>DORD.filter(d=>S.g.fix[d]&&S.g.fix[d].length);
 const folhaM=()=>S.g.ele.reduce((s,p)=>s+p.sal,0)+S.g.tec.sal+(S.g.dir?S.g.dir.sal:0);
 const dividaT=()=>S.g.divs.reduce((s,d)=>s+Math.max(0,d.saldo),0);
 const patM=()=>S.g.pats.reduce((s,p)=>s+(p.parado?0:p.v),0);
-const tvM=()=>Math.round(DIVS[meu().div].tv*(.7+.15*porMeu()));
+/* escala da economia no modo Caso real (dados/real.js); 1 no jogo normal e em saves antigos */
+const ecoK=()=>(S&&S.g&&S.g.ek)||1;
+const patB=()=>DIVS[meu().div].pat*ecoK();
+const tvM=()=>Math.round(DIVS[meu().div].tv*ecoK()*(.7+.15*porMeu()));
 const recM=()=>tvM()*(S.g.antecip>0?0:1)+patM()+S.g.soc*45;
 const janela=()=>S.g.sem<=6||(S.g.sem>=18&&S.g.sem<=22);
 const salOf=(ovr,div)=>Math.max(3000,Math.round(Math.pow(2,(ovr-55)/6)*30*DIVS[div||(S&&S.g&&S.g.clube!=null?meu().div:'B')].salK*((S&&S.g&&S.g.salAdj)||1))*1000);
@@ -63,21 +66,21 @@ const nivelDiv=()=>avg(S.g.clubs.filter(c=>c.div===meu().div&&c.id!==S.g.clube).
 
 /* ---------- novo jogo ---------- */
 function newGame(){const st=UI.setup;
-  S={sv:SAVE_VERSION,nome:st.nome.trim()||'Fulano de Tal',sx:st.sx,phase:'tut',tut:0,el:null,tent:0,man:{},seenV:VERSION,escolha:st.clube,desafio:st.des&&st.des!=='normal'?st.des:null};save()}
+  S={sv:SAVE_VERSION,nome:st.nome.trim()||'Fulano de Tal',sx:st.sx,phase:'tut',tut:0,el:null,tent:0,man:{},seenV:VERSION,escolha:st.clube,desafio:st.des&&st.des!=='normal'?st.des:null,real:st.des==='real'?1:0};save()}
 function startMandato(){const id=S.escolha,W=S.mundo,G=S.g={ano:W?W.ano:2027,abs:1,sem:1,mand:1,temp:1,h:HSEM,clube:id,nid:1,clubs:W?W.clubs:CLUBES.map(c=>Object.assign({},c)),
   ele:[],tec:{n:nomeP(),q:2,sal:15e4,fim:2028},cx:0,divs:[],pats:[],soc:0,preco:40,antecip:0,baseLvl:0,obras:{},obra:null,prom:null,salAdj:1,opex:0,
   ind:{con:55,tor:50,ves:55,cre:40},pz:[],pautas:[],fut:[],msgs:[],dia:[],pop:[],hist:[],conq:{},merc:[],res:[],tab:{},fix:{},
   st:{mov:[],rec:0,desp:0,atr:0,vendas:0,divIni:0},used:{},acts:{},fimMot:null,propina:0,opo:null,camp:null,promC:null,consH:[],vendP:[],patOf:null,tecCand:null,cont:null,contProx:null,agenda:null,agU:{},sems:SEMS_NOVO};G.tec.est='equil';G.opo=opoNova();
-  const c=cl(id),D=DIVS[c.div],por=c.por;
-  G.soc=Math.round(SOCB[por-1]*D.soc);G.pats.push({n:pick(['Construtora Horizonte','Banco Regional','Rede Bom Preço','Grupo Atlântico'])+' (master)',v:Math.round(D.pat*(.6+.2*por)/1e4)*1e4,fim:G.abs+76});
+  const c=cl(id),D=DIVS[c.div],por=c.por,RL=S.real?realOf(c):null;if(RL)G.ek=realK(c);
+  G.soc=Math.round(SOCB[por-1]*D.soc);G.pats.push({n:pick(['Construtora Horizonte','Banco Regional','Rede Bom Preço','Grupo Atlântico'])+' (master)',v:Math.round(patB()*(.6+.2*por)/1e4)*1e4,fim:G.abs+76});
   G.preco=[20,30,40,60,80][clamp(DORD.length-1-DORD.indexOf(c.div)+(por>=4?1:0),0,4)];
   G.ele=mkElenco(c.f);const rec=recM();
   G.tec.sal=Math.round(rec*.04/1000)*1000;G.tec.q=2+(por>=4?.5:0);
   const fol0=G.ele.reduce((s,p)=>s+p.sal,0),bil0=publico(G.preco)*G.preco*(D.jogos||19)/9;G.salAdj=((rec+bil0)*.66)/fol0;G.ele.forEach(p=>{p.sal=Math.max(3000,Math.round(p.sal*G.salAdj/1000)*1000)});
   G.opex=Math.round(rec*.03/1000)*1000;G.cx=Math.round(rec*.9/1e4)*1e4;
   const DV=rec*R(...({C:[8,11],D:[5,7]}[c.div]||[10,14]))*(W&&W.dvx||1),r5=x=>Math.round(x/1e4)*1e4;
-  addDiv('Bancos',r5(DV*.6),.019,r5(DV*.6*.03),'banco');addDiv('Fornecedores e prestadores',r5(DV*.15),.01,r5(DV*.15*.08),'forn');addDiv('Acordos trabalhistas antigos',r5(DV*.25),.005,r5(DV*.25*.05),'trab');
-  G.st.divIni=dividaT();G.divIni=dividaT();
+  if(RL)realDividas(c,rec);else{addDiv('Bancos',r5(DV*.6),.019,r5(DV*.6*.03),'banco');addDiv('Fornecedores e prestadores',r5(DV*.15),.01,r5(DV*.15*.08),'forn');addDiv('Acordos trabalhistas antigos',r5(DV*.25),.005,r5(DV*.25*.05),'trab')}
+  G.st.divIni=G.divIni=RL?G.real.dv:dividaT();
   novaTemporadaFix();candDir();G.props=[];G.dirOrc='eq';inicioMes();copaNova();
   msg('Seu Abílio, conselheiro mais antigo','Parabéns pela vitória. Agora começa a parte difícil. Ninguém aqui sabe o tamanho real da dívida; descubra antes que ela descubra você.');
   msg('Conselho de futebol','O clube está sem diretor de futebol: sem ele, ninguém traz reforço. Escolha um na aba Elenco antes que a janela feche.');

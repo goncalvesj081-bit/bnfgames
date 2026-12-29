@@ -7,7 +7,7 @@
 const SAFINV=['Grupo Horizonte Capital','Fundo Atlântico Sports','Meridian Football Partners','Vértice Investimentos Esportivos','Consórcio Serra Azul','Aurora Sports Holding'];
 const SAF_DIV=.5;/* parte do lucro da temporada que vira dividendo do investidor, multiplicada pela participação dele (regra do jogo) */
 function safNova(){const G=S.g;const dv=dividaT(),rec=recM(),sol=chance(.3)?0:chance(.55)?1:2;
-  const ap=Math.round(rec*R(8,18)*(sol===0?1.3:1)/1e5)*1e5,ass=Math.round(dv*R(.4,.9)/1e4)*1e4,pct=Math.round(R(.51,.85)*20)/20;
+  const ap=Math.round(rec*R(8,18)*(sol===0?1.3:1)/1e5)*1e5,ass=Math.round((G.real?Math.min(dv*.9,rec*R(4,10)):dv*R(.4,.9))/1e4)*1e4,pct=Math.round(R(.51,.85)*20)/20;
   G.safOf={id:'saf'+(G.nid++),inv:pick(SAFINV),pct,ap,parc:3,ass,sol,ate:G.abs+6,inv1:0,inv2:0,neg:0};G.safU=G.ano;
   msg('Secretaria da presidência',`O ${G.safOf.inv} quer comprar ${Math.round(pct*100)}% do futebol do ${meu().n}: ${mi(ap)} de investimento em ${G.safOf.parc} parcelas anuais${ass?' e '+mi(ass)+' da dívida assumidos':''}. A proposta está no Painel e vale por 6 semanas.`);
   notic(9,`${G.safOf.inv} quer comprar o futebol do ${meu().n}`,'Proposta de SAF')}
