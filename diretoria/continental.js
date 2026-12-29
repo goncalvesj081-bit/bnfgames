@@ -1,15 +1,16 @@
 'use strict';
 /* DIRETORIA · clássicos e torneios continentais.
-   RIVAIS: clássicos conhecidos (por nome). Se nenhum deles está na mesma série, entra também o clube do mesmo estado
+   RIVAIS: clássicos conhecidos (por nome). Só para clube sem nenhum clássico na lista, entra o clube do mesmo estado
    (de preferência na mesma série) com força mais próxima.
    Libertadores e Sul-Americana: formato simplificado do jogo (grupo de 4 em turno e returno, depois mata-mata).
    Os adversários estrangeiros são fictícios. Cotas e prêmios são valores do jogo. */
 const RIVAIS=[['Grêmio','Internacional'],['Bahia','Vitória'],['Atlético-MG','Cruzeiro'],['Corinthians','Palmeiras'],['Corinthians','São Paulo'],['Palmeiras','São Paulo'],['Santos','Corinthians'],
   ['Flamengo','Fluminense'],['Flamengo','Vasco'],['Flamengo','Botafogo'],['Vasco','Fluminense'],['Vasco','Botafogo'],['Botafogo','Fluminense'],['Sport','Náutico'],['Sport','Santa Cruz'],['Náutico','Santa Cruz'],
   ['Fortaleza','Ceará'],['Paysandu','Remo'],['Athletico-PR','Coritiba'],['Goiás','Vila Nova'],['Goiás','Atlético-GO'],['Avaí','Figueirense'],['CRB','CSA'],['ABC','América-RN'],['Ponte Preta','Guarani'],
+  ['Santos','São Paulo'],['Santos','Palmeiras'],['Atlético-MG','América-MG'],['Cruzeiro','América-MG'],['Vila Nova','Atlético-GO'],['Fortaleza','Ferroviário'],['Ceará','Ferroviário'],['Londrina','Maringá'],
   ['Juventude','Caxias'],['Treze','Campinense'],['Sampaio Corrêa','Moto Club'],['Confiança','Sergipe']];
 function rivaisDe(id){const G=S.g,c=G.clubs[id],ids=[];RIVAIS.forEach(([a,b])=>{const o=c.n===a?b:c.n===b?a:null;if(o){const x=G.clubs.find(k=>k.n===o);if(x)ids.push(x.id)}});
-  if(!ids.some(i=>G.clubs[i].div===c.div)){const uf=G.clubs.filter(k=>k.id!==id&&k.uf===c.uf).sort((x,y)=>(x.div===c.div?0:1)-(y.div===c.div?0:1)||Math.abs(x.f-c.f)-Math.abs(y.f-c.f)||x.id-y.id)[0];if(uf&&!ids.includes(uf.id))ids.push(uf.id)}return ids}
+  if(!ids.length){const uf=G.clubs.filter(k=>k.id!==id&&k.uf===c.uf).sort((x,y)=>(x.div===c.div?0:1)-(y.div===c.div?0:1)||Math.abs(x.f-c.f)-Math.abs(y.f-c.f)||x.id-y.id)[0];if(uf&&!ids.includes(uf.id))ids.push(uf.id)}return ids}
 const classico=adv=>adv!=null&&adv>=0&&rivaisDe(S.g.clube).includes(adv);
 
 /* ---------- Libertadores e Sul-Americana ---------- */

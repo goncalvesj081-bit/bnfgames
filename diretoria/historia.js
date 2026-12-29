@@ -25,8 +25,8 @@ function regDec(nome,txt,ok,res){const f=window[nome];if(typeof f!=='function')r
   window[nome]=function(...a){let t=null;try{t=txt(...a)}catch(e){t=null}if(!t)return f.apply(this,a);const G=S.g,e=decisao(t);
     const r=f.apply(this,a);let feito=true;try{feito=!ok||ok(...a)}catch(x){}if(!feito){G.diario=G.diario.filter(x=>x!==e);if(DEC===e.id)DEC=null}else if(res){try{const rr=res(...a);if(rr)e.r=rr}catch(x){}}return r}}
 const temD=()=>!!S.g.dir;
-regDec('decidir',(c,k)=>{const T=PAUTA[c.k];if(c.res)return null;const o=T.ops(c).find(x=>x.k===k);return o?`${T.nome}: ${o.t}`:null},c=>!!c.res,c=>c.res&&c.res.txt);
-regDec('perderPauta',c=>`Deixou passar o prazo: ${PAUTA[c.k].nome}`,null,c=>c.res&&c.res.txt);
+regDec('decidir',(c,k)=>{const T=PAUTA[c.k];if(c.res)return null;const o=T.ops(c).find(x=>x.k===k);return o?`${nomePt(c)}: ${o.t}`:null},c=>!!c.res,c=>c.res&&c.res.txt);
+regDec('perderPauta',c=>`Deixou passar o prazo: ${nomePt(c)}`,null,c=>c.res&&c.res.txt);
 regDec('evChoose',i=>{const p=S.g.pop[0],e=p&&EVT.find(x=>x.id===p.id);if(!e||p.ch!=null)return null;const os=typeof e.o==='function'?e.o(S.g):e.o;return os[i]?`${typeof e.t==='function'?e.t(S.g):e.t}: ${os[i].t}`:null},()=>S.g.pop[0]&&S.g.pop[0].ch!=null,()=>S.g.pop[0]&&S.g.pop[0].r);
 regDec('contratarDir',id=>{const c=(S.g.cand||[]).find(x=>x.id===id);return c?`Contratou ${c.n} como diretor de futebol, ${c.ref?'depois de ouvir as referências':'sem pedir referências'}`:null},()=>temD());
 regDec('aprovarProp',id=>{const G=S.g,p=(G.props||[]).find(x=>x.id===id);if(!p||!janela())return null;const D=G.dir;

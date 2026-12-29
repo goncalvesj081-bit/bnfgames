@@ -7,18 +7,27 @@
 const sc=()=>Math.max(.05,patB()*(.6+.2*porMeu())/5e5);
 const r5=x=>x>=1e6?Math.round(x/1e5)*1e5:Math.max(1e4,Math.round(x/1e4)*1e4);
 const aperto=()=>S.g.cx<folhaM()*1.2;
+/* jogo em casa da pauta do ingresso: o primeiro clássico das próximas 10 semanas; sem clássico, o próximo jogo.
+   Começa na semana seguinte, porque a decisão pode ficar para lá. */
+function ingJogo(){const G=S.g,F=G.fix[meu().div]||[];let p=null;for(let s=G.sem+1;s<=Math.min(F.length,G.sem+10);s++){const m=(F[s-1]||[]).find(x=>x[0]===G.clube);if(!m)continue;
+  if(classico(m[1]))return {riv:m[1],s,cla:1};if(!p)p={riv:m[1],s,cla:0}}return p}
+/* 1.26.1: pauta aberta em save antigo, com adversário sorteado, passa a valer para um jogo do calendário */
+function ingFix(){const G=S.g;G.pautas.forEach(c=>{if(c.k!=='ingresso'||c.res||c.v.cla!=null)return;const j=ingJogo();if(!j)return;if(!j.cla)c.v.b=Math.round(c.v.b/1.5);Object.assign(c.v,j);
+  G.pz.forEach(z=>{if(z.tp==='pauta'&&z.ref===c.id)z.lbl='Decidir: '+nomePt(c)})})}
+const nomePt=c=>PAUTA[c.k].nomeC?PAUTA[c.k].nomeC(c):PAUTA[c.k].nome;
 const PAUTA={
-ingresso:{nome:'Preço do ingresso do clássico',quem:'Marketing',prazo:1,cond:G=>G.sem<=ultRod()-2,m:['elastic','recorrente'],
-  make(c){const G=S.g;c.v.e=R(.5,1.3);c.v.b=Math.round(PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+G.ind.tor/100)*1.5);c.v.riv=pick(rivais())},
+/* c.v: riv (adversário) e s (semana do jogo) saem do calendário real; cla = é clássico (rivaisDe). Fora da posse, só aparece com clássico em casa à vista */
+ingresso:{nome:'Preço do ingresso do clássico',nomeC:c=>c.v.cla===0?'Preço do ingresso':'Preço do ingresso do clássico',quem:'Marketing',prazo:1,cond:()=>{const j=ingJogo();return !!j&&!!j.cla},m:['elastic','recorrente'],
+  make(c){const G=S.g,j=ingJogo()||{riv:rivais()[0],cla:0,s:G.sem+1};c.v.e=R(.5,1.3);Object.assign(c.v,j);c.v.b=Math.round(PUBB[porMeu()-1]*DIVS[meu().div].pub*(.5+G.ind.tor/100)*(j.cla?1.5:1))},
   pub:(c,p)=>Math.round(Math.min(capOf(),c.v.b*Math.pow(40/p,c.v.e))),
-  intro:c=>`O próximo jogo em casa é o clássico contra o <b>${esc(cl(c.v.riv).n)}</b>. O marketing quer saber o preço da arquibancada. O estádio tem ${capOf().toLocaleString('pt-BR')} lugares.`,
+  intro:c=>`${c.v.cla===0?'O próximo jogo em casa é':'Vem aí, em casa, o clássico'} contra o <b>${esc(cl(c.v.riv).n)}</b>${c.v.s?`, na semana ${c.v.s}`:''}. O marketing quer saber o preço da arquibancada. O estádio tem ${capOf().toLocaleString('pt-BR')} lugares.`,
   inv:[{k:'mkt',q:'Pedir ao marketing uma estimativa de público para cada preço',quem:'Marketing',h:1,a:c=>[20,50,100].map(p=>`R$ ${p}: cerca de ${PAUTA.ingresso.pub(c,p).toLocaleString('pt-BR')} pessoas, renda de ${mi(p*PAUTA.ingresso.pub(c,p))}`).join('. ')+'.'},
-       {k:'soc',q:'Ouvir o representante dos sócios',quem:'Conselho de sócios',h:1,a:()=>'"Presidente, clássico é dia de casa cheia. Ingresso caro, a gente vê pela TV e reclama na porta."'}],
+       {k:'soc',q:'Ouvir o representante dos sócios',quem:'Conselho de sócios',h:1,a:c=>`"Presidente, ${c.v.cla===0?'jogo em casa':'clássico'} é dia de casa cheia. Ingresso caro, a gente vê pela TV e reclama na porta."`}],
   ops:c=>[{k:'p20',t:'R$ 20, preço popular',d:'Torcida +4'},{k:'p50',t:'R$ 50',d:'Sem efeito na torcida'},{k:'p100',t:'R$ 100',d:'Torcida −4'}],
   val(c,k){const p=+k.slice(1),t={20:4,50:0,100:-4}[p];return p*this.pub(c,p)+t*1.2e5*sc()},
   q(c,k){const v=['p20','p50','p100'].map(x=>this.val(c,x)),b=Math.max(...v);return Math.round(clamp(this.val(c,k)/b,0,1)*100)/100},
-  run(c,k){const p=+k.slice(1),pub=this.pub(c,p);S.g.jogoEsp={p,pub};return {txt:`Ingresso a R$ ${p}. Expectativa: ${pub.toLocaleString('pt-BR')} pessoas e ${mi(p*pub)} de renda no próximo jogo em casa.`,e:ef({tor:{20:4,50:0,100:-4}[p]})}},
-  why(c){const best=['p20','p50','p100'].sort((a,b)=>this.val(c,b)-this.val(c,a))[0];return `Com a demanda deste clássico, o melhor equilíbrio entre renda e torcida era <b>R$ ${best.slice(1)}</b>. Receita é preço × público: ${[20,50,100].map(p=>`R$ ${p} → ${mi(p*this.pub(c,p))}`).join(', ')}.`},
+  run(c,k){const p=+k.slice(1),pub=this.pub(c,p);S.g.jogoEsp={p,pub,s:c.v.s,riv:c.v.riv};return {txt:`Ingresso a R$ ${p}. Expectativa: ${pub.toLocaleString('pt-BR')} pessoas e ${mi(p*pub)} de renda contra o ${cl(c.v.riv).n}${c.v.s?`, na semana ${c.v.s}`:''}.`,e:ef({tor:{20:4,50:0,100:-4}[p]})}},
+  why(c){const best=['p20','p50','p100'].sort((a,b)=>this.val(c,b)-this.val(c,a))[0];return `Com a demanda deste jogo, o melhor equilíbrio entre renda e torcida era <b>R$ ${best.slice(1)}</b>. Receita é preço × público: ${[20,50,100].map(p=>`R$ ${p} → ${mi(p*this.pub(c,p))}`).join(', ')}.`},
   perder:()=>({txt:'Ninguém decidiu, e o ingresso saiu pelo preço de sempre.'})},
 
 aposta:{nome:'Patrocínio de casa de apostas',quem:'Diretoria comercial',prazo:2,m:['compliance','garantia'],

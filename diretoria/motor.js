@@ -238,7 +238,7 @@ function endWeek(){const G=S.g;if(S.phase!=='car')return;
   const p=prox(),rot=rotRod(),m=rodada();
   if(m){const nos=m.h===G.clube?m.a:m.b,eles=m.h===G.clube?m.b:m.a,adv=cl(m.h===G.clube?m.w:m.h),casa=m.h===G.clube;
     const r=nos>eles?'v':nos===eles?'e':'d';G.res.unshift(r);G.res=G.res.slice(0,10);
-    const cla=classico(adv.id);let bil=0,pub=0;if(casa){const pr=G.jogoEsp?G.jogoEsp.p:G.preco;pub=G.jogoEsp?G.jogoEsp.pub:publico(pr);if(cla)pub=Math.min(capOf(),Math.round(pub*1.5));bil=pub*pr;G.jogoEsp=null;G.cx+=bil;G.st.rec+=bil;G.st.mov.push([G.abs,bil]);}
+    const cla=classico(adv.id);let bil=0,pub=0;if(casa){const je=G.jogoEsp&&(!G.jogoEsp.s||G.jogoEsp.s===G.sem&&G.jogoEsp.riv===adv.id)?G.jogoEsp:null,pr=je?je.p:G.preco;pub=je?je.pub:publico(pr);if(cla&&!je)pub=Math.min(capOf(),Math.round(pub*1.5));bil=pub*pr;if(je)G.jogoEsp=null;G.cx+=bil;G.st.rec+=bil;G.st.mov.push([G.abs,bil]);}
     ef(r==='v'?{tor:1+(cla?3:0)+(estT()===ESTT.ofens?1:0),ves:1+(cla?1:0)}:r==='d'?{tor:-1-(cla?3:0),ves:-1-(cla?1:0)}:{});
     if(cla){const c=G.st.cla=G.st.cla||{j:0,v:0,d:0};c.j++;if(r==='v')c.v++;if(r==='d')c.d++}
     const tie=(()=>{const M=mmDe(meu().div),Q=qdDe(meu().div),P=pfDe(meu().div);if(P&&P.f===1&&G.sem===P.nG+2){const t=pfTie(P,G.clube);if(t)return t}if(Q&&Q.f===2&&Q.fin&&(Q.fin.a===G.clube||Q.fin.b===G.clube)&&G.sem===Q.nG+8)return Q.fin;return M&&M.hist.length&&M.hist[M.hist.length-1].ties.concat(M.hist[M.hist.length-1].po).find(t=>(t.a===G.clube||t.b===G.clube)&&t.j.length&&t.j[t.j.length-1][0]===m.h&&t.j[t.j.length-1][1]===m.w&&G.sem-M.nG===2*(M.hist.length))})();
@@ -285,7 +285,7 @@ function serieSnap(){const G=S.g;G.serie=G.serie||[];G.serie.push(serieFoto());
 
 /* ---------- pautas ---------- */
 function addPauta(k){const G=S.g,T=PAUTA[k],c={id:'p'+(G.nid++),k,abs0:G.abs,ate:G.abs+T.prazo,inv:{},res:null,v:{},hid:{}};T.make(c);G.pautas.unshift(c);G.used[k]=G.abs;
-  addPz('Decidir: '+T.nome,0,c.ate,'pauta',c.id);msg(T.quem||'Secretaria','Nova pauta na sua mesa: '+T.nome+'.');return c}
+  addPz('Decidir: '+nomePt(c),0,c.ate,'pauta',c.id);msg(T.quem||'Secretaria','Nova pauta na sua mesa: '+nomePt(c)+'.');return c}
 function spawnPauta(k){const G=S.g;if(k)return addPauta(k);
   const ok=Object.keys(PAUTA).filter(x=>!PAUTA[x].auto&&(!G.used[x]||G.abs-G.used[x]>=20)&&!G.pautas.some(c=>c.k===x&&!c.res)&&(!PAUTA[x].cond||PAUTA[x].cond(G)));
   if(ok.length)addPauta(pick(ok))}
@@ -297,7 +297,7 @@ function decidir(c,k){const G=S.g,T=PAUTA[c.k];if(c.res)return;const o=T.ops(c).
   G.pz=G.pz.filter(z=>!(z.tp==='pauta'&&z.ref===c.id));G.certas=(G.certas||0)+(q>=1?1:0);if(G.certas>=10)conq('certas');
   if(q>=1)snd('ok');else if(q<.4)snd('ruim')}
 function perderPauta(c){const T=PAUTA[c.k],r=T.perder?T.perder(c):{txt:'O prazo passou sem decisão.'};c.res={op:null,q:0,best:null,txt:r.txt,e:r.e||'',abs:S.g.abs,perdeu:1};
-  S.g.pz=S.g.pz.filter(z=>!(z.tp==='pauta'&&z.ref===c.id));msg('Secretaria','O prazo da pauta "'+T.nome+'" passou sem decisão.');dia('Pauta sem decisão: '+T.nome+'.')}
+  S.g.pz=S.g.pz.filter(z=>!(z.tp==='pauta'&&z.ref===c.id));msg('Secretaria','O prazo da pauta "'+nomePt(c)+'" passou sem decisão.');dia('Pauta sem decisão: '+nomePt(c)+'.')}
 
 /* ---------- eventos ---------- */
 function spawnEv(){const G=S.g,ok=EVT.filter(e=>!e.ag&&(!G.used['e_'+e.id]||(!e.once&&G.abs-G.used['e_'+e.id]>=20))&&(!e.cond||e.cond(G)));if(!ok.length)return;const e=pick(ok);G.used['e_'+e.id]=G.abs;G.pop.push({k:'ev',id:e.id})}
