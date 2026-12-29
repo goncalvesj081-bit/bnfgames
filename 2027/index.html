@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="robots" content="noindex">
+<title>2027</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="icon" href="./icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" crossorigin>
+<style>
+/* Folhinha de parede: papel, número grande, domingo em vermelho, marcas de caneta azul. */
+:root{--papel:#FAFAF7;--tinta:#191A1C;--suave:#5D6066;--linha:#D9D9D2;--verm:#C4161C;--caneta:#1F43B0;--clara:#E3E8F6;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--papel);color:var(--tinta);font:400 16px/1.45 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--caneta);outline-offset:2px}
+h1,h2,h3{font-weight:800;font-stretch:112%;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:30px}h2{font-size:20px}h3{font-size:16px}
+main{max-width:640px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom))}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;background:var(--papel);border-top:2px solid var(--tinta);padding-bottom:env(safe-area-inset-bottom)}
+nav[hidden]{display:none}
+nav a{flex:1;min-height:56px;display:grid;place-items:center;text-decoration:none;color:var(--suave);font-weight:600;font-size:15px}
+nav a[aria-current]{color:var(--tinta);font-weight:850;box-shadow:inset 0 4px 0 var(--verm)}
+nav b{display:none}
+.suave{color:var(--suave)}.p{font-size:14px}
+.data{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px}
+.data .n{font-size:84px;line-height:.74;font-weight:900;font-stretch:118%;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.dom .n{color:var(--verm)}
+.data strong{display:block;font-size:18px;font-weight:800;line-height:1.2}
+.troca{display:flex;border-bottom:2px solid var(--tinta);gap:22px}
+.troca button{min-height:44px;padding:0;color:var(--suave);font-weight:600}
+.troca [aria-pressed=true]{color:var(--tinta);font-weight:850;box-shadow:inset 0 -5px 0 var(--tinta)}
+.recado{padding:12px 0;font-weight:650}
+.recado+.hab{border-top:1px solid var(--linha)}
+.hab{padding:14px 0 16px;border-bottom:1px solid var(--linha)}
+.hab header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hab header span{font-weight:650;text-align:right;font-size:15px}
+.hab p{margin:3px 0 10px;font-size:14px;color:var(--suave)}
+.op{display:flex;gap:8px}
+.op button{flex:1;min-height:48px;border:1.5px solid var(--tinta);border-radius:4px;font-weight:700;padding:4px}
+.op .f[aria-pressed=true],.op .m[aria-pressed=true]{background:var(--caneta);border-color:var(--caneta);color:#fff}
+.op .n[aria-pressed=true]{background:var(--tinta);color:#fff}
+.bt{display:block;width:100%;min-height:52px;border-radius:4px;background:var(--tinta);color:#fff;font-weight:750;padding:10px 16px;text-align:center}
+.bt.vz{background:none;color:var(--tinta);border:1.5px solid var(--tinta)}
+.bt.pq{display:inline-block;width:auto;min-height:44px;padding:8px 14px}
+.linha{display:flex;gap:10px;flex-wrap:wrap}
+.vontade{margin-top:20px}
+section{margin-top:30px}section>h2{margin-bottom:10px}
+.num{display:flex;gap:26px;margin:18px 0 4px;padding:14px 0;border:solid var(--tinta);border-width:2px 0}
+.num b{display:block;font-size:34px;line-height:1;font-weight:900;font-stretch:115%;font-variant-numeric:tabular-nums}
+.meses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
+.mes h3{margin-bottom:6px}
+.gd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.gd i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;font-size:11px;font-variant-numeric:tabular-nums;border-radius:50%}
+.gd .d{color:var(--verm)}.gd .fora{opacity:.32}
+.gd .ok{background:var(--caneta);color:#fff;font-weight:700}
+.gd .pa{background:var(--clara);box-shadow:inset 0 0 0 1.5px var(--caneta);color:var(--tinta)}
+.gd .hj{outline:2px solid var(--tinta);outline-offset:0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 20px;font-size:14px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1.5px solid var(--linha)}
+.leg .ok{background:var(--caneta);border-color:var(--caneta)}.leg .pa{background:var(--clara);border-color:var(--caneta)}
+label{display:block;font-weight:700;margin-top:16px}
+label small{display:block;font-weight:400;color:var(--suave);font-size:14px}
+input,textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;background:#fff;border:1.5px solid #8A8D93;border-radius:4px;font-size:16px;font-weight:400}
+textarea{min-height:84px;resize:vertical}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
+.lista{list-style:none;padding:0}.lista li{padding:12px 0;border-bottom:1px solid var(--linha);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.lista .lido{color:var(--suave)}
+.sug{border-top:2px solid var(--tinta);padding:14px 0}.sug h3{margin-bottom:10px}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--caneta);color:#fff}
+dialog>div{min-height:100%;display:grid;place-content:center;justify-items:center;gap:28px;padding:32px 24px;text-align:center}
+dialog h2{font-size:28px;max-width:14em}
+dialog .bt{background:#fff;color:var(--tinta);min-width:260px}dialog .bt.vz{background:none;color:#fff;border-color:#fff}
+dialog :focus-visible{outline-color:#fff}
+.ar{width:190px;height:190px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;animation:ar 10s ease-in-out both}
+@keyframes ar{0%,100%{transform:scale(.62)}45%,55%{transform:scale(1)}}
+#aviso{position:fixed;z-index:9;left:18px;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:460px;background:var(--tinta);color:#fff;padding:14px 16px;border-radius:4px;font-weight:600}
+#aviso:empty{display:none}
+@media(prefers-reduced-motion:reduce){.ar{animation:none}}
+@media(min-width:800px){
+ nav{right:auto;top:0;width:210px;flex-direction:column;border-top:0;border-right:2px solid var(--tinta);padding:26px 0}
+ nav b{display:block;font-size:44px;font-weight:900;font-stretch:118%;letter-spacing:-.04em;padding:0 24px 22px;line-height:1}
+ nav a{flex:none;place-items:center start;padding:0 24px;min-height:48px;font-size:17px}
+ nav a[aria-current]{box-shadow:inset 6px 0 0 var(--verm)}
+ main{margin-left:210px;padding:44px 48px;max-width:808px}
+ .meses{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #aviso{left:258px;bottom:28px}
+}
+</style>
+</head>
+<body>
+<nav id="nav" hidden><b>2027</b><a href="#hoje">Hoje</a><a href="#ano">Ano</a><a href="#revisao">Revisão</a><a href="#ajustes">Ajustes</a></nav>
+<main id="app"></main>
+<dialog id="pausa" aria-label="Pausa"></dialog>
+<div id="aviso" role="status"></div>
+<script>
+'use strict';
+/* ===== Dados: só ler() e gravar() tocam no armazenamento (trocar aqui por Supabase, se um dia precisar) ===== */
+const CHAVE='app2027_v1';
+function ler(){try{return normaliza(JSON.parse(localStorage.getItem(CHAVE)))}catch(e){return normaliza(null)}}
+function gravar(){try{localStorage.setItem(CHAVE,JSON.stringify(S));return true}catch(e){avisa('Não consegui salvar. Exporte um backup em Ajustes.');return false}}
+
+const PADRAO={v:1,pronto:false,apps:'TikTok, Instagram',telaAtual:null,metaTela:null,metaLivros:12,
+ fases:['2027-01-04','2027-01-18','2027-03-15'],
+ lerNormal:20,estCheio:90,estLeve:30,
+ planos:{cel:'Se eu acordei, então a primeira hora é sem os apps',ler:'Se deu 22h, então deixo o celular na sala e abro o livro',est:'Se deu 19h, então sento na mesa e abro a aula'},
+ trilha:[['2027-01','Python para análise de dados'],['2027-02','SQL e Nível 1 de Especialista em IA'],['2027-03','Power BI'],['2027-06','n8n'],['2027-10','Em aberto: decidir na revisão de setembro']],
+ livros:[],dias:{},revisoes:{},backup:null};
+const HAB=['cel','ler','est'],NOME={cel:'Celular',ler:'Ler',est:'Estudar'};
+const DATA=/^\d{4}-\d\d-\d\d$/;
+/* Monta sempre um estado válido, mesmo com backup antigo ou arquivo mexido à mão. */
+function normaliza(x){
+ const o=JSON.parse(JSON.stringify(PADRAO));if(!x||typeof x!=='object')return o;
+ const nu=(k,min,max)=>{const n=x[k]===null||x[k]===''?NaN:Number(x[k]);if(n>=min&&n<=max)o[k]=n};
+ const tx=(v,d)=>typeof v==='string'?v.slice(0,500):d;
+ o.pronto=!!x.pronto;o.apps=tx(x.apps,o.apps);
+ nu('telaAtual',0,24);nu('metaTela',0,24);nu('metaLivros',1,365);nu('lerNormal',2,600);nu('estCheio',10,900);nu('estLeve',10,900);
+ if(Array.isArray(x.fases)&&fasesOk(x.fases))o.fases=x.fases.slice(0,3);
+ for(const h of HAB)o.planos[h]=tx(x.planos&&x.planos[h],o.planos[h]);
+ if(Array.isArray(x.trilha)){const t=x.trilha.filter(a=>Array.isArray(a)&&/^\d{4}-\d\d$/.test(a[0])&&typeof a[1]==='string').map(a=>[a[0],a[1].slice(0,200)]);if(t.length)o.trilha=t}
+ if(Array.isArray(x.livros))o.livros=x.livros.filter(l=>l&&typeof l.t==='string').map(l=>({t:l.t.slice(0,200),fim:DATA.test(l.fim)?l.fim:null}));
+ for(const [d,m] of Object.entries(x.dias||{}))if(DATA.test(d)&&m){const r={};for(const h of HAB)if(['f','m','n'].includes(m[h]))r[h]=m[h];if(Object.keys(r).length)o.dias[d]=r}
+ for(const [d,r] of Object.entries(x.revisoes||{}))if(DATA.test(d)&&r)o.revisoes[d]={tela:tx(String(r.tela??''),''),atrap:tx(r.atrap,''),muda:tx(r.muda,'')};
+ if(DATA.test(x.backup))o.backup=x.backup;
+ return o}
+function fasesOk(f){return f.length===3&&f.every(d=>DATA.test(d)&&!isNaN(Date.parse(d)))&&f[0]<f[1]&&f[1]<f[2]}
+
+/* ===== Datas: texto AAAA-MM-DD no fuso de São Paulo; o UTC só serve para somar dias ===== */
+function hojeISO(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+const U=d=>new Date(d+'T12:00:00Z');
+const soma=(d,n)=>{const x=U(d);x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const sem=d=>U(d).getUTCDay();
+const fmt=(d,o)=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',...o}).format(U(d));
+const curta=d=>fmt(d,{day:'2-digit',month:'2-digit'});
+const entre=(a,b)=>Math.round((U(b)-U(a))/864e5);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ===== Regras ===== */
+const fase=d=>d<S.fases[0]?0:d<S.fases[1]?1:d<S.fases[2]?2:3;
+const vale=(h,d)=>h!=='est'||(sem(d)!==0&&sem(d)!==6);
+const doDia=d=>HAB.filter(h=>vale(h,d));
+const marca=(d,h)=>(S.dias[d]||{})[h];
+const temMarca=d=>!!S.dias[d];
+const completo=d=>doDia(d).every(h=>marca(d,h));
+const cumprido=d=>doDia(d).every(h=>marca(d,h)==='f'||marca(d,h)==='m');
+const sumiu=d=>soma(d,-2)>=S.fases[0]&&!temMarca(soma(d,-1))&&!temMarca(soma(d,-2));
+function falhouAntes(h,d){let a=soma(d,-1);while(!vale(h,a))a=soma(a,-1);return a>=S.fases[0]&&marca(a,h)==='n'}
+const soMinimo=(h,d)=>sumiu(d)||falhouAntes(h,d);
+const tempo=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+const horas=n=>tempo(Math.round(n*60));
+const minimo={cel:()=>'Primeira hora do dia sem os apps',ler:()=>'2 páginas',est:()=>'10 min'};
+function meta(h,d){
+ if(h==='cel')return S.metaTela===null?'Dentro da meta de tela':'Até '+horas(S.metaTela)+' de tela';
+ if(h==='ler')return S.lerNormal+' min';
+ return tempo(fase(d)===3?S.estLeve:S.estCheio)}
+const etapa=d=>{let r=S.trilha[0];for(const t of [...S.trilha].sort((a,b)=>a[0]<b[0]?-1:1))if(t[0]<=d.slice(0,7))r=t;return r[1]};
+const livro=()=>S.livros.find(l=>!l.fim);
+function conta(ini,fim){let ok=0,n=0;for(let d=ini;d<=fim;d=soma(d,1)){n++;if(temMarca(d)&&cumprido(d))ok++}return{ok,n}}
+/* Hoje só entra na conta depois de completo, para o número não cair toda manhã. */
+function contaMes(m,hoje){const ini=m+'-01'>S.fases[0]?m+'-01':S.fases[0];let fim=soma(soma(m+'-28',4).slice(0,7)+'-01',-1);if(fim>=hoje)fim=completo(hoje)?hoje:soma(hoje,-1);return fim<ini?{ok:0,n:0}:conta(ini,fim)}
+/* Revisão: semana de segunda a domingo; vale a do último domingo até o próximo chegar. */
+const domingoRev=h=>soma(h,-sem(h));
+
+/* ===== Telas ===== */
+let S=ler(),vendo=null,hojeVisto=hojeISO();
+const $=s=>document.querySelector(s);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let tAviso;function avisa(t){$('#aviso').textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>$('#aviso').textContent='',4000)}
+const campo=(k,rot,v,o='')=>`<label>${rot}<input data-c="${k}" value="${E(v)}" ${o}></label>`;
+const NUM='type="number" inputmode="decimal" step="any" min="0"';
+
+function vInicio(){return `<h1>Antes de começar</h1><p class="suave" style="margin-top:8px">Um minuto, uma vez só. Tudo fica neste aparelho e dá pra mudar depois.</p>
+<form id="ini"><label>Apps que mais roubam seu tempo<input name="apps" value="${E(S.apps)}" required></label>
+<div class="dupla"><label>Tela por dia hoje <small>em horas</small><input name="telaAtual" ${NUM} max="24" required></label>
+<label>Meta de tela <small>em horas</small><input name="metaTela" ${NUM} max="24" required></label></div>
+<div class="dupla"><label>Livros em 2027<input name="metaLivros" type="number" inputmode="numeric" min="1" value="${S.metaLivros}" required></label></div>
+<label>Primeiro livro<input name="livro" required></label>
+<label>Plano da leitura<small>Troque o horário e o lugar pelos seus</small><textarea name="ler">${E(S.planos.ler)}</textarea></label>
+<label>Plano do estudo<textarea name="est">${E(S.planos.est)}</textarea></label>
+<button class="bt" style="margin-top:24px">Começar</button></form>
+<button class="bt vz" style="margin-top:10px" data-a="importar">Já tenho um backup</button>`}
+
+function vHoje(){const h=hojeISO(),f=fase(h);
+ if(!f){const n=entre(h,S.fases[0]);return cabeca(h)+`<div style="border-top:2px solid;padding-top:18px"><h1>${n===1?'Começa amanhã':'Faltam '+n+' dias'}</h1><p style="margin:8px 0 0">O primeiro dia é ${fmt(S.fases[0],{weekday:'long'})}, ${curta(S.fases[0])}. Até lá, só três preparos:</p>
+ <ul class="lista"><li>Tirar do celular: ${E(S.apps)}</li><li>Deixar ${livro()?'“'+E(livro().t)+'”':'o primeiro livro'} no lugar da leitura</li><li>Criar um alarme no celular para marcar o dia anterior, toda manhã</li></ul></div>
+ <section><h2>Seus planos</h2>${HAB.map(k=>`<p style="padding:6px 0"><b>${NOME[k]}.</b> ${E(S.planos[k])}</p>`).join('')}</section>${vontade()}`}
+ const on=soma(h,-1),temOntem=on>=S.fases[0];
+ if(!temOntem)vendo=h;
+ if(vendo!==h&&vendo!==on)vendo=temOntem&&!completo(on)&&!sumiu(h)?on:h;
+ const d=vendo,volta=sumiu(d)&&d===h;
+ let rec='';
+ if(volta)rec='Bora de novo, começa pelo mínimo.';
+ else if(completo(d))rec=cumprido(d)?'Dia cumprido.':'Dia marcado. Amanhã, só o mínimo no que falhou.';
+ else if(d===on)rec='Como foi ontem?';
+ else if(f===1)rec='Reset até '+curta(soma(S.fases[1],-1))+': apps fora do celular. No resto, o mínimo já basta.';
+ else if(h===S.fases[1])rec='Fase nova. Se os apps voltarem, só com pausa antes de abrir.';
+ else if(h===S.fases[2])rec='Volta às aulas: a meta de estudo agora é '+tempo(S.estLeve)+'.';
+ const dr=domingoRev(h),pedeRev=entre(dr,h)<=1&&dr>=S.fases[0]&&!S.revisoes[dr];
+ return cabeca(d)+(temOntem?`<div class="troca"><button data-a="ver" data-d="${on}" aria-pressed="${d===on}">Ontem</button><button data-a="ver" data-d="${h}" aria-pressed="${d===h}">Hoje</button></div>`:'<div style="border-top:2px solid"></div>')
+ +(rec?`<p class="recado">${rec}</p>`:'')+HAB.map(k=>habito(k,d)).join('')
+ +(pedeRev?`<a class="bt vz" style="text-decoration:none;margin-top:20px" href="#revisao">Fazer a revisão da semana, 3 minutos</a>`:'')+vontade()}
+function cabeca(d){return `<div class="data ${sem(d)===0?'dom':''}"><span class="n">${+d.slice(8)}</span><div><strong>${cap(fmt(d,{weekday:'long'}))}</strong><span class="suave">${fmt(d,{month:'long',year:'numeric'})}</span></div></div>`}
+const vontade=()=>'<button class="bt vontade" data-a="vontade">Deu vontade de rolar o feed</button>';
+function habito(h,d){
+ if(!vale(h,d))return `<div class="hab"><header><h2>${NOME[h]}</h2><span class="suave">Livre no fim de semana</span></header></div>`;
+ const so=soMinimo(h,d),v=marca(d,h),b=(k,t)=>`<button class="${k}" data-a="marca" data-h="${h}" data-k="${k}" aria-pressed="${v===k}" aria-label="${NOME[h]}: ${t}">${t}</button>`;
+ return `<div class="hab"><header><h2>${NOME[h]}</h2><span>${so?minimo[h]():meta(h,d)}</span></header><p>${E(S.planos[h])}${so?'':'<br>Mínimo: '+minimo[h]().toLowerCase()}</p><div class="op">${so&&v!=='f'?'':b('f','Feito')}${b('m',so?'Fiz o mínimo':'Mínimo')}${b('n','Não deu')}</div></div>`}
+
+function vAno(){const h=hojeISO(),m=h.slice(0,4)==='2027'?h.slice(0,7):null,c=m?contaMes(m,h):{ok:0,n:0},lidos=S.livros.filter(l=>l.fim&&l.fim.startsWith('2027')).length;
+ let meses='';for(let i=1;i<=12;i++){const mm='2027-'+String(i).padStart(2,'0'),n=+soma(soma(mm+'-28',4).slice(0,7)+'-01',-1).slice(8);let g='<i></i>'.repeat(sem(mm+'-01'));
+  for(let k=1;k<=n;k++){const d=mm+'-'+String(k).padStart(2,'0'),t=temMarca(d);g+=`<i class="${sem(d)===0?'d ':''}${d<S.fases[0]?'fora ':''}${t?(cumprido(d)?'ok ':'pa '):''}${d===h?'hj':''}"${t?` title="${curta(d)}: ${cumprido(d)?'cumprido':'em parte'}"`:''}>${k}</i>`}
+  const cm=contaMes(mm,h);meses+=`<div class="mes"><h3>${cap(fmt(mm+'-01',{month:'long'}))}</h3><div class="gd">${g}</div><p class="p suave" style="margin-top:4px">${cm.n?`${cm.ok} de ${cm.n} dias`:'&nbsp;'}</p></div>`}
+ return `<h1>O ano</h1><div class="num"><div><b>${c.n?Math.round(100*c.ok/c.n)+'%':'0%'}</b><span class="p">${c.n?`${c.ok} de ${c.n} dias em ${fmt(h,{month:'long'})}`:'dos dias do mês'}</span></div><div><b>${lidos}/${S.metaLivros}</b><span class="p">livros lidos</span></div></div>
+ <p style="padding:10px 0"><b>${h<S.fases[0]?'Primeira etapa do estudo':'Etapa do estudo'}:</b> ${E(etapa(h))}</p>${livro()?`<p style="padding-bottom:10px"><b>Lendo:</b> ${E(livro().t)}</p><button class="bt vz pq" data-a="terminei">Terminei este livro</button>`:`<a class="bt vz pq" style="text-decoration:none" href="#ajustes">Escolher o próximo livro</a>`}
+ <section><div class="leg"><span><i class="ok"></i>Cumprido</span><span><i class="pa"></i>Em parte</span><span><i></i>Sem marca</span></div><div class="meses">${meses}</div></section>`}
+
+function vRevisao(){const h=hojeISO(),dom=domingoRev(h),seg=soma(dom,-6);
+ if(dom<S.fases[0])return `<h1>Revisão</h1><p style="margin-top:10px">A primeira é no domingo, ${curta(soma(S.fases[0],(7-sem(S.fases[0]))%7))}. São três minutos.</p>`+bkp();
+ const r=S.revisoes[dom]||{},ini=seg<S.fases[0]?S.fases[0]:seg,cheia=ini===seg;let sug='';
+ const linhas=HAB.map(k=>{let ok=0,n=0;for(let d=ini;d<=dom;d=soma(d,1))if(vale(k,d)){n++;if(['f','m'].includes(marca(d,k)))ok++}
+  if(cheia&&ok<4)sug+=`<div class="sug"><h3>${NOME[k]} ficou em ${ok} ${ok===1?'dia':'dias'}</h3><div class="linha">${menor(k)?`<button class="bt vz pq" data-a="diminuir" data-h="${k}">${menor(k).t}</button>`:''}<a class="bt vz pq" style="text-decoration:none" href="#ajustes">Trocar o horário</a></div></div>`;
+  return `<li><b>${NOME[k]}</b><span>${ok} de ${n} dias</span></li>`}).join('');
+ const ant=Object.keys(S.revisoes).filter(d=>d!==dom).sort().reverse().slice(0,8);
+ return `<h1>Revisão da semana</h1><p class="suave" style="margin-top:6px">${curta(seg)} a ${curta(dom)}</p><ul class="lista" style="margin-top:8px">${linhas}</ul>
+ <form id="rev" data-d="${dom}"><label>Tempo de tela médio por dia <small>em horas; veja em Bem-estar digital</small><input name="tela" ${NUM} max="24" value="${E(r.tela)}"></label>
+ <label>O que atrapalhou?<textarea name="atrap">${E(r.atrap)}</textarea></label><label>O que muda na próxima semana?<textarea name="muda">${E(r.muda)}</textarea></label>
+ <button class="bt" style="margin-top:18px">${S.revisoes[dom]?'Salvar de novo':'Salvar revisão'}</button></form>${sug?`<section><h2>Abaixo de 4 dias</h2><p class="suave" style="margin-bottom:14px">A meta pode estar grande ou no horário errado. Escolha uma mudança só.</p>${sug}</section>`:''}${bkp()}
+ ${ant.length?`<section><h2>Semanas anteriores</h2>${ant.map(d=>`<p style="padding:10px 0;border-bottom:1px solid var(--linha)"><b>Até ${curta(d)}${S.revisoes[d].tela?', '+horas(+S.revisoes[d].tela)+' de tela':''}.</b> ${E(S.revisoes[d].muda||S.revisoes[d].atrap)}</p>`).join('')}</section>`:''}`}
+function menor(k){
+ if(k==='cel'){if(S.metaTela===null)return null;const n=Math.min(24,S.metaTela+.5);return{c:'metaTela',v:n,t:'Aliviar a meta para '+horas(n)}}
+ const c=k==='ler'?'lerNormal':fase(hojeISO())===3?'estLeve':'estCheio',n=Math.max(k==='ler'?5:10,Math.round(S[c]*.66/5)*5);
+ return n<S[c]?{c,v:n,t:'Diminuir a meta para '+tempo(n)}:null}
+const bkp=()=>`<section><h2>Backup</h2><p class="suave" style="margin-bottom:12px">${S.backup?'Último em '+curta(S.backup)+'.':'Nenhum backup ainda.'} O arquivo guarda tudo que você marcou.</p><div class="linha"><button class="bt vz pq" data-a="exportar">Exportar backup</button><button class="bt vz pq" data-a="importar">Importar backup</button></div></section>`;
+
+function vAjustes(){return `<h1>Ajustes</h1><p class="suave" style="margin-top:6px">Salva sozinho.</p>
+ <section><h2>Planos: se X, então Y</h2>${HAB.map(h=>`<label>${NOME[h]}<textarea data-c="planos.${h}">${E(S.planos[h])}</textarea></label>`).join('')}</section>
+ <section><h2>Metas</h2>${campo('apps','Apps que roubam tempo',S.apps)}<div class="dupla">${campo('telaAtual','Tela antes <small>horas por dia</small>',S.telaAtual,NUM)}${campo('metaTela','Meta de tela <small>horas por dia</small>',S.metaTela,NUM)}${campo('lerNormal','Leitura <small>min por dia</small>',S.lerNormal,NUM)}${campo('metaLivros','Livros <small>no ano</small>',S.metaLivros,NUM)}${campo('estCheio','Estudo <small>min, fases 1 e 2</small>',S.estCheio,NUM)}${campo('estLeve','Estudo <small>min, fase 3</small>',S.estLeve,NUM)}</div></section>
+ <section><h2>Livros</h2><ul class="lista">${S.livros.map((l,i)=>`<li><span class="${l.fim?'lido':''}">${E(l.t)}${l.fim?', lido em '+curta(l.fim):''}</span><button class="bt vz pq" data-a="tirar" data-i="${i}" aria-label="Remover ${E(l.t)}">Remover</button></li>`).join('')||'<li class="suave">Nenhum livro na lista.</li>'}</ul><form id="nl"><label>Próximo livro<input name="t" required></label><button class="bt vz pq" style="margin-top:10px">Adicionar</button></form></section>
+ <section><h2>Datas das fases</h2>${['Reset começa','Fixação começa','Volta às aulas começa'].map((t,i)=>campo('fases.'+i,t,S.fases[i],'type="date"')).join('')}</section>
+ <section><h2>Etapas do estudo</h2>${S.trilha.map((t,i)=>campo('trilha.'+i,'A partir de '+fmt(t[0]+'-01',{month:'long'}),t[1])).join('')}</section>${bkp()}`}
+
+const TELAS={hoje:vHoje,ano:vAno,revisao:vRevisao,ajustes:vAjustes};
+function render(topo){const t=TELAS[location.hash.slice(1)]?location.hash.slice(1):'hoje';
+ $('#nav').hidden=!S.pronto;$('#app').innerHTML=S.pronto?TELAS[t]():vInicio();
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(topo)scrollTo(0,0)}
+
+/* ===== Ações ===== */
+const AC={
+ ver:b=>{vendo=b.dataset.d;render()},
+ marca:b=>{const {h,k}=b.dataset,d=vendo,r=S.dias[d]||(S.dias[d]={});if(r[h]===k)delete r[h];else r[h]=k;if(!Object.keys(r).length)delete S.dias[d];
+  if(!gravar())return;const hoje=hojeISO();
+  if(d!==hoje&&completo(d)){avisa(cumprido(d)?'Ontem: dia cumprido.':'Ontem marcado. Hoje, só o mínimo no que falhou.');vendo=hoje}
+  render();const f=document.querySelector(`[data-h="${h}"][data-k="${k}"]`);if(f)f.focus({preventScroll:true})},
+ vontade:()=>pausa(),
+ terminei:()=>{const l=livro();l.fim=hojeISO();gravar();avisa('“'+l.t+'” entrou nos lidos.');render()},
+ tirar:b=>{if(confirm('Remover “'+S.livros[b.dataset.i].t+'” da lista?')){S.livros.splice(+b.dataset.i,1);gravar();render()}},
+ diminuir:b=>{const m=menor(b.dataset.h);S[m.c]=m.v;gravar();avisa('Meta nova valendo.');render()},
+ exportar:()=>{const antes=S.backup;S.backup=hojeISO();const j=JSON.stringify(S,null,1),nome='app2027-backup-'+S.backup+'.json';S.backup=antes;
+  if(window.Android2027){Android2027.salvar(nome,j);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);window.backupSalvo(true)},
+ importar:()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{if(i.files[0])importa(await i.files[0].text())};i.click();window._imp=i}
+};
+/* O app Android chama esta função depois que o arquivo foi gravado de verdade. */
+window.backupSalvo=ok=>{if(ok){S.backup=hojeISO();gravar();render()}avisa(ok?'Backup salvo.':'Backup não foi salvo.')};
+function importa(txt){let x;try{x=JSON.parse(txt)}catch(e){}
+ if(!x||x.v!==1||typeof x.dias!=='object'||!Array.isArray(x.fases)){avisa('Esse arquivo não é um backup do 2027.');return false}
+ const n=normaliza(x);if(S.pronto&&!confirm('Trocar tudo pelo backup, com '+Object.keys(n.dias).length+' dias marcados?'))return false;
+ S=n;S.pronto=true;vendo=null;if(gravar())avisa('Backup recuperado.');render(true);return true}
+
+let tPausa;
+function pausa(){const D=$('#pausa');let n=10;D.innerHTML='<div><h2>Respira</h2><div class="ar" id="ar" aria-hidden="true">10</div><button class="bt vz" data-a2="sair">Fechar</button></div>';D.showModal();clearInterval(tPausa);
+ tPausa=setInterval(()=>{if(--n){$('#ar').textContent=n;return}clearInterval(tPausa);
+  D.innerHTML=`<div><h2>Agora, 2 páginas${livro()?' de “'+E(livro().t)+'”':' do seu livro'}</h2>${fase(hojeISO())&&!marca(hojeISO(),'ler')?'<button class="bt" data-a2="li">Li 2 páginas</button>':''}<button class="bt vz" data-a2="sair">Fechar</button></div>`},1000)}
+$('#pausa').addEventListener('close',()=>clearInterval(tPausa));
+$('#pausa').addEventListener('click',e=>{const a=e.target.dataset.a2;if(!a)return;if(a==='li'){const h=hojeISO();(S.dias[h]=S.dias[h]||{}).ler='m';gravar();avisa('Leitura de hoje: feito o mínimo.');render()}$('#pausa').close()});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)AC[b.dataset.a](b)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim();
+ if(e.target.id==='ini'){Object.assign(S,{apps:g('apps'),telaAtual:+g('telaAtual'),metaTela:+g('metaTela'),metaLivros:+g('metaLivros'),pronto:true});S.planos.ler=g('ler');S.planos.est=g('est');S.livros=[{t:g('livro'),fim:null}];gravar();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});render(true)}
+ if(e.target.id==='rev'){S.revisoes[e.target.dataset.d]={tela:g('tela'),atrap:g('atrap'),muda:g('muda')};if(gravar())avisa('Revisão salva. Aproveite e exporte o backup.');render()}
+ if(e.target.id==='nl'){S.livros.push({t:g('t'),fim:null});gravar();render()}});
+document.addEventListener('input',e=>{if(e.target.name==='telaAtual'&&e.target.form.id==='ini'){const m=e.target.form.metaTela;if(!m.dataset.meu)m.value=e.target.value?Math.round(e.target.value*5)/10:''}else if(e.target.name==='metaTela')e.target.dataset.meu=1});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const v=e.target.value.trim(),[a,b]=c.split('.'),t=JSON.parse(JSON.stringify(S));
+ if(a==='fases'){t.fases[b]=v;if(!fasesOk(t.fases)){avisa('As datas precisam estar em ordem.');e.target.value=S.fases[b];return}}
+ else if(a==='trilha')t.trilha[b][1]=v;else if(a==='planos')t.planos[b]=v;else t[a]=v;
+ const n=normaliza(t);if(!b&&a!=='apps'&&(v===''||n[a]!==Number(v))){avisa('Esse valor não serve aqui.');e.target.value=S[a]??'';return}
+ S=n;vendo=null;if(gravar())avisa('Salvo.')});
+addEventListener('hashchange',()=>render(true));
+
+/* ===== Dia novo e versão nova ===== */
+const abriu=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const digitando=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+ if(hojeISO()!==hojeVisto){hojeVisto=hojeISO();vendo=null;if(!digitando)render()}
+ if(!digitando&&!$('#pausa').open&&navigator.onLine&&Date.now()-abriu>36e5)location.reload()});
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>

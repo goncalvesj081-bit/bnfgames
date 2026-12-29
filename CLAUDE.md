@@ -331,3 +331,17 @@ O `node tests/bingo-rede.js` testa a biblioteca real do Supabase contra um servi
 
 Projeto `bnf-games` (`bnf-config.js`, chave pública). Esquema das estatísticas em `docs/bnf-schema.sql`; o `admin.html` só mostra
 dados a usuários incluídos em `bnf_admins`. O `nexus.html` ainda aponta para o projeto antigo (contas, `profiles` e `cards`), que não responde.
+
+## 2027 (pasta `2027/`)
+
+App pessoal de hábitos do usuário, não é jogo: sem card no `index.html`, sem `bnf-analytics.js` e, como
+exceção à regra geral, sem `bnf-tela-cheia.js` e com manifesto próprio.
+
+- **Nenhuma função nova até 28/01/2027**, só correção de bug. Se o usuário pedir função nova antes disso,
+  lembre-o desta regra, que é dele. Entre "mais completo" e "mais fácil de manter", vale o segundo.
+- Tudo fica em `2027/index.html`. O save é a chave `app2027_v1` do localStorage, e só `ler()` e `gravar()` tocam nela.
+  Campo novo entra em `PADRAO` e `normaliza()`, sempre de forma aditiva. Dados pessoais nunca entram no código (repositório público).
+- Datas são texto AAAA-MM-DD no fuso de São Paulo (`hojeISO()`), nunca UTC.
+- `2027/sw.js` busca na rede primeiro: publicar no `main` já atualiza o app no celular.
+- `2027/android/` é a casca do APK (WebView). Só gere outro APK se a casca mudar: workflow "APK do 2027", com a versão
+  maior que a anterior. A chave de assinatura está nos secrets `APK2027_CHAVE` e `APK2027_SENHA`; sem ela, o APK novo não instala por cima.

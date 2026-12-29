@@ -1,0 +1,31 @@
+# Só roda à mão: o app se atualiza pela página, então o APK quase nunca muda.
+name: APK do 2027
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: Número da versão do APK (sempre maior que o anterior)
+        required: true
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar e assinar
+        env:
+          CHAVE_B64: ${{ secrets.APK2027_CHAVE }}
+          SENHA: ${{ secrets.APK2027_SENHA }}
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          [[ "$VERSAO" =~ ^[0-9]+$ ]]
+          export CHAVE="$RUNNER_TEMP/chave.p12"
+          echo "$CHAVE_B64" | base64 -d > "$CHAVE"
+          ./2027/android/montar.sh "$RUNNER_TEMP/app-2027.apk"
+          rm "$CHAVE"
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+        run: gh release create "app-2027-v$VERSAO" "$RUNNER_TEMP/app-2027.apk" --target "$GITHUB_SHA" --title "App 2027, APK $VERSAO" --notes "Casca Android do app 2027. O conteúdo se atualiza sozinho pela página."
