@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · base: utilidades, versão, save, som, tema e desenhos */
-const VERSION='1.8.0';
-const CHANGELOG=[['1.8.0','Tudo mais organizado: quatro abas embaixo (Início, Clubes, Amigos e Ranking), um botão principal para jogar e a tela do clube dividida em Jogos e Figurinhas.'],['1.7.0','Saem as estrelinhas. A nota de cada jogo agora é o gol: pra fora, gol chorado, gol ou golaço. O progresso continua o mesmo.'],['1.6.0','Maratona: todos os jogos misturados, um emendado no outro, com três vidas. O álbum do Galo passa de 210 perguntas e ganha 18 escalações, 6 ídolos e 5 tabuleiros. No fim de cada jogo, um botão leva direto ao próximo.'],['1.5.0','Nível Raiz: os jogos do álbum com regras duras, sem ajuda e com perguntas bem mais difíceis. E o Caldeirão: três vidas, relógio que encurta, pontos multiplicados e recorde.'],['1.4.1','Pênaltis com cena nova: estádio à noite, gol com profundidade e goleiro que salta de verdade.'],['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
+const VERSION='1.9.0';
+const CHANGELOG=[['1.9.0','Jogo novo: a partida. Acertou, a bola avança; errou, o rival avança. Dois modos no início: Jogo rápido, que começa assim que você toca no time, e Campanha, com 15 fases e três taças até o título.'],['1.8.0','Tudo mais organizado: quatro abas embaixo (Início, Clubes, Amigos e Ranking), um botão principal para jogar e a tela do clube dividida em Jogos e Figurinhas.'],['1.7.0','Saem as estrelinhas. A nota de cada jogo agora é o gol: pra fora, gol chorado, gol ou golaço. O progresso continua o mesmo.'],['1.6.0','Maratona: todos os jogos misturados, um emendado no outro, com três vidas. O álbum do Galo passa de 210 perguntas e ganha 18 escalações, 6 ídolos e 5 tabuleiros. No fim de cada jogo, um botão leva direto ao próximo.'],['1.5.0','Nível Raiz: os jogos do álbum com regras duras, sem ajuda e com perguntas bem mais difíceis. E o Caldeirão: três vidas, relógio que encurta, pontos multiplicados e recorde.'],['1.4.1','Pênaltis com cena nova: estádio à noite, gol com profundidade e goleiro que salta de verdade.'],['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 /* sorteio: com #dev&seed=N fica reproduzível */
@@ -16,14 +16,14 @@ const hojeISO=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_P
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return Math.round(12742*Math.asin(Math.sqrt(x)))};
 
 /* ---------- save ---------- */
-const KEY='fanatico_v1',SAVE_VERSION=3;
-const novoSave=()=>({sv:SAVE_VERSION,cl:{},ult:null,som:1,dia:{d:'',ch:[],ok:null},seq:{n:0,d:''},rk:{tk:null,ap:'',torce:'',fila:{},envio:null},lv:{},niv:{}});
+const KEY='fanatico_v1',SAVE_VERSION=4;
+const novoSave=()=>({sv:SAVE_VERSION,cl:{},ult:null,som:1,dia:{d:'',ch:[],ok:null},seq:{n:0,d:''},rk:{tk:null,ap:'',torce:'',fila:{},envio:null},lv:{},niv:{},modo:'rap'});
 /* sempre aditivo: campo novo entra aqui com valor padrão, nada é apagado nem renomeado */
 function migrate(s){const p=novoSave();if(!s||typeof s!=='object')return p;for(const k in p)if(s[k]===undefined||s[k]===null&&p[k]!==null)s[k]=p[k];s.sv=SAVE_VERSION;return s}
 let S=novoSave();
 try{S=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-/* progresso de um clube: j[jogo]={e:melhor nota de 0 a 3, n:partidas}, r[jogo]=o mesmo no nível Raiz, cal=recorde do Caldeirão, mar e mrun=recorde e corrida em curso da Maratona, u[lista]=itens já vistos. A chave é o nome do clube */
+/* progresso de um clube: j[jogo]={e:melhor nota de 0 a 3, n:partidas}, r[jogo]=o mesmo no nível Raiz, cal=recorde do Caldeirão, sq e inv=vitórias seguidas e recorde do Jogo rápido (adv e advA=próximo e último adversário, vq=perguntas já feitas), cam=Campanha, mar e mrun=recorde e corrida em curso da Maratona, u[lista]=itens já vistos. A chave é o nome do clube */
 const prog=n=>S.cl[n]=S.cl[n]||{j:{},u:{}};
 /* sorteia n itens da lista dando preferência aos que ainda não saíram */
 function inedito(nome,lista,arr,n){const p=prog(nome);let u=p.u[lista]||[];const id=x=>arr.indexOf(x);let livres=arr.filter(x=>!u.includes(id(x)));

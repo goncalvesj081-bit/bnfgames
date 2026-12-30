@@ -305,7 +305,7 @@ node tests/mandato-textos.js     # toda pauta tem opção boa para cada fato, ch
 
 ## Fanático (`fanatico.html` + pasta `fanatico/`)
 
-Álbum de puzzles sobre clubes brasileiros: escolhe-se o clube (mapa, busca ou lista), cada jogo rende uma nota de 0 a 3 e
+Quiz sobre clubes brasileiros em forma de partida (Jogo rápido e Campanha). Nos jogos avulsos, cada um rende uma nota de 0 a 3 e
 as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com os dados; o **Atlético-MG** é o primeiro
 álbum completo (oito jogos). Escudos genéricos, só com as cores. Tudo por botão, menos a busca de clube e as letras da palavra secreta.
 
@@ -319,6 +319,7 @@ as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com o
 | `fanatico/dados/galo-mais.js` | Mais conteúdo do Galo, acrescentado ao fim das listas do `galo.js` e do `.raiz` (o save guarda a posição do item: nunca inserir no meio nem tirar). Escalações pela função `E(título, jogo, desenho, titulares, reservas)`, com o lugar em campo vindo do desenho em `D` |
 | `fanatico/maratona.js` | Maratona (`JOGOS.mar`): todos os jogos emendados em versão curta, com três vidas e fases de quatro etapas (`CFASE`; a quarta é a final, em dobro). Corrida em `M` e em `S.cl[n].mrun` (retomada), recorde em `S.cl[n].mar`. `mCorta()` encurta o jogo recém-criado (`J.cu`), `MC` tem o tempo e a regra de cada um, `mLiga()` cuida do relógio da etapa e `termina()` desvia para `mFecha()` enquanto `M` existir. Não vale para o álbum; conta acertos no ranking. Jogo novo precisa entrar em `MC` e, se for longo, em `mCorta` |
 | `fanatico/caldeirao.js` | Caldeirão (`JOGOS.cald`, fora do `jogosDe`): três vidas, fases a cada 6 acertos (`CFASE`, `cTempo`), multiplicador (`cMult`), geradores `CQ` e `cPerg(c,ac,vis)`; recorde em `S.cl[n].cal`. Pista de ídolo que serve a mais de um entra em `CPIST` |
+| `fanatico/partida.js` | O jogo principal. Partida (`JOGOS.par`: dez perguntas; a bola anda uma casa por resposta em `J.pos`, de −2 a 2; empate vai a gol de ouro), Jogo rápido (`pRapido`, `pSorteia`, vitórias seguidas em `sq`, recorde em `inv`) e Campanha (`S.cl[n].cam`: `f` fase 0-14, `t` temporada, `tit` taças; `camAdv` sorteia os adversários com semente, `camFase`, `camDes` os desafios, com a instrução em `REGRA`). `termina()` desvia para `camFecha()` quando `J.fase` existe. Telas `vHome`, `vMais`, `vCam` (caminho, de baixo para cima) e `vFimP`. As perguntas já feitas ficam em `vq` |
 | `fanatico/perguntas.js` | Perguntas geradas dos dados (`PG`, `geraPerg`, `geraVF`, `geraBR`), `palavras(c)`, rivais (`RIV`); `APG` e `MAS2` evitam alternativa errada que também estaria certa |
 | `fanatico/jogos.js` | Jogos de todos: `pen`, `termo`, `caca`, `tempo`, `mos` (`abreMos` garante solução só pela lógica) |
 | `fanatico/especiais.js` | Jogos do álbum completo (`quem`, `escal`, `con`) e do Modo Brasil (`mist` com desafio diário, `mapa`, `duelo`) |
@@ -328,7 +329,8 @@ as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com o
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
-- Navegação (o usuário achou o jogo confuso com tudo empilhado): quatro abas fixas embaixo (`ABAS`, `nav()`; `UI.aba` ini/clubes/amigos, e o Ranking é a tela `rank`), uma ação principal por tela (Início e clube: Maratona). A tela do clube tem duas partes em `UI.ct` (`jogos`, `figs`). Lista de opções usa `linha()`. Função nova entra numa seção que já existe, nunca como mais um cartaz no Início.
+- Início (pedido do usuário, que rejeitou tanto a página com tudo empilhado quanto as abas embaixo): dois modos em `S.modo` (`rap` Jogo rápido, `cam` Campanha) e as camisas; tocar no time já começa. O resto fica em `vMais` (Amigos e mais), com lista de `linha()`. Função nova vai para lá, nunca para o Início.
+- Visual com cor: fundo por modo ou taça (`temaF`, `FUNDO`), nada de telas só pretas ou listas cinza nos dois modos.
 - A nota aparece como gol (`NOTA`: Pra fora, Gol chorado, Gol, Golaço; `golS()` desenha, `selo()` é a etiqueta). O usuário rejeitou estrelinhas: não voltar com elas.
 - Nível Raiz: `RZ` ligado durante o `ini()`, depois `J.rz`; cada jogo tem o texto `raiz` e regras próprias. As notas ficam em `S.cl[n].r` (`rzDe`), à parte das normais e das figurinhas; `nivRz(c)` abre no Raiz quem já tem 75% do álbum.
 - Relógio de jogo é prazo fixo (`J.ate`, `barraT`): redesenhar a tela não pode devolver tempo.
@@ -337,7 +339,7 @@ as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com o
 - Mesmas regras de save, versão, `?v=` e sorteio (nada de sorteio dentro de `tela()`) dos outros jogos.
 
 ```bash
-node tests/fanatico.js [pasta]   # dados dos 160 clubes e todos os jogos, ganhos e perdidos, com cliques reais (15 s)
+node tests/fanatico.js [pasta ou -] [a|b]   # dados dos 160 clubes, os dois modos e todos os jogos, com cliques reais (2 min; a e b são metades que rodam juntas)
 ```
 
 ## Bingo (`bingo.html` + pasta `bingo/`)
