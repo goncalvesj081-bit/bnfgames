@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · base: utilidades, versão, save, som, tema e desenhos */
-const VERSION='1.3.0';
-const CHANGELOG=[['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
+const VERSION='1.4.0';
+const CHANGELOG=[['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 /* sorteio: com #dev&seed=N fica reproduzível */

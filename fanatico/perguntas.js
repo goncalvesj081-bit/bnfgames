@@ -24,6 +24,8 @@ const PG={
   longe(c){const l=CLUBES.filter(x=>x.uf!==c.uf&&!/-[A-Z]{2}$/.test(x.n)).sort((a,b)=>km(a,c)-km(b,c)),p=pick(l.slice(0,6)),d=km(p,c);return{t:`Qual destas viagens é a mais curta para ${oC(c)}?`,...alt(`${p.n} (${p.cid})`,unicos(l.filter(x=>km(x,c)>d+350),x=>`${x.n} (${x.cid})`,3)),w:`Até ${p.cid} são cerca de ${d} km em linha reta.`}},
   serie(c){if(!c.d)return;return{t:`Em que série ${oC(c)} joga em 2027?`,o:['Série A','Série B','Série C','Série D'],c:'ABCD'.indexOf(c.d),w:`${OC(c)} está na Série ${c.d} de 2027.`}}
 };
+/* pistas da mais difícil para a mais fácil; juntas, só servem para o clube certo */
+const pistas=c=>[`Nasci em ${c.ano}.`,`Meu mascote: ${c.mas}.`,`Meu estado: ${UFN[c.uf]}.`,`Meu apelido: ${c.ap}.`];
 /* n perguntas sobre o clube; completa com os vizinhos quando faltam dados */
 function geraPerg(c,n){const r=[];for(const k of mix(Object.keys(PG))){const q=PG[k](c);if(q)r.push(q)}
   const viz=mix(CLUBES.filter(x=>x!==c&&x.uf===c.uf)).concat([rival(c)]).filter(x=>x.ano);let g=0;while(r.length<n&&g++<60){const x=viz.length?pick(viz):pick(CLUBES),q=PG[pick(['ap','mas','est','ano'])](x);if(q&&!r.some(z=>z.t===q.t))r.push(q)}return r.slice(0,n)}
