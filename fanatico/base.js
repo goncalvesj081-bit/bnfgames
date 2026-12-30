@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · base: utilidades, versão, save, som, tema e desenhos */
-const VERSION='1.2.0';
-const CHANGELOG=[['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
+const VERSION='1.3.0';
+const CHANGELOG=[['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 /* sorteio: com #dev&seed=N fica reproduzível */
@@ -16,8 +16,8 @@ const hojeISO=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_P
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;return Math.round(12742*Math.asin(Math.sqrt(x)))};
 
 /* ---------- save ---------- */
-const KEY='fanatico_v1',SAVE_VERSION=2;
-const novoSave=()=>({sv:SAVE_VERSION,cl:{},ult:null,som:1,dia:{d:'',ch:[],ok:null},seq:{n:0,d:''},rk:{tk:null,ap:'',torce:'',fila:{},envio:null}});
+const KEY='fanatico_v1',SAVE_VERSION=3;
+const novoSave=()=>({sv:SAVE_VERSION,cl:{},ult:null,som:1,dia:{d:'',ch:[],ok:null},seq:{n:0,d:''},rk:{tk:null,ap:'',torce:'',fila:{},envio:null},lv:{}});
 /* sempre aditivo: campo novo entra aqui com valor padrão, nada é apagado nem renomeado */
 function migrate(s){const p=novoSave();if(!s||typeof s!=='object')return p;for(const k in p)if(s[k]===undefined||s[k]===null&&p[k]!==null)s[k]=p[k];s.sv=SAVE_VERSION;return s}
 let S=novoSave();

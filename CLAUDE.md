@@ -319,6 +319,8 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/jogos.js` | Jogos de todos: `pen`, `termo`, `caca`, `tempo`, `mos` (`abreMos` garante solução só pela lógica) |
 | `fanatico/especiais.js` | Jogos do álbum completo (`quem`, `escal`, `con`) e do Modo Brasil (`mist` com desafio diário, `mapa`, `duelo`) |
 | `fanatico/ranking.js` | Ranking online de acertos (`S.rk`, `rkSoma`, `rkEnvia`, `vRank`); tabelas fechadas e três funções em `docs/fanatico-ranking.sql`. Só envia depois de a pessoa escolher apelido; no `#dev` fica desligado, a não ser com `&rank` |
+| `fanatico/live.js` | Modo Live, streamer contra o chat (`L`, fases em `L.f`; opções em `S.lv`): chat da Twitch lido pelo navegador, anônimo e só leitura (`TW`, `twEntra`, `lvMsg`), lugar da câmera (`cam` canto, `ct` tamanho), perguntas próprias (`LQ`, `lvPerguntas`), abre direto com `fanatico.html#live`. Tem de caber numa tela 16:9 sem rolagem. Nome vindo do chat sempre passa por `esc()`. Carregado depois do `telas.js` |
+| `fanatico/sala.js` | Salas do Modo Live, para YouTube e qualquer plataforma: streamer (`SL`, `slManda`) e público pelo celular em `?sala=CODIGO` (`P`, `vPlat`). Dois canais do Supabase Realtime: o público escuta `bnf-live-COD` e vota em `bnf-live-COD-v`, que só o streamer escuta. A resposta certa só é enviada depois de revelada. Usa `bingo/lib/` |
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
