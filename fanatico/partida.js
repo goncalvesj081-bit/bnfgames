@@ -16,9 +16,8 @@ function camFase(c,f,t){const b=Math.floor(f/5),i=f%5;return i%2?{b,i,k:camDes(c
 const camNome=x=>x.k==='par'?`${x.fin?'Final':x.i?'Semifinal':'Estreia'} x ${x.adv.n}`:JOGOS[x.k].n;
 const camNiv=(f,t)=>Math.min(5,Math.floor(f/5)+(f%5===4?1:0)+t-1);
 
-/* perguntas já feitas ficam no save, para não repetir de uma partida para a outra */
-function pPerg(j){const p=prog(j.c.n),vis=p.vq=p.vq||[];let q;for(let g=0;g<40&&!q;g++){if(RND()<.22){const k=pick(['mas','ap','est','ano','cid']);q=PG[k](j.adv,j.niv>1);if(q&&(q.o.length<4||new Set(q.o).size<4||vis.includes(hashS(q.t))))q=null;if(q)vis.push(hashS(q.t))}else q=cPerg(j.c,j.niv*CPF,vis)}
-  p.vq=vis.slice(COMPLETO[j.c.n]?-170:-50);salva();return q}
+/* só perguntas sobre o time de quem joga, nunca sobre o adversário. As já feitas ficam no save, para não repetir de uma partida para a outra */
+function pPerg(j){const p=prog(j.c.n),vis=p.vq=p.vq||[],q=cPerg(j.c,j.niv*CPF,vis);p.vq=vis.slice(COMPLETO[j.c.n]?-170:-24);salva();return q}
 const pNova=(c,adv,niv,o)=>{const j={k:'par',c,adv,niv,g:[0,0],pos:0,de:0,i:0,ac:0,r:null,dono:1,...o};j.q=pPerg(j);return j};
 const pMin=j=>j.i<PQ?Math.round(j.i*90/PQ)+"'":'Gol de ouro';
 const campoH=j=>{const X=p=>50+p*21.5,g=j.r&&j.r.gol;

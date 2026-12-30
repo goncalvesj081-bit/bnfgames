@@ -19,9 +19,10 @@ const CQ={
 const CPIST=/Copa de 1982|título de 1971|Joguei no Japão|duas passagens|camisa 1\b|Joguei a Copa de 2014|Corinthians, Flamengo|Copa dos Campeões|Conmebol de 1997|camisa 7|Copa do Brasil de 2014 como|Fiz gol na Seleção|também no Cruzeiro|joguei no Cruzeiro|1,92|revelado na base|ponta-esquerda|Voltei em 2013|duas finais de 1980|semifinal de 1977/;
 function cPerg(c,ac,vis){const X=COMPLETO[c.n],n=cFase(ac);for(let g=0;g<300;g++){let q;
   if(X){const k=pick(n===0?['perg','perg','vf','ordem']:n===1?['perg','dif','vf','ordem','fora','quem']:n===2?['perg','dif','dif','onze','fora','quem','ordem']:['dif','dif','dif','vf','ano','onze','fora','quem','ordem']);q=CQ[k](X,c,n);if(q&&k==='quem'&&CPIST.test(q.t))continue}
-  else{const viz=CLUBES.filter(x=>x!==c&&x.uf===c.uf),alvo=c===BR||n>3?pick(CLUBES.filter(x=>(n>2?'ABC':'AB').includes(x.d))):n===0||RND()<.45?c:RND()<.6&&viz.length?pick(viz):pick(CLUBES.filter(x=>'AB'.includes(x.d)));
-    if(RND()<.2){const v=geraVF(alvo,1)[0];q=v&&{t:v.t,o:['Verdade','Mentira'],c:v.ok?0:1,w:v.w}}else q=PG[pick(Object.keys(PG).filter(k=>c!==BR||k!=='serie'))](alvo,n>1)}
-  if(!q||q.o.length<2||new Set(q.o).size!==q.o.length)continue;const id=hashS(q.t+(/primeiro\?$/.test(q.t)?q.w:''));if(vis.includes(id)&&g<250)continue;vis.push(id);return q}}
+  else{const viz=CLUBES.filter(x=>x!==c&&x.uf===c.uf),alvo=c===BR?pick(CLUBES.filter(x=>(n>2?'ABC':'AB').includes(x.d))):g<120||!viz.length?c:pick(viz); /* o próprio clube; o vizinho de estado só quando acabam as dele */
+   
+    if(RND()<.2){const v=geraVF(alvo,1)[0];q=v&&(alvo!==c||c===BR||v.t.includes(c.n))&&{t:v.t,o:['Verdade','Mentira'],c:v.ok?0:1,w:v.w}}else q=PG[pick(Object.keys(PG).filter(k=>c!==BR||k!=='serie'))](alvo,n>1)}
+  if(!q||q.o.length<2||new Set(q.o).size!==q.o.length)continue;const id=hashS(q.t+(/primeiro\?$/.test(q.t)?q.w:/^Qual dest/.test(q.t)&&!X?q.w:''));if(vis.includes(id)&&g<250)continue;vis.push(id);return q}}
 JOGOS.cald={n:'Caldeirão',d:'Três vidas, relógio curto e pergunta cada vez mais difícil.',como:'Cada acerto vale 10 pontos, mais o tempo que sobrou. Em sequência, os pontos valem o dobro, o triplo e até cinco vezes. A cada seis acertos você muda de fase: o relógio encurta e as perguntas pioram. Três erros e acabou.',
   ini(c){const vis=[];return{vis,q:cPerg(c,0,vis),ac:0,pts:0,seq:0,mseq:0,vid:3,r:null,n:0,rec:(prog(c.n).cal||{p:0}).p}},
   resta(){if(J.ateI!==J.n){J.ateI=J.n;J.ate=Date.now()+cTempo(J.ac)}return Math.max(0,J.ate-Date.now())},
