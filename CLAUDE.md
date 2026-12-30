@@ -328,6 +328,7 @@ as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com o
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
+- Navegação (o usuário achou o jogo confuso com tudo empilhado): quatro abas fixas embaixo (`ABAS`, `nav()`; `UI.aba` ini/clubes/amigos, e o Ranking é a tela `rank`), uma ação principal por tela (Início e clube: Maratona). A tela do clube tem duas partes em `UI.ct` (`jogos`, `figs`). Lista de opções usa `linha()`. Função nova entra numa seção que já existe, nunca como mais um cartaz no Início.
 - A nota aparece como gol (`NOTA`: Pra fora, Gol chorado, Gol, Golaço; `golS()` desenha, `selo()` é a etiqueta). O usuário rejeitou estrelinhas: não voltar com elas.
 - Nível Raiz: `RZ` ligado durante o `ini()`, depois `J.rz`; cada jogo tem o texto `raiz` e regras próprias. As notas ficam em `S.cl[n].r` (`rzDe`), à parte das normais e das figurinhas; `nivRz(c)` abre no Raiz quem já tem 75% do álbum.
 - Relógio de jogo é prazo fixo (`J.ate`, `barraT`): redesenhar a tela não pode devolver tempo.

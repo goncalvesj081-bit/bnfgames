@@ -13,7 +13,7 @@ async function rkEnvia(){const k=S.rk;if(!RK_ON||!k.tk||rkInd)return'ok';rkInd=t
   rkInd=false;if(k.tk&&(r==='espera'||r==='ok'&&Object.keys(k.fila).length))setTimeout(rkEnvia,6000);return r}
 const RKM={apelido:'Use de 2 a 16 letras ou números, sem palavrão.',em_uso:'Alguém já usa esse apelido. Tente outro.',rede:'Sem conexão com o ranking. Tente de novo daqui a pouco.',invalido:'Não deu para salvar. Tente de novo.',limite:'Você chegou ao limite de acertos de hoje no ranking.',espera:''};
 function vRank(){tema(UI.c||HOME);const k=S.rk,pend=Object.values(k.fila).reduce((a,b)=>a+b,0);
-  return `${topo('Ranking',UI.c?'clube':'home',UI.c?UI.c.n:'')}<main class="jogo"><h1 class="rkt">Quem acerta mais</h1>
+  return `${UI.c?topo('Ranking','clube',UI.c.n):cab('Ranking')}<main class="jogo rkm"><p class="nota">Quem acerta mais perguntas no país.</p>
   <div class="modo" role="group" aria-label="Período"><button data-a="rkSem" data-v="1" class="${rkU.sem?'on':''}" aria-pressed="${!!rkU.sem}">Esta semana</button><button data-a="rkSem" data-v="0" class="${rkU.sem?'':'on'}" aria-pressed="${!rkU.sem}">Geral</button></div>
   <label class="busca">Acertos em<select data-rk="cl"><option value="">Todos os álbuns</option>${[BR,...CLUBES.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'))].map(c=>`<option value="${esc(c.n)}" ${rkU.cl===c.n?'selected':''}>${c===BR?'Modo Brasil':esc(c.n)}</option>`).join('')}</select></label>
   <div id="rkl" class="rkl" aria-live="polite"><p class="nota centro">Carregando o ranking.</p></div>
@@ -21,7 +21,7 @@ function vRank(){tema(UI.c||HOME);const k=S.rk,pend=Object.values(k.fila).reduce
   <label class="busca">Apelido<input id="rka" maxlength="16" autocomplete="off" value="${esc(k.ap)}" placeholder="De 2 a 16 letras"></label>
   <label class="busca">Seu clube<select id="rkc">${CLUBES.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt')).map(c=>`<option ${(k.torce||S.ult||'Atlético-MG')===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</select></label>
   <button class="bt" type="submit">${k.tk?'Salvar':'Entrar no ranking'}</button><p class="aviso" id="rkm" role="status">${esc(rkU.msg)}</p>${k.tk?'<button class="bt vazio" type="button" data-a="rkSai">Sair e apagar meus acertos</button>':''}</form>${k.tk?'</details>':''}
-  <p class="nota">Cada resposta certa vale 1. Palavra secreta, mosaico e clube misterioso valem 5. A semana começa na segunda-feira.</p></main>`}
+  <p class="nota">Cada resposta certa vale 1. Palavra secreta, mosaico e clube misterioso valem 5. A semana começa na segunda-feira.</p></main>${UI.c?'':nav('rank')}`}
 async function rkCarrega(){const q=++rkU.seq,ok=()=>q===rkU.seq&&UI.v==='rank'&&document.getElementById('rkl');let h;
   try{if(!RK_ON)throw 0;await rkEnvia();const l=await rpc('bnf_fan_ranking',{p_token:S.rk.tk,p_clube:rkU.cl,p_semana:!!rkU.sem});
     const cam=(x,z)=>{const c=clube(x.torce);return c?camisa(c,z):'<i></i>'},vc=x=>esc(x.apelido)+(x.eu?' <small>(você)</small>':''),pd=l.length>2?l.slice(0,3):[],rs=l.slice(pd.length);

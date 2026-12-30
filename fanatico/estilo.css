@@ -237,3 +237,22 @@ details.cartao summary{font-weight:800;font-size:17px;cursor:pointer;min-height:
 .gnota{font-size:clamp(52px,17vw,92px);font-weight:800;letter-spacing:-.05em;line-height:.95}.fim h1.gt{font-size:24px;letter-spacing:-.02em}
 .mgol{display:flex;align-items:center;gap:16px}.mgol .golg{width:112px;flex:none}
 .selo{font-size:14px;font-weight:700;white-space:nowrap;padding:7px 12px;border-radius:99px;background:var(--p2);color:#fff}.selo.s0{color:var(--ci)}.selo.s3{background:var(--am);color:#111}.selo.s3.rz{background:var(--fogo);color:#fff}
+
+/* navegação e telas por seção (1.8.0) */
+.nav{position:fixed;inset:auto 0 0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,#fff);border-top:1px solid var(--p2);padding-bottom:env(safe-area-inset-bottom)}.nav>div{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
+.nav button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;font-size:13px;font-weight:600;color:var(--ci)}.nav .ic{width:25px;height:25px;margin:0}.nav [aria-current]{color:#fff;font-weight:700}.nav [aria-current] .ic{color:var(--ac)}
+#app:has(.nav){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.cab{padding-top:14px}.cab h1{font-size:32px}main.home{padding-top:14px}
+.destaque{min-height:min(500px,66svh)}.destaque .foto{pointer-events:none}.dbt{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.dbt .bt{width:auto;padding-inline:26px}
+.ficha:disabled{opacity:1;cursor:default}
+.mapd summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;justify-content:space-between;background:var(--p1);border-radius:14px;padding:0 16px}.mapd summary::-webkit-details-marker{display:none}.mapd summary::after{content:"";width:9px;height:9px;border:solid var(--ci);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.mapd[open] summary::after{transform:translateY(2px) rotate(225deg)}.mapd[open] summary{margin-bottom:12px}
+.hero{min-height:min(300px,40svh)}.hero .foto{top:10px}.hero .foto .camisa{width:min(76vw,320px)}
+.abas{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--p2)}.abas button{min-height:52px;font-weight:700;font-size:17px;color:var(--ci);border-bottom:3px solid transparent;margin-bottom:-1px}.abas small{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.abas [aria-pressed=true]{color:#fff;border-color:var(--ac)}
+.rec{text-align:right;font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.rec small{display:block;font-size:13px;font-weight:600;letter-spacing:0;color:var(--ci)}
+.tit2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.tit2 .lt{margin:0}.tit2 .nivs{border-radius:12px}.tit2 .nivs button{min-height:44px;padding:8px 16px;font-size:15px;border-radius:9px}
+.mclube .dados{grid-template-columns:auto auto}.dados p{font-size:16px}
+@media(min-width:700px){.hero{min-height:320px}.hero .foto .camisa{width:360px}}
+@media(min-width:1000px){.mclube .jogos:has(>:only-child){grid-template-columns:1fr}.home .jogos .ficha::before{display:block}}
+body:has(.nav) #bnf-tc{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+.abas button{text-align:center}.tit2 .lt{white-space:nowrap}
+@media(max-width:350px){.tit2 .lt{font-size:21px}.tit2 .nivs button{padding-inline:11px}.dbt .bt{padding-inline:18px}}
