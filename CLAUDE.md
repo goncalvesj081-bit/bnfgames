@@ -318,6 +318,7 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/perguntas.js` | Perguntas geradas dos dados (`PG`, `geraPerg`, `geraVF`, `geraBR`), `palavras(c)`, rivais (`RIV`); `APG` e `MAS2` evitam alternativa errada que também estaria certa |
 | `fanatico/jogos.js` | Jogos de todos: `pen`, `termo`, `caca`, `tempo`, `mos` (`abreMos` garante solução só pela lógica) |
 | `fanatico/especiais.js` | Jogos do álbum completo (`quem`, `escal`, `con`) e do Modo Brasil (`mist` com desafio diário, `mapa`, `duelo`) |
+| `fanatico/ranking.js` | Ranking online de acertos (`S.rk`, `rkSoma`, `rkEnvia`, `vRank`); tabelas fechadas e três funções em `docs/fanatico-ranking.sql`. Só envia depois de a pessoa escolher apelido; no `#dev` fica desligado, a não ser com `&rank` |
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - As figurinhas são calculadas pelas estrelas (`figN`), não ficam no save. Álbum completo tem uma figurinha por estrela possível.
