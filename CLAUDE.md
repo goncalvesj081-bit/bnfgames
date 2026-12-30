@@ -303,6 +303,31 @@ node tests/mandato-jogar.js [eleições] [semente] [pasta] [bom|meio|ruim] [carr
 node tests/mandato-textos.js     # toda pauta tem opção boa para cada fato, chaves válidas e textos sem marca sobrando
 ```
 
+## Fanático (`fanatico.html` + pasta `fanatico/`)
+
+Álbum de puzzles sobre clubes brasileiros: escolhe-se o clube (mapa, busca ou lista), cada jogo rende até três estrelas e
+as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com os dados; o **Atlético-MG** é o primeiro
+álbum completo (oito jogos). Escudos genéricos, só com as cores. Tudo por botão, menos a busca de clube e as letras da palavra secreta.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `fanatico/base.js` | Utilidades, `VERSION`, `CHANGELOG`, save (`KEY='fanatico_v1'`, `migrate`), `inedito` (prefere o que ainda não saiu), som, `tema(c)`, `pano(c)` (padrão da camisa), `escudo()`, desenhos dos mosaicos (`MOS`) |
+| `fanatico/dados/clubes.js` | `CLUBES`: nome, cidade, cores, série, fundação, apelido, mascote, casa, padrão da camisa e coordenadas |
+| `fanatico/dados/mapa.js` | `MAPA` (estados, malha do IBGE) e `mapXY(lat,lng)` |
+| `fanatico/dados/galo.js` | `COMPLETO['Atlético-MG']`. Clube completo novo: copiar este arquivo com outra chave e incluir o script no `fanatico.html` |
+| `fanatico/perguntas.js` | Perguntas geradas dos dados (`PG`, `geraPerg`, `geraVF`, `geraBR`), `palavras(c)`, rivais (`RIV`); `APG` e `MAS2` evitam alternativa errada que também estaria certa |
+| `fanatico/jogos.js` | Jogos de todos: `pen`, `termo`, `caca`, `tempo`, `mos` (`abreMos` garante solução só pela lógica) |
+| `fanatico/especiais.js` | Jogos do álbum completo (`quem`, `escal`, `con`) e do Modo Brasil (`mist` com desafio diário, `mapa`, `duelo`) |
+| `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
+
+- As figurinhas são calculadas pelas estrelas (`figN`), não ficam no save. Álbum completo tem uma figurinha por estrela possível.
+- Fato histórico só entra com fonte conferida. O progresso usa o **nome** do clube como chave: nunca renomear um clube sem tratar no `migrate`.
+- Mesmas regras de save, versão, `?v=` e sorteio (nada de sorteio dentro de `tela()`) dos outros jogos.
+
+```bash
+node tests/fanatico.js [pasta]   # dados dos 160 clubes e todos os jogos, ganhos e perdidos, com cliques reais (15 s)
+```
+
 ## Bingo (`bingo.html` + pasta `bingo/`)
 
 Bingo online em salas com código, link (`?sala=CODIGO`) e QR Code. Não usa tabela no banco: só mensagens

@@ -1,0 +1,116 @@
+'use strict';
+/* FANÁTICO · álbum completo do Atlético-MG.
+   Fatos conferidos na Wikipédia em português (artigos do clube, das finais, dos ídolos e da Arena MRV, dez/2026).
+   Para fazer outro clube completo: copie este arquivo, troque a chave de COMPLETO e inclua o script no fanatico.html.
+   perg: [pergunta, certa, [erradas], explicação]; vf: [frase, verdadeira?, explicação]; pal: [palavra, dica];
+   quem: {n, p:[5 pistas, da mais difícil à mais fácil]}; escal: s=[posição, nome, x, y], f=quem não começou o jogo;
+   ev: [ano, fato]; con: tabuleiros com 4 grupos de 4; mos: mosaicos 10x10; figs: figurinhas (b = número ou ano) */
+const COMPLETO={};
+COMPLETO['Atlético-MG']={
+grito:'Galo forte e vingador',lema:'Aqui a Massa joga junto.',rival:'Cruzeiro',
+perg:[
+['Em que dia nasceu o Atlético?','25 de março de 1908',['2 de janeiro de 1921','30 de abril de 1912','13 de maio de 1909'],'O clube foi fundado em 25 de março de 1908, e a data virou o Dia do Atleticano em Belo Horizonte.'],
+['Quem fundou o Atlético em 1908?','Um grupo de estudantes',['Operários de uma ferrovia','Imigrantes italianos','Militares da Força Pública'],'Foi um grupo de estudantes de Belo Horizonte.'],
+['Quem é o maior artilheiro da história do Galo?','Reinaldo',['Dadá Maravilha','Mário de Castro','Guilherme'],'Reinaldo fez 255 gols em 475 jogos pelo clube.'],
+['Quem é o segundo maior artilheiro do Galo, com 211 gols?','Dadá Maravilha',['Éder Aleixo','Ubaldo','Marques'],'Dadá só fica atrás de Reinaldo.'],
+['Quem fez 28 gols no Brasileirão de 1999?','Guilherme',['Marques','Valdir Bigode','Euller'],'Guilherme foi o artilheiro daquele campeonato e igualou a marca de Reinaldo em 1977.'],
+['Quem era o técnico no título brasileiro de 1971?','Telê Santana',['Barbatana','Procópio Cardoso','Zagallo'],'Telê é também o técnico com mais jogos pelo clube: 434.'],
+['Quem comandou o Galo na Libertadores de 2013?','Cuca',['Levir Culpi','Vanderlei Luxemburgo','Dorival Júnior'],'Cuca voltaria em 2021 para ganhar o Brasileirão e a Copa do Brasil.'],
+['Quem era o técnico na Copa do Brasil de 2014?','Levir Culpi',['Cuca','Marcelo Oliveira','Paulo Autuori'],'Levir Culpi. Do outro lado, no Cruzeiro, estava Marcelo Oliveira, ex-jogador do Galo.'],
+['Contra quem o Galo decidiu a Libertadores de 2013?','Olimpia',['Newell\'s Old Boys','Tijuana','Boca Juniors'],'O Olimpia venceu por 2 a 0 em Assunção, e o Galo devolveu no Mineirão.'],
+['Quem fez de cabeça, no fim do jogo, o gol que levou a final de 2013 à prorrogação?','Leonardo Silva',['Réver','Jô','Diego Tardelli'],'Leonardo Silva fez o 2 a 0 e ainda converteu o último pênalti do Galo.'],
+['Quanto ficou a disputa de pênaltis da final de 2013?','4 a 3',['5 a 4','3 a 2','4 a 2'],'Alecsandro, Guilherme, Jô e Leonardo Silva marcaram; Victor defendeu o primeiro do Olimpia.'],
+['Em que estádio o Galo levantou a Libertadores?','Mineirão',['Independência','Arena MRV','Defensores del Chaco'],'A volta contra o Olimpia foi no Mineirão, em 24 de julho de 2013.'],
+['Quem o Galo venceu na final da Copa do Brasil de 2014?','Cruzeiro',['Flamengo','Corinthians','Palmeiras'],'2 a 0 no Independência e 1 a 0 no Mineirão, na única final nacional entre os dois.'],
+['Quem fez o gol do título no segundo jogo da final de 2014?','Diego Tardelli',['Luan','Dátolo','Carlos'],'Tardelli marcou nos acréscimos do primeiro tempo. Luan e Dátolo tinham feito os gols da ida.'],
+['Quem foi o adversário na final da Copa do Brasil de 2021?','Athletico-PR',['Fortaleza','Fluminense','Bahia'],'4 a 0 no Mineirão e 2 a 1 na Arena da Baixada.'],
+['Contra quem foi a virada que garantiu o Brasileirão de 2021?','Bahia',['Fluminense','Grêmio','Juventude'],'O Bahia fez 2 a 0, e o Galo virou para 3 a 2 em cinco minutos.'],
+['Quem fez dois gols na virada do título de 2021?','Keno',['Hulk','Zaracho','Vargas'],'Hulk abriu a reação de pênalti e Keno fez os outros dois.'],
+['Quem o Galo venceu na Supercopa do Brasil de 2022?','Flamengo',['Palmeiras','Athletico-PR','São Paulo'],'Empate por 2 a 2 e 8 a 7 nos pênaltis, em Cuiabá.'],
+['Quem perdeu para o Galo a final da Copa Conmebol de 1992?','Olimpia',['Lanús','Peñarol','Grêmio'],'O Olimpia, o mesmo rival da final da Libertadores 21 anos depois.'],
+['Contra quem o Galo ganhou a Conmebol de 1997 e a Recopa de 2014?','Lanús',['Olimpia','River Plate','Vélez Sarsfield'],'O Lanús da Argentina foi o vice nas duas.'],
+['Quem era o técnico na Conmebol de 1997?','Emerson Leão',['Levir Culpi','Jair Pereira','Procópio Cardoso'],'Leão tinha Taffarel, Dedê, Doriva, Marques e Valdir no time.'],
+['Quem foi o artilheiro do Brasileirão de 1971?','Dadá Maravilha',['Reinaldo','Tostão','Jairzinho'],'Dadá fez 15 gols, incluindo o do título.'],
+['Quem formava o Trio Maldito?','Mário de Castro, Jairo e Said',['Reinaldo, Éder e Cerezo','Guará, Nívio e Ubaldo','Dadá, Lola e Tião'],'Foi a linha de ataque do Galo no fim dos anos 1920 e começo dos 1930.'],
+['Que chargista desenhou o Galo como mascote?','Mangabeira',['Ziraldo','Henfil','Mauricio de Sousa'],'Fernando Pierucetti, o Mangabeira, também desenhou outros mascotes de Minas.'],
+['Em que cidade fica a Cidade do Galo?','Vespasiano',['Contagem','Nova Lima','Betim'],'O centro de treinamento fica em Vespasiano, na Grande BH.'],
+['Que seleção se hospedou na Cidade do Galo na Copa de 2014?','Argentina',['Chile','Uruguai','Alemanha'],'A Argentina de Messi treinou lá durante a Copa.'],
+['Contra quem o Galo estreou na Arena MRV?','Santos',['Bahia','Cruzeiro','Botafogo'],'Vitória por 2 a 0 em 27 de agosto de 2023, pelo Brasileirão.'],
+['Quem fez o primeiro gol oficial da Arena MRV?','Paulinho',['Hulk','Bernard','Igor Gomes'],'Paulinho marcou aos 12 minutos contra o Santos.'],
+['De onde vem o apelido Campeão do Gelo?','De uma excursão à Europa em 1950',['De um torneio no Canadá','De um jogo com granizo no Mineirão','De um patrocínio dos anos 1980'],'O time jogou debaixo de neve na Alemanha, na Áustria, na Bélgica e na França.'],
+['Que goleiro vestiu a camisa do Galo de 1935 a 1954?','Kafunga',['Mazurkiewicz','João Leite','Veludo'],'Ninguém defendeu o clube por tantos anos. Ele também foi vereador.'],
+['Quem eram as Torres Gêmeas do Galo?','Réver e Leonardo Silva',['Luizinho e Vantuir','Jemerson e Edcarlos','Cláudio Caçapa e Galván'],'Os dois zagueiros têm 1,92 m e fizeram muitos gols de cabeça.'],
+['Que número Ronaldinho usou na estreia pelo Galo?','49',['10','80','7'],'A 10 já era de Guilherme, então ele estreou com a 49 contra o Palmeiras.'],
+['Que shopping fica onde era o Estádio Antônio Carlos?','Diamond Mall',['BH Shopping','Pátio Savassi','Shopping Cidade'],'O campo do Galo em Lourdes deu lugar ao shopping, aberto em 1996.'],
+['Quem compôs o hino atual do Galo?','Vicente Motta',['Lamartine Babo','Lupicínio Rodrigues','Ary Barroso'],'O primeiro hino, de 1928, era outro.'],
+['Que escritor fez o primeiro gol da história do Atlético?','Aníbal Machado',['Guimarães Rosa','Fernando Sabino','Roberto Drummond'],'O autor de Viagem aos Seios de Duília marcou no 3 a 0 de 21 de março de 1909.'],
+['O Galo tem a maior goleada da Copa do Brasil. Quanto foi?','11 a 0',['9 a 0','10 a 1','8 a 0'],'Foi contra o Caiçara, em 1991.'],
+['Quem o Galo eliminou com um 4 a 1 na semifinal da Copa do Brasil de 2014?','Flamengo',['Corinthians','Palmeiras','Santos'],'O time tinha perdido a ida por 2 a 0 e virou o confronto no Mineirão.'],
+['Quem fez dois gols no 4 a 0 da final da Copa do Brasil de 2021?','Eduardo Vargas',['Hulk','Keno','Savarino'],'Hulk e Keno fizeram um cada, e o chileno Vargas completou com dois.']
+],
+vf:[
+['O Galo foi o campeão do Brasileirão de 1971.',1,'Venceu o triangular final contra São Paulo e Botafogo.'],
+['O Galo já foi rebaixado duas vezes no Brasileirão.',0,'Foi uma só, em 2005. Voltou como campeão da Série B em 2006.'],
+['O Galo venceu a Seleção Brasileira em 1969.',1,'2 a 1 no Mineirão, em 3 de setembro, com gols de Amaury e Dadá.'],
+['Ronaldinho fez um dos gols da final da Libertadores no Mineirão.',0,'Os gols foram de Jô e Leonardo Silva.'],
+['O Galo ganhou seis Mineiros seguidos de 1978 a 1983.',1,'É o famoso hexa de Reinaldo, Cerezo e Éder.'],
+['O Galo ganhou seis Mineiros seguidos de 2020 a 2025.',1,'O segundo hexa veio com a taça de 2025.'],
+['Reinaldo estreou no profissional aos 16 anos.',1,'Foi em 28 de janeiro de 1973, contra o Valério.'],
+['Hulk foi campeão da Libertadores pelo Galo em 2013.',0,'Hulk só chegou em 2021.'],
+['O Galo ganhou a primeira Copa Conmebol da história.',1,'Foi em 1992. Depois ganhou de novo em 1997.'],
+['Na final de 2013, o Galo perdeu o primeiro jogo por 2 a 0.',1,'O Olimpia venceu em Assunção, e a volta foi 2 a 0 para o Galo.'],
+['Taffarel jogou no Atlético.',1,'Foi o goleiro da Conmebol de 1997.'],
+['O América-MG foi o vice da Copa do Brasil de 2014.',0,'O vice foi o Cruzeiro.'],
+['A Arena MRV recebeu a final da Libertadores de 2013.',0,'Ela só abriu em 2023. A final foi no Mineirão.'],
+['O Galo foi vice da Libertadores em 2024.',1,'Perdeu a final para o Botafogo, em Buenos Aires.'],
+['Telê Santana é o técnico com mais jogos pelo Galo.',1,'São 434 partidas.'],
+['O Galo já se chamou Palestra Itália.',0,'Esse era o antigo nome do Cruzeiro. O primeiro nome do Galo foi Athlético Mineiro Football Club.'],
+['Em 1950, o Galo venceu o Hamburgo na Alemanha por 4 a 0.',1,'Foi na excursão do Campeão do Gelo.'],
+['Kafunga foi atacante do Galo.',0,'Era goleiro, e jogou no clube por quase vinte anos.'],
+['Victor fez a defesa com o pé no pênalti contra o Tijuana.',1,'A defesa no último lance das quartas de 2013 virou símbolo do clube.'],
+['O Galo eliminou Boca Juniors e River Plate na mesma Libertadores.',1,'Foi em 2021: Boca nos pênaltis e River com 3 a 0 no Mineirão.'],
+['Mário de Castro fez parte do Trio Maldito.',1,'Ele, Jairo e Said formavam o ataque.'],
+['Diego Tardelli nunca passou de 100 gols pelo Galo.',0,'O centésimo saiu na final da Recopa de 2014.']
+],
+pal:[['REINALDO','O Rei, 255 gols'],['TARDELLI','Atacante, camisa 9'],['TAFFAREL','Goleiro da Conmebol de 1997'],['KAFUNGA','Goleiro por quase vinte anos'],['CEREZO','Volante dos anos 1970 e 1980'],['VICTOR','Goleiro, santo da Massa'],['MARQUES','Atacante, 133 gols'],['BERNARD','Alegria nas pernas'],['JEMERSON','Zagueiro da Copa do Brasil de 2014'],['HULK','Craque de 2021'],['KENO','Dois gols na virada do título'],['REVER','Zagueiro e capitão de 2013'],['UBALDO','Artilheiro dos anos 1950'],['NELINHO','Lateral de chute forte'],['PIERRE','Volante de 2013'],['DORIVA','Volante de 1997'],['CUCA','Técnico de duas eras'],['HORTO','Caiu aqui, tá morto'],['MASSA','A torcida'],['MINEIRAO','Palco da Libertadores'],['GUILHERME','28 gols em 1999'],['VANTUIR','Zagueiro de 1971'],['GRAPETE','Zagueiro de 1971'],['ZARACHO','Meia argentino de 2021']],
+caca:['REINALDO','DADA','EDER','CEREZO','VICTOR','HULK','TARDELLI','MARQUES','GALO','MASSA','HORTO','KAFUNGA','REVER','BERNARD','CUCA','TELE','KENO','ARENA','GUARA','SAID','TAFFAREL','LUAN','JOSUE','PIERRE'],
+quem:[
+{n:'Reinaldo',p:['Surgiu num treino aos 15 anos, no ataque reserva.','Estreou em 1973, contra o Valério.','Fui artilheiro do Brasileirão de 1977 com 28 gols.','Comemorava com o punho erguido.','Sou o maior artilheiro da história do Galo, com 255 gols.']},
+{n:'Dadá Maravilha',p:['Vim do Campo Grande, do Rio.','Fiz gol na Seleção Brasileira em 1969.','Fui artilheiro do Mineiro quatro vezes.','Dizia que parava no ar.','Fiz o gol do título brasileiro de 1971.']},
+{n:'Éder Aleixo',p:['Comecei no América e passei pelo Grêmio.','Fiz 368 jogos pelo Galo, em quatro passagens.','Joguei a Copa de 1982.','Eu era ponta-esquerda.','Meu chute era uma bomba, e fiz 122 gols pelo clube.']},
+{n:'Toninho Cerezo',p:['Na infância, trabalhei como palhaço no circo.','Fiz carreira de técnico no Japão, no Kashima Antlers.','Joguei a Copa de 1982.','Fui lançado no Galo por Telê Santana.','Era o volante do time de Reinaldo e Éder.']},
+{n:'Victor',p:['Cheguei do Grêmio em 2012.','Vesti a camisa 1.','Joguei todos os jogos do time em 2015.','Defendi pênalti na final contra o Olimpia.','Peguei com o pé o pênalti do Tijuana.']},
+{n:'Leonardo Silva',p:['Antes, joguei no Cruzeiro.','Tenho 1,92 m.','Levantei a Copa do Brasil de 2014 como capitão.','Fui metade das Torres Gêmeas.','Fiz de cabeça o gol que levou a final de 2013 à prorrogação.']},
+{n:'Réver',p:['Meu primeiro gol pelo Galo foi de bicicleta.','Tive duas passagens pelo clube.','Estava no elenco de 2013 e no de 2021.','Fiz o gol da vaga contra o Tijuana.','Era o capitão na Libertadores, dupla de Leonardo Silva.']},
+{n:'Diego Tardelli',p:['Marquei na final da Libertadores de 2005, por outro time.','Virei ídolo do Galo em 2009.','Fiz três gols num 4 a 3 sobre o Cruzeiro.','Meu centésimo gol pelo clube saiu na Recopa de 2014.','Fiz o gol do título na final da Copa do Brasil de 2014.']},
+{n:'Ronaldinho Gaúcho',p:['Cheguei em junho de 2012, sem alarde.','Estreei contra o Palmeiras.','Usei a camisa 49 no começo.','Fui campeão do mundo em 2002.','Fui o camisa 10 da Libertadores de 2013.']},
+{n:'Hulk',p:['Nasci na Paraíba.','Joguei no Porto, na Rússia e na China.','Marquei em oito dos dez jogos da Copa do Brasil de 2021.','Vesti a camisa 7.','Fui o Craque do Brasileirão de 2021.']},
+{n:'Bernard',p:['Fui revelado na base do Galo.','Joguei a Copa de 2014.','Voltei ao clube em 2024.','Usava a 11 na final da Libertadores.','Cruzei a bola do gol de Leonardo Silva contra o Olimpia.']},
+{n:'Marques',p:['Passei por Corinthians, Flamengo e São Paulo.','Joguei no Japão.','Ganhei a Conmebol de 1997.','Fiz dupla com Guilherme em 1999.','Sou um dos dez maiores artilheiros do clube, com 133 gols.']},
+{n:'Guilherme',p:['Passei pelo Vasco antes do Galo.','Fiz 139 gols pelo clube.','Joguei também no Cruzeiro.','Minha dupla era Marques.','Fiz 28 gols no Brasileirão de 1999.']},
+{n:'Kafunga',p:['Vim de um clube de Niterói.','Fui vereador em Belo Horizonte.','Ganhei a Copa dos Campeões de 1937.','Joguei no Galo de 1935 a 1954.','Eu era goleiro.']},
+{n:'Mário de Castro',p:['Fiz três gols na minha estreia, num 6 a 0 sobre o América.','Joguei no Galo de 1926 a 1931.','Fui o maior artilheiro do clube até Dadá me passar.','Fiz 195 gols.','Formei o Trio Maldito com Jairo e Said.']},
+{n:'Telê Santana',p:['Fui ponta do Fluminense.','Dirigi a Seleção em duas Copas.','Comandei o Galo em 434 jogos.','Lancei Toninho Cerezo.','Fui o técnico do título de 1971.']}
+],
+extraQuem:['Taffarel','Dedê','Luizinho','Nelinho','João Leite','Keno','Jô','Ubaldo'],
+escal:[
+{t:'Libertadores 2013',s2:'Galo 2 x 0 Olimpia (4 a 3 nos pênaltis), Mineirão',s:[['G','Victor',50,90],['L','Michel',84,70],['Z','Leonardo Silva',62,74],['Z','Réver',38,74],['L','Júnior César',16,70],['V','Pierre',36,54],['V','Josué',64,54],['M','Ronaldinho',50,37],['A','Diego Tardelli',82,29],['A','Bernard',18,29],['C','Jô',50,14]],f:['Marcos Rocha','Richarlyson','Luan','Guilherme','Gilberto Silva']},
+{t:'Copa do Brasil 2014',s2:'Cruzeiro 0 x 1 Galo, Mineirão',s:[['G','Victor',50,90],['L','Marcos Rocha',84,70],['Z','Leonardo Silva',62,74],['Z','Jemerson',38,74],['L','Douglas Santos',16,70],['V','Leandro Donizete',34,54],['V','Rafael Carioca',66,54],['M','Dátolo',50,38],['A','Luan',82,28],['A','Carlos',18,28],['C','Diego Tardelli',50,14]],f:['Josué','Pierre','Edcarlos','Jô','Bernard']},
+{t:'Copa do Brasil 2021',s2:'Athletico-PR 1 x 2 Galo, Arena da Baixada',s:[['G','Everson',50,90],['L','Mariano',84,70],['Z','Igor Rabello',62,74],['Z','Junior Alonso',38,74],['L','Guilherme Arana',16,70],['V','Allan',34,55],['V','Jair',66,55],['M','Zaracho',50,40],['A','Eduardo Vargas',80,27],['A','Keno',20,27],['C','Hulk',50,14]],f:['Réver','Nacho Fernández','Savarino','Guga','Tchê Tchê']},
+{t:'Brasileirão 1971',s2:'Botafogo 0 x 1 Galo, Maracanã',s:[['G','Renato',50,90],['L','Humberto Monteiro',84,70],['Z','Grapete',62,74],['Z','Vantuir',38,74],['L','Oldair',16,70],['V','Vanderlei',34,53],['V','Humberto Ramos',66,53],['A','Ronaldo',84,28],['C','Dadá Maravilha',60,14],['C','Lola',40,28],['A','Tião',16,28]],f:['Reinaldo','Spencer','Ângelo','Éder Aleixo','João Leite']},
+{t:'Conmebol 1997',s2:'Lanús x Galo, primeiro jogo da final',s:[['G','Taffarel',50,90],['L','Bruno',84,70],['Z','Sandro Blum',62,74],['Z','Sandro Barbosa',38,74],['L','Dedê',16,70],['V','Edgar',34,55],['V','Doriva',66,55],['M','Jorginho',32,37],['M','Hernani',68,37],['C','Marques',36,16],['C','Valdir',64,16]],f:['Guilherme','Lincoln','Gilberto Silva','Cairo','Velloso']}
+],
+ev:[[1908,'Estudantes fundam o clube em Belo Horizonte'],[1915,'Galo vence o primeiro Campeonato Mineiro'],[1929,'Abre o Estádio Antônio Carlos, em Lourdes'],[1937,'Campeão da Copa dos Campeões'],[1950,'Excursão à Europa: nasce o Campeão do Gelo'],[1969,'Galo vence a Seleção Brasileira no Mineirão'],[1971,'Dadá faz o gol do título brasileiro'],[1977,'Reinaldo faz 28 gols no Brasileirão'],[1983,'O Galo fecha o hexa mineiro de Reinaldo e Éder'],[1992,'Campeão da primeira Copa Conmebol'],[1997,'Bi da Conmebol com Taffarel no gol'],[1999,'Final do Brasileirão com Guilherme e Marques'],[2006,'Campeão da Série B'],[2012,'Ronaldinho aparece na Cidade do Galo'],[2013,'Galo conquista a América'],[2014,'Título da Copa do Brasil sobre o Cruzeiro'],[2021,'Triplete: Mineiro, Brasileirão e Copa do Brasil'],[2022,'Supercopa do Brasil nos pênaltis'],[2023,'Estreia na Arena MRV'],[2024,'Vice da Libertadores contra o Botafogo']],
+con:[
+[['Titulares na final de 2013',['Pierre','Josué','Júnior César','Jô']],['Campeões brasileiros de 1971',['Grapete','Vantuir','Oldair','Lola']],['Técnicos do Galo',['Telê Santana','Levir Culpi','Cuca','Iustrich']],['Casas do Galo',['Mineirão','Independência','Arena MRV','Antônio Carlos']]],
+[['Goleiros',['Victor','Taffarel','João Leite','Kafunga']],['Vices em finais contra o Galo',['Olimpia','Lanús','Cruzeiro','Athletico-PR']],['Dez maiores artilheiros',['Reinaldo','Guará','Ubaldo','Said']],['Titulares na final de 2021',['Mariano','Allan','Jair','Zaracho']]],
+[['Apelidos do clube',['Galão da Massa','Campeão do Gelo','Galo Doido','Seleção do Povo']],['Titulares na final de 2014',['Jemerson','Dátolo','Carlos','Douglas Santos']],['Vice do Brasileirão',['1977','1980','1999','2012']],['Taça internacional',['1992','1997','2013','2014']]],
+[['Campeões da Conmebol de 1997',['Dedê','Doriva','Jorginho','Hernani']],['Argentinos do Galo',['Dátolo','Lucas Pratto','Nacho Fernández','Zaracho']],['Craques dos anos 1980',['Nelinho','Éder','Luizinho','Cerezo']],['Lugares do Galo',['Lourdes','Vespasiano','Horto','Califórnia']]]
+],
+mos:['galo','taca','raio','camisa','coroa'],
+figs:[
+['1908','Fundação','Um grupo de estudantes cria o clube em 25 de março.'],['1','Kafunga','Goleiro de 1935 a 1954. Ninguém ficou tanto tempo.'],['3','Trio Maldito','Mário de Castro, Jairo e Said, o ataque dos anos 1920 e 1930.'],['1950','Campeão do Gelo','Vitórias na neve em plena excursão à Europa.'],['1969','Galo 2 x 1 Seleção','O time de Pelé caiu no Mineirão.'],['1971','Campeão brasileiro','Telê no banco e Dadá no ataque.'],
+['211','Dadá Maravilha','Segundo maior artilheiro, com 211 gols.'],['255','Reinaldo','O Rei. Maior artilheiro da história do clube.'],['434','Telê Santana','O técnico com mais jogos pelo Galo.'],['122','Éder Aleixo','122 gols, muitos deles de muito longe.'],['6x','Hexa de 1978 a 1983','Seis Mineiros seguidos.'],['1992','Primeira Conmebol','Título em cima do Olimpia.'],
+['1997','Bi da Conmebol','Título em cima do Lanús.'],['28','Guilherme','28 gols no Brasileirão de 1999.'],['133','Marques','Nono maior artilheiro do clube.'],['10','Ronaldinho Gaúcho','Chegou em 2012 e saiu campeão da América.'],['1','São Victor','O pé esquerdo que parou o Tijuana.'],['3','Leonardo Silva','A cabeçada que salvou a final.'],
+['2013','Libertadores','4 a 3 nos pênaltis contra o Olimpia, no Mineirão.'],['2014','Copa do Brasil','A final foi contra o Cruzeiro.'],['9','Diego Tardelli','Gol do título em 2014 e mais de 100 pelo clube.'],['7','Hulk','Craque do Brasileirão de 2021.'],['2021','Triplete','Mineiro, Brasileirão e Copa do Brasil no mesmo ano.'],['2023','Arena MRV','A casa nova, com vitória na estreia.']]
+};
