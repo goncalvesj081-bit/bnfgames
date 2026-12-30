@@ -1,6 +1,6 @@
 'use strict';
 /* FANÁTICO · Caldeirão: perguntas sem fim, três vidas, relógio que encurta e sequência que multiplica os pontos.
-   Não vale estrela: o recorde fica em S.cl[clube].cal={p:pontos, ac:acertos, f:fase}. Conta acertos no ranking como os outros jogos */
+   Não vale nota: o recorde fica em S.cl[clube].cal={p:pontos, ac:acertos, f:fase}. Conta acertos no ranking como os outros jogos */
 const CFASE=['Estadual','Copa do Brasil','Brasileirão','Libertadores','Mundial','Eternidade'],CPF=6;
 const cMult=n=>n>=10?5:n>=6?3:n>=3?2:1,cFase=ac=>Math.min(CFASE.length-1,Math.floor(ac/CPF));
 const cTempo=ac=>Math.max(7,15-cFase(ac)*1.6)*1000;

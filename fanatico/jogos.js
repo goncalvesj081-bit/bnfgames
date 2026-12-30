@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · jogos que valem para todos os clubes: pênaltis, palavra secreta, caça-palavras, fila do tempo e mosaico.
    Cada jogo: n (nome), d (descrição), como (regra), ini(c) devolve o estado J, tela() devolve o HTML, a{ação(v)} trata os toques.
-   Terminar é sempre termina(estrelas, título, texto). Nada de sorteio dentro de tela(). */
+   Terminar é sempre termina(nota de 0 a 3, título, texto). Nada de sorteio dentro de tela(). */
 const JOGOS={};let J=null;/* nível Raiz: ligado antes do ini() e guardado em J.rz */let RZ=false;let relogio=null;
 const paraRelogio=()=>{clearTimeout(relogio);relogio=null};
 
@@ -52,7 +52,7 @@ JOGOS.pen={n:'Pênaltis',d:'Acerte para marcar, julgue para defender.',como:'Cin
       if(meu)J.eu.push(ok);else J.ele.push(!ok);if(meu?ok:ok)SOM[meu?'gol':'ok']();else SOM.no();
       const g=l=>l.filter(Boolean).length;J.fim=J.i%2===1&&J.i>=(J.cob||5)*2-1&&(g(J.eu)!==g(J.ele)||J.i>=15)},
     segue(){if(J.r===null)return;if(!J.fim){J.i++;J.r=null;return}const e=J.eu.filter(Boolean).length,r=J.ele.filter(Boolean).length,N=J.cob||5,s=e>r?(e>=N&&r<=1?3:e>=N-1?2:1):0;
-      termina(s,e>r?'Vitória nos pênaltis':e===r?'Ninguém errou o suficiente':'O rival levou',`${J.c.n} ${e} x ${r} ${J.riv.n}. ${s===3?'Cobrança perfeita.':J.cu?'':'Para três estrelas, marque os cinco e leve no máximo um.'}`)}}};
+      termina(s,e>r?'Vitória nos pênaltis':e===r?'Ninguém errou o suficiente':'O rival levou',`${J.c.n} ${e} x ${r} ${J.riv.n}. ${s===3?'Cobrança perfeita.':J.cu?'':'Para golaço, marque os cinco e leve no máximo um.'}`)}}};
 
 /* ---------- palavra secreta ---------- */
 JOGOS.termo={n:'Palavra secreta',d:'Descubra a palavra em seis tentativas.',como:'Digite uma palavra com o número certo de letras. Cor cheia: letra no lugar certo. Contorno: a letra existe, mas em outra posição. Sem acentos.',raiz:'Cinco tentativas, e a dica só aparece depois do terceiro erro.',max:()=>J.rz?5:6,
@@ -73,7 +73,7 @@ JOGOS.caca={n:'Caça-palavras',d:'Seis palavras escondidas na arquibancada.',com
     const W=9,H=RZ?11:10,D=[[1,0],[0,1],[1,1],[1,-1]];if(RZ)D.push([-1,0],[0,-1],[-1,-1],[-1,1]);const pt={};if(RZ){const p=X?[]:palavras(c);for(const w of l)pt[w]=X?X.raiz.caca[w]:(p.find(x=>x[0]===w)||[0,PBASE[w]])[1]}let g,pos;for(let t=0;t<400;t++){g=Array.from({length:H},()=>Array(W).fill(''));pos=[];let ok=true;for(const w of l.slice().sort((a,b)=>b.length-a.length)){let f=false;for(let k=0;k<80&&!f;k++){const[dx,dy]=pick(D),x=Math.floor(RND()*W),y=Math.floor(RND()*H),ex=x+dx*(w.length-1),ey=y+dy*(w.length-1);if(ex<0||ex>=W||ey<0||ey>=H)continue;if([...w].every((q,i)=>{const z=g[y+dy*i][x+dx*i];return!z||z===q})){[...w].forEach((q,i)=>g[y+dy*i][x+dx*i]=q);pos.push({w,x,y,ex,ey});f=true}}if(!f){ok=false;break}}if(ok)break}
     g=g.map(r=>r.map(q=>q||pick([...'AEIOURSTLNMCDPBGV'])));return{g,pos,ach:[],sel:null,t0:Date.now(),W,H,pt}},
   tela(){const dentro=(x,y)=>J.ach.some(w=>{const p=J.pos.find(q=>q.w===w),n=p.w.length-1,dx=Math.sign(p.ex-p.x),dy=Math.sign(p.ey-p.y);for(let i=0;i<=n;i++)if(p.x+dx*i===x&&p.y+dy*i===y)return true;return false});
-    return `<div class="cartao"><div class="lista">${J.pos.map(p=>`<span class="${J.ach.includes(p.w)?'ok':''}" ${DEV?`data-p="${p.x},${p.y},${p.ex},${p.ey}"`:''}>${J.rz&&!J.ach.includes(p.w)?`${esc(J.pt[p.w])} <small>${p.w.length} letras</small>`:p.w}</span>`).join('')}</div><div class="cg" id="cg" style="--w:${J.W}">${J.g.map((r,y)=>r.map((q,x)=>`<button data-a="cel" data-v="${x},${y}" class="${dentro(x,y)?'ok':''} ${J.sel&&J.sel[0]===x&&J.sel[1]===y?'sel':''}">${q}</button>`).join('')).join('')}</div><p class="nota">Três estrelas em até ${J.cu?J.rz?'1 min 15 s':'45 s':J.rz?'2 min 30 s':'1 min 30 s'}.</p></div><button class="bt vazio" data-a="desiste">Desistir</button>`},
+    return `<div class="cartao"><div class="lista">${J.pos.map(p=>`<span class="${J.ach.includes(p.w)?'ok':''}" ${DEV?`data-p="${p.x},${p.y},${p.ex},${p.ey}"`:''}>${J.rz&&!J.ach.includes(p.w)?`${esc(J.pt[p.w])} <small>${p.w.length} letras</small>`:p.w}</span>`).join('')}</div><div class="cg" id="cg" style="--w:${J.W}">${J.g.map((r,y)=>r.map((q,x)=>`<button data-a="cel" data-v="${x},${y}" class="${dentro(x,y)?'ok':''} ${J.sel&&J.sel[0]===x&&J.sel[1]===y?'sel':''}">${q}</button>`).join('')).join('')}</div><p class="nota">Golaço em até ${J.cu?J.rz?'1 min 15 s':'45 s':J.rz?'2 min 30 s':'1 min 30 s'}.</p></div><button class="bt vazio" data-a="desiste">Desistir</button>`},
   confere(a,b){const p=J.pos.find(q=>!J.ach.includes(q.w)&&((q.x===a[0]&&q.y===a[1]&&q.ex===b[0]&&q.ey===b[1])||(q.x===b[0]&&q.y===b[1]&&q.ex===a[0]&&q.ey===a[1])));if(!p){SOM.no();return}J.ach.push(p.w);SOM.ok();
     if(J.ach.length===J.pos.length){const s=Math.round((Date.now()-J.t0)/1000);termina(s<=(J.rz?150:90)/(J.cu?2:1)?3:s<=(J.rz?270:180)/(J.cu?2:1)?2:1,'Achou todas',`${J.cu?'Três':'Seis'} palavras em ${s} segundos.`)}},
   depois(){const el=document.getElementById('cg');if(!el)return;let a=null,ult=null;const de=e=>{const b=document.elementFromPoint(e.clientX,e.clientY);return b&&b.dataset&&b.dataset.a==='cel'?b.dataset.v.split(',').map(Number):null};

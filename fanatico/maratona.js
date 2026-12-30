@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · Maratona: todos os jogos misturados, em versão curta e com relógio, um emendado no outro.
    M é a corrida em curso (também em S.cl[clube].mrun, para continuar depois); o recorde fica em S.cl[clube].mar={p,et,f}.
-   Quem encerra cada etapa é termina(), que desvia para mFecha() enquanto M existir. Não vale estrela do álbum; conta acertos no ranking.
+   Quem encerra cada etapa é termina(), que desvia para mFecha() enquanto M existir. Não vale para o álbum; conta acertos no ranking.
    CURTO é ligado durante o ini() e depois mCorta() encurta o jogo recém-criado (J.cu). */
 let M=null,CURTO=false,mRel=null;
 const MET=4,mFase=e=>Math.min(CFASE.length-1,Math.floor(e/MET)),mFinal=e=>e%MET===MET-1;
@@ -9,7 +9,7 @@ const MET=4,mFase=e=>Math.min(CFASE.length-1,Math.floor(e/MET)),mFinal=e=>e%MET=
 const MC={
   raj:{s:0,d:'Quatro perguntas em sequência. Com duas certas você passa.'},
   pen:{s:0,d:'Três cobranças para cada lado. Só a vitória passa.',r:'Perguntas mais difíceis e 10 segundos por lance.'},
-  quem:{s:60,d:'Um ídolo só. Quanto menos pistas, mais estrelas.',r:'Um palpite só.'},
+  quem:{s:60,d:'Um ídolo só. Com até duas pistas é golaço.',r:'Um palpite só.'},
   escal:{s:95,d:'Metade do time já está em campo. Complete o resto. Você confere duas vezes.',r:'Mais nomes errados no banco.'},
   con:{s:120,d:'Um grupo já está aberto. Ache os outros três.',r:'O segundo erro derruba.'},
   termo:{s:150,d:'Ache a palavra escondida.',r:'Cinco tentativas, com a dica só depois do terceiro erro.'},
@@ -18,7 +18,7 @@ const MC={
   mos:{s:140,d:'Parte do mosaico já subiu. Termine o desenho com no máximo dois erros.',r:'O segundo erro derruba.'},
   mist:{s:170,d:'Oito palpites para achar o clube.'},
   mapa:{s:60,d:'Cinco clubes. Aponte o estado de cada um.'},
-  duelo:{s:60,d:'Seis acertos passam com três estrelas. Dois erros encerram.'}
+  duelo:{s:60,d:'Com seis acertos é golaço. Dois erros encerram.'}
 };
 const MFAT=[1.15,1,.9,.8,.7,.6];
 const mJogos=c=>c===BR?['raj','mist','mapa','con','duelo','pen']:['raj'].concat(jogosDe(c));
@@ -67,6 +67,6 @@ const mVidas=()=>`<span class="vidas" role="img" aria-label="${M.vid} de 3 vidas
 const mTopo=()=>`<div class="mtop">${mVidas()}<span>${CFASE[mFase(M.et)]} · ${mFinal(M.et)?'final':`etapa ${M.et%MET+1}`}</span><b>${M.pts}</b><div id="mbar">${M.lim?(mParou()?'<div class="tempo"></div>':barraT(M.lim,mResta())):''}</div></div>`;
 function vPassa(){const c=M.c,u=M.ult&&!M.volta?M.ult:null,x=M.prox,g=JOGOS[x.k],m=MC[x.k],f=mFase(M.et),fin=mFinal(M.et),ini=M.et-M.et%MET,rec=(prog(c.n).mar||{p:0}).p;tema(c);
   return `${topo('Maratona','sai')}<main class="jogo passa"><div class="cal-t"><div><small>Vidas</small>${mVidas()}</div><strong>${M.pts}</strong><div class="cal-m"><small>${rec?(M.pts>rec?'Recorde batido':'Recorde'):'Etapa'}</small><b>${rec||M.et+1}</b></div></div>
-  ${u?`<section class="mres ${u.e?'boa':'ruim'}" role="status">${estrelas(u.e,3)}<h1>${esc(u.tit)}</h1><p>${esc(u.txt)}</p>${u.v?`<p class="mpt"><b>+${u.v}</b> ${[u.sobra?`${u.sobra} de tempo`:'',u.mu>1?`pontos x${u.mu}`:''].filter(Boolean).join(', ')}</p>`:''}${u.vida>0?'<p><b>Três estrelas na final: você ganhou uma vida.</b></p>':u.vida<0?`<p><b>Perdeu uma vida.</b> ${M.vid===1?'É a última.':'Restam duas.'}</p>`:''}${u.extra?`<details class="mver"><summary>Ver a resposta</summary>${u.extra}</details>`:''}</section>`
-    :M.et?`<section class="mres"><h1>De volta à maratona</h1><p>Você parou na etapa ${M.et+1}, com ${M.pts} pontos.</p><button class="bt vazio" data-a="mZera">Recomeçar do zero</button></section>`:`<section class="mres"><h1>Três vidas, todos os jogos</h1><p>Cada etapa é um jogo diferente, em versão curta e com relógio. Passou, já vem o próximo. Etapa sem estrela custa uma vida. Três estrelas seguidas dobram e triplicam os pontos.</p></section>`}
+  ${u?`<section class="mres ${u.e?'boa':'ruim'}" role="status"><div class="mgol">${golS(u.e)}<h1>${NOTA[u.e]}</h1></div><p><b>${esc(u.tit)}.</b> ${esc(u.txt)}</p>${u.v?`<p class="mpt"><b>+${u.v}</b> ${[u.sobra?`${u.sobra} de tempo`:'',u.mu>1?`pontos x${u.mu}`:''].filter(Boolean).join(', ')}</p>`:''}${u.vida>0?'<p><b>Golaço na final: você ganhou uma vida.</b></p>':u.vida<0?`<p><b>Perdeu uma vida.</b> ${M.vid===1?'É a última.':'Restam duas.'}</p>`:''}${u.extra?`<details class="mver"><summary>Ver a resposta</summary>${u.extra}</details>`:''}</section>`
+    :M.et?`<section class="mres"><h1>De volta à maratona</h1><p>Você parou na etapa ${M.et+1}, com ${M.pts} pontos.</p><button class="bt vazio" data-a="mZera">Recomeçar do zero</button></section>`:`<section class="mres"><h1>Três vidas, todos os jogos</h1><p>Cada etapa é um jogo diferente, em versão curta e com relógio. Passou, já vem o próximo. Chutou pra fora, perdeu uma vida. Golaços seguidos dobram e triplicam os pontos.</p></section>`}
   <section class="mprox"><ol class="mtri" aria-label="${CFASE[f]}">${[0,1,2,3].map(i=>{const e=M.est[ini+i];return `<li class="${e===undefined?i===M.et%MET?'ag':'':e?'ok':'no'}">${i===3?'Final':i+1}</li>`}).join('')}</ol><div class="mpx">${icone(x.k)}<div><small>${u&&u.sobe?'Nova fase: ':''}${CFASE[f]}${fin?' · final, vale o dobro':''}</small><h2>${g.n}</h2></div></div><p>${m.d}${x.rz?` <b>Regras Raiz.</b> ${m.r||''}`:''}</p><button class="bt" data-a="mVai" data-foco>${M.et||u?'Próximo jogo':'Começar'}</button></section></main>`}

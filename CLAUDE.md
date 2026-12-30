@@ -305,8 +305,8 @@ node tests/mandato-textos.js     # toda pauta tem opção boa para cada fato, ch
 
 ## Fanático (`fanatico.html` + pasta `fanatico/`)
 
-Álbum de puzzles sobre clubes brasileiros: escolhe-se o clube (mapa, busca ou lista), cada jogo rende até três estrelas e
-as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com os dados; o **Atlético-MG** é o primeiro
+Álbum de puzzles sobre clubes brasileiros: escolhe-se o clube (mapa, busca ou lista), cada jogo rende uma nota de 0 a 3 e
+as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com os dados; o **Atlético-MG** é o primeiro
 álbum completo (oito jogos). Escudos genéricos, só com as cores. Tudo por botão, menos a busca de clube e as letras da palavra secreta.
 
 | Arquivo | Conteúdo |
@@ -317,7 +317,7 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/dados/galo.js` | `COMPLETO['Atlético-MG']`. Clube completo novo: copiar este arquivo com outra chave e incluir o script no `fanatico.html` |
 | `fanatico/dados/galo-raiz.js` | `COMPLETO['Atlético-MG'].raiz`: perguntas difíceis (`perg`, `vf`), mais fatos (`ev`, sem repetir ano do `galo.js`) e pistas do caça-palavras (`caca`). Sem `raiz`, o clube usa as perguntas geradas no modo duro |
 | `fanatico/dados/galo-mais.js` | Mais conteúdo do Galo, acrescentado ao fim das listas do `galo.js` e do `.raiz` (o save guarda a posição do item: nunca inserir no meio nem tirar). Escalações pela função `E(título, jogo, desenho, titulares, reservas)`, com o lugar em campo vindo do desenho em `D` |
-| `fanatico/maratona.js` | Maratona (`JOGOS.mar`): todos os jogos emendados em versão curta, com três vidas e fases de quatro etapas (`CFASE`; a quarta é a final, em dobro). Corrida em `M` e em `S.cl[n].mrun` (retomada), recorde em `S.cl[n].mar`. `mCorta()` encurta o jogo recém-criado (`J.cu`), `MC` tem o tempo e a regra de cada um, `mLiga()` cuida do relógio da etapa e `termina()` desvia para `mFecha()` enquanto `M` existir. Não vale estrela do álbum; conta acertos no ranking. Jogo novo precisa entrar em `MC` e, se for longo, em `mCorta` |
+| `fanatico/maratona.js` | Maratona (`JOGOS.mar`): todos os jogos emendados em versão curta, com três vidas e fases de quatro etapas (`CFASE`; a quarta é a final, em dobro). Corrida em `M` e em `S.cl[n].mrun` (retomada), recorde em `S.cl[n].mar`. `mCorta()` encurta o jogo recém-criado (`J.cu`), `MC` tem o tempo e a regra de cada um, `mLiga()` cuida do relógio da etapa e `termina()` desvia para `mFecha()` enquanto `M` existir. Não vale para o álbum; conta acertos no ranking. Jogo novo precisa entrar em `MC` e, se for longo, em `mCorta` |
 | `fanatico/caldeirao.js` | Caldeirão (`JOGOS.cald`, fora do `jogosDe`): três vidas, fases a cada 6 acertos (`CFASE`, `cTempo`), multiplicador (`cMult`), geradores `CQ` e `cPerg(c,ac,vis)`; recorde em `S.cl[n].cal`. Pista de ídolo que serve a mais de um entra em `CPIST` |
 | `fanatico/perguntas.js` | Perguntas geradas dos dados (`PG`, `geraPerg`, `geraVF`, `geraBR`), `palavras(c)`, rivais (`RIV`); `APG` e `MAS2` evitam alternativa errada que também estaria certa |
 | `fanatico/jogos.js` | Jogos de todos: `pen`, `termo`, `caca`, `tempo`, `mos` (`abreMos` garante solução só pela lógica) |
@@ -328,9 +328,10 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
-- Nível Raiz: `RZ` ligado durante o `ini()`, depois `J.rz`; cada jogo tem o texto `raiz` e regras próprias. As estrelas ficam em `S.cl[n].r` (`rzDe`), à parte das normais e das figurinhas; `nivRz(c)` abre no Raiz quem já tem 75% do álbum.
+- A nota aparece como gol (`NOTA`: Pra fora, Gol chorado, Gol, Golaço; `golS()` desenha, `selo()` é a etiqueta). O usuário rejeitou estrelinhas: não voltar com elas.
+- Nível Raiz: `RZ` ligado durante o `ini()`, depois `J.rz`; cada jogo tem o texto `raiz` e regras próprias. As notas ficam em `S.cl[n].r` (`rzDe`), à parte das normais e das figurinhas; `nivRz(c)` abre no Raiz quem já tem 75% do álbum.
 - Relógio de jogo é prazo fixo (`J.ate`, `barraT`): redesenhar a tela não pode devolver tempo.
-- As figurinhas são calculadas pelas estrelas (`figN`), não ficam no save. Álbum completo tem uma figurinha por estrela possível.
+- As figurinhas são calculadas pela soma das notas (`figN`), não ficam no save. Álbum completo tem uma figurinha por ponto de nota possível.
 - Fato histórico só entra com fonte conferida. O progresso usa o **nome** do clube como chave: nunca renomear um clube sem tratar no `migrate`.
 - Mesmas regras de save, versão, `?v=` e sorteio (nada de sorteio dentro de `tela()`) dos outros jogos.
 

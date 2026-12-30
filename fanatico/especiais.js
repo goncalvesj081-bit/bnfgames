@@ -57,7 +57,7 @@ JOGOS.mapa={n:'De onde é?',d:'Dez clubes, um mapa sem legenda de clube.',como:'
   a:{uf(u){if(J.r)return;const ok=u===J.l[J.i].uf;J.r={u,ok};if(ok)J.ac++;SOM[ok?'ok':'no']()},segue(){if(!J.r)return;const n=J.l.length,x=J.ac*10/n;if(J.i<n-1){J.i++;J.r=null}else termina(x>=9?3:x>=7?2:x>=5?1:0,'Viagem feita',`${J.ac} de ${n} clubes no estado certo.`)}}};
 
 /* ---------- duelo ---------- */
-JOGOS.duelo={n:'Duelo de escudos',d:'Quem é mais antigo? Quem é mais ao norte?',como:'Dois clubes e uma pergunta. Três erros encerram. Com 15 acertos você leva as três estrelas.',
+JOGOS.duelo={n:'Duelo de escudos',d:'Quem é mais antigo? Quem é mais ao norte?',como:'Dois clubes e uma pergunta. Três erros encerram. Com 15 acertos é golaço.',
   novo(){const l=CLUBES.filter(c=>'ABC'.includes(c.d));for(let g=0;g<200;g++){const a=pick(l),b=pick(l),k=pick([0,0,1]);if(a===b)continue;if(k===0&&Math.abs(a.ano-b.ano)>=3)return{a,b,t:'Quem nasceu primeiro?',c:a.ano<b.ano?0:1,w:[a.ano,b.ano]};if(k===1&&Math.abs(a.lat-b.lat)>1.5&&a.uf!==b.uf)return{a,b,t:'Quem joga mais ao norte?',c:a.lat>b.lat?0:1,w:[a.cid+', '+a.uf,b.cid+', '+b.uf]}}},
   ini(){return{q:this.novo(),ac:0,err:0,r:null}},
   tela(){const q=J.q;return `<div class="cartao"><p class="vez">${J.ac} ${J.ac===1?'acerto':'acertos'} · ${J.err} de ${J.mxe||3} erros</p><h2>${q.t}</h2><div class="due">${[q.a,q.b].map((c,i)=>`<button data-a="esc" data-v="${i}" ${J.r?'disabled':''} ${DEV&&i===q.c?'data-ok':''} class="${J.r?(i===q.c?'certa':'errada'):''}">${camisa(c,112)}<b>${esc(c.n)}</b><small>${J.r?esc(q.w[i]):'&nbsp;'}</small></button>`).join('')}</div>${J.r?`<button class="bt" data-a="segue" data-foco>${J.fim?'Ver o resultado':'Próximo duelo'}</button>`:''}</div>`},

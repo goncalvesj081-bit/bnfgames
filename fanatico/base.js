@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · base: utilidades, versão, save, som, tema e desenhos */
-const VERSION='1.6.0';
-const CHANGELOG=[['1.6.0','Maratona: todos os jogos misturados, um emendado no outro, com três vidas. O álbum do Galo passa de 210 perguntas e ganha 18 escalações, 6 ídolos e 5 tabuleiros. No fim de cada jogo, um botão leva direto ao próximo.'],['1.5.0','Nível Raiz: os jogos do álbum com regras duras, sem ajuda e com perguntas bem mais difíceis. E o Caldeirão: três vidas, relógio que encurta, pontos multiplicados e recorde.'],['1.4.1','Pênaltis com cena nova: estádio à noite, gol com profundidade e goleiro que salta de verdade.'],['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
+const VERSION='1.7.0';
+const CHANGELOG=[['1.7.0','Saem as estrelinhas. A nota de cada jogo agora é o gol: pra fora, gol chorado, gol ou golaço. O progresso continua o mesmo.'],['1.6.0','Maratona: todos os jogos misturados, um emendado no outro, com três vidas. O álbum do Galo passa de 210 perguntas e ganha 18 escalações, 6 ídolos e 5 tabuleiros. No fim de cada jogo, um botão leva direto ao próximo.'],['1.5.0','Nível Raiz: os jogos do álbum com regras duras, sem ajuda e com perguntas bem mais difíceis. E o Caldeirão: três vidas, relógio que encurta, pontos multiplicados e recorde.'],['1.4.1','Pênaltis com cena nova: estádio à noite, gol com profundidade e goleiro que salta de verdade.'],['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 /* sorteio: com #dev&seed=N fica reproduzível */
@@ -23,7 +23,7 @@ function migrate(s){const p=novoSave();if(!s||typeof s!=='object')return p;for(c
 let S=novoSave();
 try{S=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-/* progresso de um clube: j[jogo]={e:melhor estrela, n:partidas}, r[jogo]=o mesmo no nível Raiz, cal=recorde do Caldeirão, mar e mrun=recorde e corrida em curso da Maratona, u[lista]=itens já vistos. A chave é o nome do clube */
+/* progresso de um clube: j[jogo]={e:melhor nota de 0 a 3, n:partidas}, r[jogo]=o mesmo no nível Raiz, cal=recorde do Caldeirão, mar e mrun=recorde e corrida em curso da Maratona, u[lista]=itens já vistos. A chave é o nome do clube */
 const prog=n=>S.cl[n]=S.cl[n]||{j:{},u:{}};
 /* sorteia n itens da lista dando preferência aos que ainda não saíram */
 function inedito(nome,lista,arr,n){const p=prog(nome);let u=p.u[lista]||[];const id=x=>arr.indexOf(x);let livres=arr.filter(x=>!u.includes(id(x)));
@@ -78,7 +78,11 @@ function camisa(c,sz,num){const a=c.c1,b=c.c2,id='k'+(++kN),P={v:[25,45,65].map(
 /* ícones de traço dos jogos */
 const IC={raj:'M13 2L5 13.500h6L10 22l9-12.500h-6.500z',pen:'M3 19V5h18v14M3 9h18M8 5v8M16 5v8M12 5v6M12 20a2.500 2.500 0 100-5 2.500 2.500 0 000 5',termo:'M3 8h5v8H3zM9.500 8h5v8h-5zM16 8h5v8h-5zM4.500 19.500h15',tempo:'M12 3v18M12 6h7M12 12H5M12 18h7M12 6h.01',caca:'M10.500 17a6.500 6.500 0 100-13 6.500 6.500 0 000 13M15.500 15.500L21 21M8 10.500h5',mos:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',quem:'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c.6-4.500 3.500-6.500 8-6.500s7.400 2 8 6.500',escal:'M4 3h16v18H4zM4 12h16M12 14.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5M9 3v3h6V3M9 21v-3h6v3',con:'M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7M14 17H7v-7',mist:'M12 3l8 2.500V12c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V5.500zM9.800 9.500a2.300 2.300 0 114 1.600c-1 .8-1.800 1.200-1.800 2.400M12 16.500h.01',mapa:'M12 21c4.500-5 7-8.300 7-11.500a7 7 0 10-14 0C5 12.700 7.500 16 12 21M12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5',duelo:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',taca:'M7 4h10v6a5 5 0 01-10 0zM7 6H3.500c0 3.500 1.500 5 3.800 5M17 6h3.500c0 3.500-1.500 5-3.800 5M12 15v4M8 20h8'};
 const icone=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
-const estrelas=(n,t,rz)=>`<span class="est ${rz?'rz':''}" role="img" aria-label="${n} de ${t||3} estrelas">${Array.from({length:t||3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+/* a nota de cada jogo (0 a 3 no save) aparece como gol: palavra e o lugar onde a bola foi */
+const NOTA=['Pra fora','Gol chorado','Gol','Golaço'];
+const golS=n=>{const[x,y]=[[222,30],[52,97],[128,74],[178,33]][n],rede=[...Array.from({length:9},(_,i)=>`M${56+i*16} 20V108`),...Array.from({length:5},(_,i)=>`M40 ${34+i*16}H200`)].join('');
+  return `<svg class="golg gl${n}" viewBox="0 0 240 122" aria-hidden="true"><path class="rd" d="${rede}"/><path class="tv" d="M40 110V20H200V110"/><path class="ch" d="M8 110H232"/><g class="bl"><circle cx="${x}" cy="${y}" r="11"/></g></svg>`};
+const selo=(n,rz)=>`<span class="selo s${n} ${rz?'rz':''}">${NOTA[n]}</span>`;
 
 /* ---------- desenhos em mosaico (10 x 10, desenhos próprios) ---------- */
 const MOS={
