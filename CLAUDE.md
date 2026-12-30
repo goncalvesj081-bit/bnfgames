@@ -311,7 +311,7 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `fanatico/base.js` | Utilidades, `VERSION`, `CHANGELOG`, save (`KEY='fanatico_v1'`, `migrate`), `inedito` (prefere o que ainda não saiu), som, `tema(c)`, `pano(c)` (padrão da camisa), `escudo()`, desenhos dos mosaicos (`MOS`) |
+| `fanatico/base.js` | Utilidades, `VERSION`, `CHANGELOG`, save (`KEY='fanatico_v1'`, `migrate`), `inedito` (prefere o que ainda não saiu), som, `tema(c)` (fundo quase preto com um toque do clube e `--ac` da cor mais viva; `HOME` é o tema neutro), `camisa()`, `icone()`/`IC` (ícones de traço dos jogos), `pano(c)` (padrão da camisa), `escudo()`, desenhos dos mosaicos (`MOS`) |
 | `fanatico/dados/clubes.js` | `CLUBES`: nome, cidade, cores, série, fundação, apelido, mascote, casa, padrão da camisa e coordenadas |
 | `fanatico/dados/mapa.js` | `MAPA` (estados, malha do IBGE) e `mapXY(lat,lng)` |
 | `fanatico/dados/galo.js` | `COMPLETO['Atlético-MG']`. Clube completo novo: copiar este arquivo com outra chave e incluir o script no `fanatico.html` |
@@ -321,6 +321,7 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/ranking.js` | Ranking online de acertos (`S.rk`, `rkSoma`, `rkEnvia`, `vRank`); tabelas fechadas e três funções em `docs/fanatico-ranking.sql`. Só envia depois de a pessoa escolher apelido; no `#dev` fica desligado, a não ser com `&rank` |
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
+- Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
 - As figurinhas são calculadas pelas estrelas (`figN`), não ficam no save. Álbum completo tem uma figurinha por estrela possível.
 - Fato histórico só entra com fonte conferida. O progresso usa o **nome** do clube como chave: nunca renomear um clube sem tratar no `migrate`.
 - Mesmas regras de save, versão, `?v=` e sorteio (nada de sorteio dentro de `tela()`) dos outros jogos.

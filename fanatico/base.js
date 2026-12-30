@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · base: utilidades, versão, save, som, tema e desenhos */
-const VERSION='1.1.0';
-const CHANGELOG=[['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
+const VERSION='1.2.0';
+const CHANGELOG=[['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 /* sorteio: com #dev&seed=N fica reproduzível */
@@ -43,12 +43,18 @@ const REG={Norte:['AC','AP','AM','PA','RO','RR','TO'],Nordeste:['AL','BA','CE','
 const regDe=uf=>Object.keys(REG).find(r=>REG[r].includes(uf));
 const lum=h=>{const v=[1,3,5].map(i=>{const x=parseInt(h.slice(i,i+2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
 const tinta=h=>lum(h)>.36?'#111111':'#FFFFFF';
-/* cor de destaque legível sobre fundo branco */
-const acento=c=>lum(c.c1)<.2?c.c1:lum(c.c2)<.2?c.c2:'#1A1A1A';
 const BR={n:'Brasil',sg:'BRA',cid:'',uf:'BR',c1:'#006B3F',c2:'#FFCE00',d:'',ano:0,ap:'',mas:'',est:'',pad:'l'};
 const clube=n=>n==='Brasil'?BR:CLUBES.find(c=>c.n===n);
-function tema(c){const s=document.documentElement.style,a=acento(c);s.setProperty('--c1',c.c1);s.setProperty('--c2',c.c2);s.setProperty('--t1',tinta(c.c1));s.setProperty('--ac',a);s.setProperty('--ta',tinta(a));
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c.c1}
+const mist2=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+const contr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)},sat=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return Math.max(...v)-Math.min(...v)};
+/* fundo quase preto com um toque da cor do clube; a cor cheia fica na capa e no destaque */
+const HOME={n:'',c1:'#8A8F98',c2:'#FFFFFF',neutro:1};
+/* a cor mais viva do clube, clareada só o bastante para aparecer no escuro; clube sem cor viva usa branco */
+function destaque(c,f){let a=[c.c1,c.c2].filter(x=>sat(x)>70).sort((x,y)=>(contr(y,f)>=2.1)-(contr(x,f)>=2.1)||sat(y)-sat(x))[0];if(!a)return'#FFFFFF';while(contr(a,f)<2.1)a=mist2(a,'#ffffff',.06);return a}
+function tema(c){const st=document.documentElement.style,bg=c.neutro?'#0E0F12':mist2('#0E0F12',c.c1,lum(c.c1)>.5?.03:.09),p2=mist2(bg,'#ffffff',.13),a=c.neutro?'#FFFFFF':destaque(c,p2);
+  let h=c.c1;while(lum(h)>.13)h=mist2(h,'#000000',.08);if(lum(h)<.02)h='#34363D';
+  const v={c1:c.c1,c2:c.c2,t1:tinta(c.c1),hd:h,bg,p1:mist2(bg,'#ffffff',.06),p2,li:mist2(bg,'#ffffff',.22),ci:mist2(bg,'#ffffff',.68),ac:a,ta:lum(a)>.25?'#111111':'#FFFFFF'};
+  for(const k in v)st.setProperty('--'+k,v[k]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=bg}
 /* bandeirão com o padrão da camisa (genérico) */
 function pano(c){const a=c.c1,b=c.c2;switch(c.pad){
   case'v':return `repeating-linear-gradient(90deg,${a} 0 38px,${b} 38px 76px)`;
@@ -61,7 +67,15 @@ function escudo(c,sz){sz=sz||44;const la=lum(c.c1),lb=lum(c.c2),t=(Math.max(la,l
   if(c.pad==='v')m=`<path d="M8 13h6v32H8zM20 13h6v32h-6zM32 13h6v32h-6z" fill="${c.c2}" opacity=".28"/>`;
   if(c.pad==='h')m=`<path d="M0 18h46v5H0zM0 29h46v5H0zM0 40h46v5H0z" fill="${c.c2}" opacity=".28"/>`;
   if(c.pad==='d')m=`<path d="M3 12l10 0 26 26-5 8z" fill="${c.c2}" opacity=".3"/>`;
-  return `<svg class="esc" width="${sz}" height="${Math.round(sz*1.13)}" viewBox="0 0 46 52" aria-hidden="true"><clipPath id="${id}"><path d="M3 3h40v23c0 13-9 19-20 24C12 45 3 39 3 26z"/></clipPath><g clip-path="url(#${id})"><path d="M0 0h46v52H0z" fill="${c.c1}"/>${m}<path d="M0 0h46v13H0z" fill="${c.c2}"/></g><path d="M3 3h40v23c0 13-9 19-20 24C12 45 3 39 3 26z" fill="none" stroke="#111" stroke-width="2"/><text x="23" y="32" text-anchor="middle" font-size="${g}" font-weight="900" font-family="Archivo,Arial,sans-serif" fill="${t}" stroke="${c.c1}" stroke-width="3" paint-order="stroke">${esc(c.sg)}</text></svg>`}
+  return `<svg class="esc" width="${sz}" height="${Math.round(sz*1.13)}" viewBox="0 0 46 52" aria-hidden="true"><clipPath id="${id}"><path d="M3 3h40v23c0 13-9 19-20 24C12 45 3 39 3 26z"/></clipPath><g clip-path="url(#${id})"><path d="M0 0h46v52H0z" fill="${c.c1}"/>${m}<path d="M0 0h46v13H0z" fill="${c.c2}"/></g><path d="M3 3h40v23c0 13-9 19-20 24C12 45 3 39 3 26z" fill="none" stroke="#fff" stroke-width="2"/><text x="23" y="32" text-anchor="middle" font-size="${g}" font-weight="900" font-family="Archivo,Arial,sans-serif" fill="${t}" stroke="${c.c1}" stroke-width="3" paint-order="stroke">${esc(c.sg)}</text></svg>`}
+/* camisa genérica com o padrão do clube, com dobras e luz */
+let kN=0;
+function camisa(c,sz,num){const a=c.c1,b=c.c2,id='k'+(++kN),P={v:[25,45,65].map(x=>`<path d="M${x} 0h10v96h-10z" fill="${b}"/>`).join(''),h:[22,46,70].map(y=>`<path d="M22 ${y}h56v12H22z" fill="${b}"/>`).join(''),d:`<path d="M22 8l16-6 40 62v26z" fill="${b}"/>`,b:`<path d="M22 34h56v9H22zM22 50h56v9H22z" fill="${b}"/>`,t:[24,42,60].map(x=>`<path d="M${x} 0h3v96h-3zM${x+12} 0h3v96h-3z" fill="#fff"/><path d="M${x+3} 0h9v96h-9z" fill="${b}"/>`).join('')}[c.pad]||`<path d="M22 40h4v56h-4zM74 40h4v56h-4z" fill="${b}"/>`;
+  const cp='M35 5C28 8 20 10 15 13 11 16 6 28 2 38c5 4 11 7 17 9l5-8c1 18 0 36-1 52 17 3 37 3 54 0-1-16-2-34-1-52l5 8c6-2 12-5 17-9-4-10-9-22-13-25-5-3-13-5-20-8-5 9-25 9-30 0z';
+  return `<svg class="camisa" width="${sz}" height="${Math.round(sz*.96)}" viewBox="0 0 100 96" aria-hidden="true"><clipPath id="${id}"><path d="${cp}"/></clipPath><linearGradient id="${id}g"><stop offset=".1" stop-color="#000" stop-opacity=".34"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#000" stop-opacity=".4"/></linearGradient><g clip-path="url(#${id})"><path d="M0 0h100v96H0z" fill="${a}"/>${P}<path d="M0 0h20l4 40-6 20H0zM100 0H80l-4 40 6 20h18z" fill="${a}"/><path d="M1 36l19 9-2 4L-2 41zM99 36l-19 9 2 4 20-8z" fill="${b}"/><path d="M0 0h100v96H0z" fill="url(#${id}g)"/><path d="M24 39c5 9 7 16 6 27-2-9-5-15-7-18zM76 39c-5 9-7 16-6 27 2-9 5-15 7-18zM36 94c5-9 14-13 26-14-9 4-14 8-17 15z" fill="#000" opacity=".2"/><path d="M20 11l4 29M80 11l-4 29" stroke="#000" stroke-opacity=".25" stroke-width=".7" fill="none"/></g><path d="M34 5.500c5 11 27 11 32 0" fill="none" stroke="${b}" stroke-width="3.200"/><path d="${cp}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".8"/>${num?`<text x="50" y="66" text-anchor="middle" font-size="36" font-weight="800" font-family="Archivo,Arial,sans-serif" fill="#fff">${num}</text>`:''}</svg>`}
+/* ícones de traço dos jogos */
+const IC={pen:'M3 19V5h18v14M3 9h18M8 5v8M16 5v8M12 5v6M12 20a2.500 2.500 0 100-5 2.500 2.500 0 000 5',termo:'M3 8h5v8H3zM9.500 8h5v8h-5zM16 8h5v8h-5zM4.500 19.500h15',tempo:'M12 3v18M12 6h7M12 12H5M12 18h7M12 6h.01',caca:'M10.500 17a6.500 6.500 0 100-13 6.500 6.500 0 000 13M15.500 15.500L21 21M8 10.500h5',mos:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',quem:'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c.6-4.500 3.500-6.500 8-6.500s7.400 2 8 6.500',escal:'M4 3h16v18H4zM4 12h16M12 14.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5M9 3v3h6V3M9 21v-3h6v3',con:'M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7M14 17H7v-7',mist:'M12 3l8 2.500V12c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V5.500zM9.800 9.500a2.300 2.300 0 114 1.600c-1 .8-1.800 1.200-1.800 2.400M12 16.500h.01',mapa:'M12 21c4.500-5 7-8.300 7-11.500a7 7 0 10-14 0C5 12.700 7.500 16 12 21M12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5',duelo:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',taca:'M7 4h10v6a5 5 0 01-10 0zM7 6H3.500c0 3.500 1.500 5 3.800 5M17 6h3.500c0 3.500-1.500 5-3.800 5M12 15v4M8 20h8'};
+const icone=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 const estrelas=(n,t)=>`<span class="est" role="img" aria-label="${n} de ${t||3} estrelas">${Array.from({length:t||3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- desenhos em mosaico (10 x 10, desenhos próprios) ---------- */
@@ -79,5 +93,4 @@ bandeira:['##........','########..','##########','##.#######','##########','####
 trave:['##########','#.#.#.#.##','##.#.#.#.#','#.#.#.#.##','##.#.#.#.#','#........#','#..##....#','#.####...#','#.####...#','#..##....#']};
 const MOSN={galo:'O Galo',taca:'A taça',raio:'O raio',camisa:'O manto',coroa:'A coroa do Rei',bola:'A bola',estrela:'A estrela',coracao:'O coração',apito:'O apito',bandeira:'A bandeira',trave:'A trave'};
 /* galo grande do bandeirão: # preto, r vermelho, y amarelo, w olho */
-const GALAO=['.....rr..............','...rrrrr.........##..','...rrrrrr.......####.','....#####......######','...#######....#######','.yy#w#####...####.###','yyy#######..####.####','...r######..###.####.','...rr#####.###.####..','...rr##############..','....r#############...','.....#############...','.....############....','......##########.....','.......########......','.........###.........','.........y.y.........','........yy.yy........'];
 function mosaico(l,cor,cls){const w=l[0].length,h=l.length;let s='';l.forEach((r,y)=>[...r].forEach((k,x)=>{if(k!=='.')s+=`<rect x="${x+.06}" y="${y+.06}" width=".88" height=".88" rx=".12" fill="${cor[k]||cor['#']}" style="--d:${(x+y)*22}ms"/>`}));return `<svg class="mosv ${cls||''}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}</svg>`}
