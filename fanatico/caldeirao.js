@@ -16,7 +16,7 @@ const CQ={
   quem(X,c,n){const q=pick(X.quem),k=Math.max(0,3-n);return{t:`Quem sou eu? “${q.p[k]}”`,...alt(q.n,mix(X.quem.filter(x=>x!==q&&!x.p.includes(q.p[k])).map(x=>x.n)).slice(0,3)),w:`${q.n}. ${q.p[4]}`,uma:q.n}}
 };
 /* pistas que servem a mais de um ídolo não entram sozinhas */
-const CPIST=/Copa de 1982|título de 1971|Joguei no Japão|duas passagens|camisa 1\b|Joguei a Copa de 2014|Corinthians, Flamengo|Copa dos Campeões|Conmebol de 1997|camisa 7|Copa do Brasil de 2014 como|Fiz gol na Seleção|também no Cruzeiro|joguei no Cruzeiro|1,92|revelado na base|ponta-esquerda/;
+const CPIST=/Copa de 1982|título de 1971|Joguei no Japão|duas passagens|camisa 1\b|Joguei a Copa de 2014|Corinthians, Flamengo|Copa dos Campeões|Conmebol de 1997|camisa 7|Copa do Brasil de 2014 como|Fiz gol na Seleção|também no Cruzeiro|joguei no Cruzeiro|1,92|revelado na base|ponta-esquerda|Voltei em 2013|duas finais de 1980|semifinal de 1977/;
 function cPerg(c,ac,vis){const X=COMPLETO[c.n],n=cFase(ac);for(let g=0;g<300;g++){let q;
   if(X){const k=pick(n===0?['perg','perg','vf','ordem']:n===1?['perg','dif','vf','ordem','fora','quem']:n===2?['perg','dif','dif','onze','fora','quem','ordem']:['dif','dif','dif','vf','ano','onze','fora','quem','ordem']);q=CQ[k](X,c,n);if(q&&k==='quem'&&CPIST.test(q.t))continue}
   else{const viz=CLUBES.filter(x=>x!==c&&x.uf===c.uf),alvo=c===BR||n>3?pick(CLUBES.filter(x=>(n>2?'ABC':'AB').includes(x.d))):n===0||RND()<.45?c:RND()<.6&&viz.length?pick(viz):pick(CLUBES.filter(x=>'AB'.includes(x.d)));
