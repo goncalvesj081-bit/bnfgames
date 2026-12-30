@@ -14,7 +14,7 @@ const unicos=(l,f,n)=>{const v=[],r=[];for(const x of mix(l)){const k=f(x);if(k&
 const FEM=['Chapecoense','Ponte Preta','Ferroviária','Portuguesa','Portuguesa-RJ','Inter de Limeira','Juazeirense','Anapolina','Aparecidense','Jataiense','Tuna Luso','URT','Tombense','Desportiva Aracaju'];
 const oC=c=>(FEM.includes(c.n)?'a ':'o ')+c.n,doC=c=>'d'+oC(c),OC=c=>(FEM.includes(c.n)?'A ':'O ')+c.n;
 const PG={
-  ano(c){const o=[];while(o.length<3){const y=c.ano+pick([-18,-14,-11,-8,-6,-4,-3,3,4,6,8,11,14,18]);if(y<2026&&y>1885&&!o.includes(String(y)))o.push(String(y))}return{t:`Em que ano nasceu ${oC(c)}?`,...alt(String(c.ano),o),w:`${OC(c)} é de ${c.ano}.`}},
+  ano(c,dur){const o=[];while(o.length<3){const y=c.ano+pick(dur?[-4,-3,-2,-1,1,2,3,4]:[-18,-14,-11,-8,-6,-4,-3,3,4,6,8,11,14,18]);if(y<2026&&y>1885&&!o.includes(String(y)))o.push(String(y))}return{t:`Em que ano nasceu ${oC(c)}?`,...alt(String(c.ano),o),w:`${OC(c)} é de ${c.ano}.`}},
   ap(c){if(!c.ap||letras(c.ap)===letras(c.n))return;return{t:`Qual destes é um apelido ${doC(c)}?`,...alt(c.ap,unicos(CLUBES.filter(x=>x!==c&&x.ap&&!APG.includes(x.ap)&&x.ap!==c.ap&&!letras(x.ap).includes(letras(c.n))),x=>x.ap,3)),w:`${c.ap} é ${oC(c)}.`}},
   mas(c){if(!c.mas)return;return{t:`Qual é o mascote ${doC(c)}?`,...alt(c.mas,unicos(CLUBES.filter(x=>x.mas&&!masOk(c,x.mas)),x=>x.mas,3)),w:`Mascote ${doC(c)}: ${c.mas}.`}},
   est(c){if(!c.est)return;return{t:`Onde ${oC(c)} costuma mandar os jogos?`,...alt(c.est,unicos(CLUBES.filter(x=>x.est&&x.uf!==c.uf&&x.est!==c.est&&!/^Arena [A-Z][a-z]+ense$/.test(x.est)),x=>x.est,3)),w:`Casa ${doC(c)}: ${c.est}.`}},
@@ -27,8 +27,8 @@ const PG={
 /* pistas da mais difícil para a mais fácil; juntas, só servem para o clube certo */
 const pistas=c=>[`Nasci em ${c.ano}.`,`Meu mascote: ${c.mas}.`,`Meu estado: ${UFN[c.uf]}.`,`Meu apelido: ${c.ap}.`];
 /* n perguntas sobre o clube; completa com os vizinhos quando faltam dados */
-function geraPerg(c,n){const r=[];for(const k of mix(Object.keys(PG))){const q=PG[k](c);if(q)r.push(q)}
-  const viz=mix(CLUBES.filter(x=>x!==c&&x.uf===c.uf)).concat([rival(c)]).filter(x=>x.ano);let g=0;while(r.length<n&&g++<60){const x=viz.length?pick(viz):pick(CLUBES),q=PG[pick(['ap','mas','est','ano'])](x);if(q&&!r.some(z=>z.t===q.t))r.push(q)}return r.slice(0,n)}
+function geraPerg(c,n,dur){const r=[];for(const k of mix(Object.keys(PG))){const q=PG[k](c,dur);if(q)r.push(q)}
+  const viz=mix(CLUBES.filter(x=>x!==c&&x.uf===c.uf)).concat([rival(c)]).filter(x=>x.ano);let g=0;while(r.length<n&&g++<60){const x=viz.length?pick(viz):pick(CLUBES),q=PG[pick(['ap','mas','est','ano'])](x,dur);if(q&&!r.some(z=>z.t===q.t))r.push(q)}return r.slice(0,n)}
 function geraVF(c,n){const L=[c,c,c,c,c,...mix(CLUBES.filter(x=>x.uf===c.uf&&x!==c)).slice(0,3)],r=[],v=[];let g=0;while(r.length<n&&g++<200){const x=c===BR?pick(CLUBES.filter(y=>'AB'.includes(y.d))):pick(L),k=pick(['ap','mas','ano','est','cid']);if(v.includes(x.n+k))continue;const q=PG[k](x);if(!q)continue;v.push(x.n+k);
   const ok=RND()<.5,val=ok?q.o[q.c]:q.o[(q.c+1)%4];r.push({t:{ap:`${val} é apelido ${doC(x)}.`,mas:`O mascote ${doC(x)} é: ${val}.`,ano:`${OC(x)} nasceu em ${val}.`,est:`${OC(x)} manda os jogos em casa aqui: ${val}.`,cid:`${OC(x)} é de ${val}.`}[k],ok,w:q.w})}return r}
 /* perguntas do Brasil: clubes das Séries A, B e C */

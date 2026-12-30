@@ -315,6 +315,8 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/dados/clubes.js` | `CLUBES`: nome, cidade, cores, série, fundação, apelido, mascote, casa, padrão da camisa e coordenadas |
 | `fanatico/dados/mapa.js` | `MAPA` (estados, malha do IBGE) e `mapXY(lat,lng)` |
 | `fanatico/dados/galo.js` | `COMPLETO['Atlético-MG']`. Clube completo novo: copiar este arquivo com outra chave e incluir o script no `fanatico.html` |
+| `fanatico/dados/galo-raiz.js` | `COMPLETO['Atlético-MG'].raiz`: perguntas difíceis (`perg`, `vf`), mais fatos (`ev`, sem repetir ano do `galo.js`) e pistas do caça-palavras (`caca`). Sem `raiz`, o clube usa as perguntas geradas no modo duro |
+| `fanatico/caldeirao.js` | Caldeirão (`JOGOS.cald`, fora do `jogosDe`): três vidas, fases a cada 6 acertos (`CFASE`, `cTempo`), multiplicador (`cMult`), geradores `CQ` e `cPerg(c,ac,vis)`; recorde em `S.cl[n].cal`. Pista de ídolo que serve a mais de um entra em `CPIST` |
 | `fanatico/perguntas.js` | Perguntas geradas dos dados (`PG`, `geraPerg`, `geraVF`, `geraBR`), `palavras(c)`, rivais (`RIV`); `APG` e `MAS2` evitam alternativa errada que também estaria certa |
 | `fanatico/jogos.js` | Jogos de todos: `pen`, `termo`, `caca`, `tempo`, `mos` (`abreMos` garante solução só pela lógica) |
 | `fanatico/especiais.js` | Jogos do álbum completo (`quem`, `escal`, `con`) e do Modo Brasil (`mist` com desafio diário, `mapa`, `duelo`) |
@@ -324,6 +326,8 @@ as estrelas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados co
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
+- Nível Raiz: `RZ` ligado durante o `ini()`, depois `J.rz`; cada jogo tem o texto `raiz` e regras próprias. As estrelas ficam em `S.cl[n].r` (`rzDe`), à parte das normais e das figurinhas; `nivRz(c)` abre no Raiz quem já tem 75% do álbum.
+- Relógio de jogo é prazo fixo (`J.ate`, `barraT`): redesenhar a tela não pode devolver tempo.
 - As figurinhas são calculadas pelas estrelas (`figN`), não ficam no save. Álbum completo tem uma figurinha por estrela possível.
 - Fato histórico só entra com fonte conferida. O progresso usa o **nome** do clube como chave: nunca renomear um clube sem tratar no `migrate`.
 - Mesmas regras de save, versão, `?v=` e sorteio (nada de sorteio dentro de `tela()`) dos outros jogos.

@@ -1,7 +1,7 @@
 'use strict';
 /* FANÁTICO · base: utilidades, versão, save, som, tema e desenhos */
-const VERSION='1.4.1';
-const CHANGELOG=[['1.4.1','Pênaltis com cena nova: estádio à noite, gol com profundidade e goleiro que salta de verdade.'],['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
+const VERSION='1.5.0';
+const CHANGELOG=[['1.5.0','Nível Raiz: os jogos do álbum com regras duras, sem ajuda e com perguntas bem mais difíceis. E o Caldeirão: três vidas, relógio que encurta, pontos multiplicados e recorde.'],['1.4.1','Pênaltis com cena nova: estádio à noite, gol com profundidade e goleiro que salta de verdade.'],['1.4.0','Todos contra todos: abra uma sala, chame os amigos e dispute quem acerta mais rápido, com pódio no fim. Perguntas novas (Quem sou eu? e Qual é o intruso?) e pênaltis redesenhados.'],['1.3.0','Modo Live: o streamer contra o chat, com salas para o público votar pelo celular e lugar para a câmera. Telas largas no computador.'],['1.2.0','Visual novo, mais limpo e moderno.'],['1.1.0','Ranking online de acertos: semana, geral e por clube.'],['1.0.0','Estreia: 160 clubes no álbum, Atlético-MG completo com oito jogos e o clube misterioso do dia.']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
 /* sorteio: com #dev&seed=N fica reproduzível */
@@ -17,13 +17,13 @@ const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a
 
 /* ---------- save ---------- */
 const KEY='fanatico_v1',SAVE_VERSION=3;
-const novoSave=()=>({sv:SAVE_VERSION,cl:{},ult:null,som:1,dia:{d:'',ch:[],ok:null},seq:{n:0,d:''},rk:{tk:null,ap:'',torce:'',fila:{},envio:null},lv:{}});
+const novoSave=()=>({sv:SAVE_VERSION,cl:{},ult:null,som:1,dia:{d:'',ch:[],ok:null},seq:{n:0,d:''},rk:{tk:null,ap:'',torce:'',fila:{},envio:null},lv:{},niv:{}});
 /* sempre aditivo: campo novo entra aqui com valor padrão, nada é apagado nem renomeado */
 function migrate(s){const p=novoSave();if(!s||typeof s!=='object')return p;for(const k in p)if(s[k]===undefined||s[k]===null&&p[k]!==null)s[k]=p[k];s.sv=SAVE_VERSION;return s}
 let S=novoSave();
 try{S=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-/* progresso de um clube: j[jogo]={e:melhor estrela, n:partidas}, u[lista]=itens já vistos. A chave é o nome do clube */
+/* progresso de um clube: j[jogo]={e:melhor estrela, n:partidas}, r[jogo]=o mesmo no nível Raiz, cal=recorde do Caldeirão, u[lista]=itens já vistos. A chave é o nome do clube */
 const prog=n=>S.cl[n]=S.cl[n]||{j:{},u:{}};
 /* sorteia n itens da lista dando preferência aos que ainda não saíram */
 function inedito(nome,lista,arr,n){const p=prog(nome);let u=p.u[lista]||[];const id=x=>arr.indexOf(x);let livres=arr.filter(x=>!u.includes(id(x)));
@@ -33,7 +33,9 @@ function inedito(nome,lista,arr,n){const p=prog(nome);let u=p.u[lista]||[];const
 /* ---------- som ---------- */
 let AC=null;
 function tom(f,t,d,tipo,v,f2){if(!S.som)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=tipo||'triangle';o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+d);g.gain.setValueAtTime(0.0001,a);g.gain.exponentialRampToValueAtTime(v||.12,a+.015);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+d+.02)}catch(e){}}
-const SOM={ok(){tom(660,0,.1);tom(880,.09,.16)},no(){tom(200,0,.22,'square',.06,120)},tap(){tom(420,0,.04,'sine',.05)},
+/* grito de arquibancada: ruído filtrado que cresce e some */
+function ruido(d,v){if(!S.som)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),b=n.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),a=AC.currentTime;s.buffer=n;f.type='bandpass';f.frequency.setValueAtTime(600,a);f.frequency.linearRampToValueAtTime(1100,a+d*.35);f.Q.value=.7;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+d*.25);g.gain.exponentialRampToValueAtTime(.0001,a+d);s.connect(f).connect(g).connect(AC.destination);s.start(a)}catch(e){}}
+const SOM={ok(){tom(660,0,.1);tom(880,.09,.16)},no(){tom(200,0,.22,'square',.06,120)},tap(){tom(420,0,.04,'sine',.05)},sobe(n){const f=520*2**(Math.min(n,12)/12);tom(f,0,.09);tom(f*1.5,.07,.16)},torcida(v){ruido(1.500,.11*v)},
   gol(){[523,659,784,1047].forEach((f,i)=>tom(f,i*.08,.2))},festa(){[523,659,784,659,784,1047].forEach((f,i)=>tom(f,i*.12,.25))},
   galo(){tom(520,0,.13,'sawtooth',.07,700);tom(620,.16,.13,'sawtooth',.07,820);tom(700,.33,.22,'sawtooth',.08,1050);tom(1050,.56,.6,'sawtooth',.08,430)}};
 
@@ -76,7 +78,7 @@ function camisa(c,sz,num){const a=c.c1,b=c.c2,id='k'+(++kN),P={v:[25,45,65].map(
 /* ícones de traço dos jogos */
 const IC={pen:'M3 19V5h18v14M3 9h18M8 5v8M16 5v8M12 5v6M12 20a2.500 2.500 0 100-5 2.500 2.500 0 000 5',termo:'M3 8h5v8H3zM9.500 8h5v8h-5zM16 8h5v8h-5zM4.500 19.500h15',tempo:'M12 3v18M12 6h7M12 12H5M12 18h7M12 6h.01',caca:'M10.500 17a6.500 6.500 0 100-13 6.500 6.500 0 000 13M15.500 15.500L21 21M8 10.500h5',mos:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',quem:'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c.6-4.500 3.500-6.500 8-6.500s7.400 2 8 6.500',escal:'M4 3h16v18H4zM4 12h16M12 14.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5M9 3v3h6V3M9 21v-3h6v3',con:'M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7M14 17H7v-7',mist:'M12 3l8 2.500V12c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V5.500zM9.800 9.500a2.300 2.300 0 114 1.600c-1 .8-1.800 1.200-1.800 2.400M12 16.500h.01',mapa:'M12 21c4.500-5 7-8.300 7-11.500a7 7 0 10-14 0C5 12.700 7.500 16 12 21M12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5',duelo:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',taca:'M7 4h10v6a5 5 0 01-10 0zM7 6H3.500c0 3.500 1.500 5 3.800 5M17 6h3.500c0 3.500-1.500 5-3.800 5M12 15v4M8 20h8'};
 const icone=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
-const estrelas=(n,t)=>`<span class="est" role="img" aria-label="${n} de ${t||3} estrelas">${Array.from({length:t||3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+const estrelas=(n,t,rz)=>`<span class="est ${rz?'rz':''}" role="img" aria-label="${n} de ${t||3} estrelas">${Array.from({length:t||3},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 
 /* ---------- desenhos em mosaico (10 x 10, desenhos próprios) ---------- */
 const MOS={

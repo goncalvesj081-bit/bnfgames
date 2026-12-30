@@ -4,7 +4,7 @@
 const RK_ON=(!DEV||/rank/.test(location.hash));let rkU={sem:1,cl:null,msg:'',seq:0},rkInd=false;
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 /* cada resposta certa vale 1; palavra secreta, mosaico e clube misterioso valem 5 quando resolvidos */
-function acertosDe(j,e){switch(j.k){case'pen':return j.eu.filter(Boolean).length+j.ele.filter(x=>!x).length;case'mapa':case'duelo':case'quem':return j.ac||0;case'escal':return j.ok.filter(Boolean).length;case'con':case'caca':return j.ach.length;case'tempo':return Math.max(0,j.tot-j.err);default:return e?5:0}}
+function acertosDe(j,e){switch(j.k){case'pen':return j.eu.filter(Boolean).length+j.ele.filter(x=>!x).length;case'mapa':case'duelo':case'quem':case'cald':return j.ac||0;case'escal':return j.ok.filter(Boolean).length;case'con':case'caca':return j.ach.length;case'tempo':return Math.max(0,j.tot-j.err);default:return e?5:0}}
 function rkSoma(c,n){if(!n)return;S.rk.fila[c.n]=(S.rk.fila[c.n]||0)+n;salva();rkEnvia()}
 async function rpc(f,d){const r=await fetch(window.BNF_SUPABASE_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:window.BNF_SUPABASE_ANON_KEY},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
 async function rkEnvia(){const k=S.rk;if(!RK_ON||!k.tk||rkInd)return'ok';rkInd=true;let r='rede';
