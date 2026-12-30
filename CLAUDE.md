@@ -329,7 +329,7 @@ as notas colam figurinhas. Os 160 clubes de 2027 têm cinco jogos montados com o
 | `fanatico/telas.js` | Telas, `termina()`, `figs()`, `render()`, `act()` e inicialização (`window.__fan` no `#dev`) |
 
 - Visual pedido pelo usuário: profissional e moderno, de app de esporte. Nada de contorno preto grosso, fundo cinza com caixas brancas ou desenho infantil. A cor vem do clube.
-- Início (pedido do usuário, que rejeitou tanto a página com tudo empilhado quanto as abas embaixo): dois modos em `S.modo` (`rap` Jogo rápido, `cam` Campanha) e as camisas; tocar no time já começa. O resto fica em `vMais` (Amigos e mais), com lista de `linha()`. Função nova vai para lá, nunca para o Início.
+- Início (pedido do usuário, que rejeitou tanto a página com tudo empilhado quanto as abas embaixo): três modos em `S.modo` (`rap` Jogo rápido, `cam` Campanha, `avu` Escolher o jogo, com os cartões de `vEsc`) e as camisas; tocar no time já começa (no `avu`, troca o time dos cartões). O resto fica em `vMais` (Amigos e mais), com lista de `linha()`. Função nova vai para lá, nunca para o Início.
 - Visual com cor: fundo por modo ou taça (`temaF`, `FUNDO`), nada de telas só pretas ou listas cinza nos dois modos.
 - A nota aparece como gol (`NOTA`: Pra fora, Gol chorado, Gol, Golaço; `golS()` desenha, `selo()` é a etiqueta). O usuário rejeitou estrelinhas: não voltar com elas.
 - Nível Raiz: `RZ` ligado durante o `ini()`, depois `J.rz`; cada jogo tem o texto `raiz` e regras próprias. As notas ficam em `S.cl[n].r` (`rzDe`), à parte das normais e das figurinhas; `nivRz(c)` abre no Raiz quem já tem 75% do álbum.

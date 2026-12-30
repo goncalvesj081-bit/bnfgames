@@ -13,7 +13,7 @@ async function rkEnvia(){const k=S.rk;if(!RK_ON||!k.tk||rkInd)return'ok';rkInd=t
   rkInd=false;if(k.tk&&(r==='espera'||r==='ok'&&Object.keys(k.fila).length))setTimeout(rkEnvia,6000);return r}
 const RKM={apelido:'Use de 2 a 16 letras ou números, sem palavrão.',em_uso:'Alguém já usa esse apelido. Tente outro.',rede:'Sem conexão com o ranking. Tente de novo daqui a pouco.',invalido:'Não deu para salvar. Tente de novo.',limite:'Você chegou ao limite de acertos de hoje no ranking.',espera:''};
 function vRank(){tema(UI.c||HOME);const k=S.rk,pend=Object.values(k.fila).reduce((a,b)=>a+b,0);
-  return `${topo('Ranking',UI.c?'clube':'mais',UI.c?UI.c.n:'')}<main class="jogo rkm"><p class="nota">Quem acerta mais perguntas no país.</p>
+  return `${topo('Ranking',UI.org?'home':UI.c?'clube':'mais',UI.c?UI.c.n:'')}<main class="jogo rkm"><p class="nota">Quem acerta mais perguntas no país.</p>
   <div class="modo" role="group" aria-label="Período"><button data-a="rkSem" data-v="1" class="${rkU.sem?'on':''}" aria-pressed="${!!rkU.sem}">Esta semana</button><button data-a="rkSem" data-v="0" class="${rkU.sem?'':'on'}" aria-pressed="${!rkU.sem}">Geral</button></div>
   <label class="busca">Acertos em<select data-rk="cl"><option value="">Todos os álbuns</option>${[BR,...CLUBES.slice().sort((a,b)=>a.n.localeCompare(b.n,'pt'))].map(c=>`<option value="${esc(c.n)}" ${rkU.cl===c.n?'selected':''}>${c===BR?'Modo Brasil':esc(c.n)}</option>`).join('')}</select></label>
   <div id="rkl" class="rkl" aria-live="polite"><p class="nota centro">Carregando o ranking.</p></div>

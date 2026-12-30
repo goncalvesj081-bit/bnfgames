@@ -1,6 +1,7 @@
 'use strict';
 /* FANÁTICO · a partida (JOGOS.par) e os dois modos do Início (S.modo):
    rap = Jogo rápido: tocou no time, começa; uma partida atrás da outra até perder. S.cl[n].sq vitórias seguidas, S.cl[n].inv recorde.
+   avu = Escolher o jogo: os jogos do time em cartões no próprio Início (vEsc, ação jg; UI.org=1 faz o fim do jogo voltar para cá).
    cam = Campanha: 15 fases em três taças, alternando partidas e desafios curtos. S.cl[n].cam={f:fase de 0 a 14, t:temporada, tit:[taças]}.
    Na partida a bola anda uma casa por resposta: de -2 (gol deles) a 2 (gol meu), saindo do meio (0). */
 const PQ=10,TACAS=['Estadual','Copa do Brasil','Brasileirão'],NFASE=15;
@@ -58,12 +59,18 @@ const taca=(z,on)=>`<svg class="taca" width="${z}" height="${z}" viewBox="0 0 48
 const papel=c=>`<div class="papel" aria-hidden="true">${Array.from({length:34},(_,i)=>`<i style="left:${(i*37)%100}%;--d:${(i*173)%1400}ms;background:${[c.c1,c.c2,'#fff'][i%3]}"></i>`).join('')}</div>`;
 const cartela=(c,gr)=>{const p=S.cl[c.n]||{},cm=S.modo==='cam',m=p.cam,t=cm?(m&&(m.f||m.t>1)?`Fase ${m.f+1} de ${NFASE}`:gr?'Comece a campanha':''):p.inv?`Recorde: ${p.inv} ${p.inv===1?'vitória':'vitórias'}`:gr?'Comece a sequência':'';
   return `<button class="ct ${gr?'gr':''}" data-a="time" data-v="${esc(c.n)}" style="--ch:${corCapa(c)}">${camisa(c,gr?170:88)}<span><b>${esc(c.n)}</b>${t?`<small>${t}</small>`:''}${gr?'<em>Jogar</em>':''}</span></button>`};
+const homeC=()=>{const u=clube(S.ult);return!u||u===BR?clube('Atlético-MG'):u};
+/* cartões dos jogos: a cor é fixa por jogo */
+const CORJ={mar:'#0F7A43',cald:'#B4380F',pen:'#1F6FB8',quem:'#6B35B8',escal:'#13766B',con:'#B02A66',termo:'#8A5A00',tempo:'#3547C4',caca:'#A32B2B',mos:'#4A5568'};
+function vEsc(c){const p=S.cl[c.n]||{j:{}},rz=nivRz(c),P=rz?p.r||{}:p.j,X=(k,t)=>`<button class="jt" data-a="jg" data-v="${k}" style="--cj:${CORJ[k]}">${icone(k==='mar'?'taca':k==='cald'?'fogo':k)}<b>${JOGOS[k].n}</b><span>${k==='mar'?'Todos os jogos, um atrás do outro.':k==='cald'?'Só perguntas, cada vez mais difíceis.':JOGOS[k].d}</span>${t?`<em>${t}</em>`:''}</button>`;
+  return `<div class="tm" style="--ch:${corCapa(c)}">${camisa(c,64)}<b>${esc(c.n)}</b><div class="nivs" role="group" aria-label="Dificuldade"><button data-a="nivel" data-v="0" aria-pressed="${!rz}">Normal</button><button class="rz" data-a="nivel" data-v="1" aria-pressed="${rz}">Raiz</button></div></div>
+  <div class="jts">${jogosDe(c).map(k=>X(k,P[k]?NOTA[P[k].e]:'')).join('')}${X('mar',p.mrun?'Continuar':p.mar?`Recorde: ${p.mar.p}`:'')}${X('cald',p.cal?`Recorde: ${p.cal.p}`:'')}</div>`}
 function listaHome(){const f=letras(UI.q);if(f){const l=CLUBES.filter(c=>letras(c.n).includes(f)||letras(c.cid).includes(f)||letras(c.ap).includes(f));return l.length?`<div class="cts">${l.map(c=>cartela(c)).join('')}</div>`:'<p class="nota">Nenhum clube com esse nome. Tem os 160 das quatro séries de 2027.</p>'}
-  const u=clube(S.ult)||clube('Atlético-MG'),h=u===BR?clube('Atlético-MG'):u;return `${cartela(h,1)}${'ABCD'.split('').map(d=>`<h2 class="lt">Série ${d}</h2><div class="cts">${CLUBES.filter(c=>c.d===d&&c!==h).map(c=>cartela(c)).join('')}</div>`).join('')}`}
+  const h=homeC();return `${S.modo==='avu'?vEsc(h):cartela(h,1)}${'ABCD'.split('').map(d=>`<h2 class="lt">Série ${d}</h2><div class="cts">${CLUBES.filter(c=>c.d===d&&c!==h).map(c=>cartela(c)).join('')}</div>`).join('')}`}
 function vHome(){tema(HOME);const cm=S.modo==='cam',M2=(k,t,d,i)=>`<button class="md ${k}" data-a="modo" data-v="${k}" aria-pressed="${S.modo===k}">${i}<b>${t}</b><span>${d}</span></button>`;
   return `<header class="barra-t"><h1>Fanático</h1><button class="mais" data-a="mais">Amigos e mais</button>${btSom()}</header><main class="home">
-  <div class="mds" role="group" aria-label="Modo de jogo">${M2('rap','Jogo rápido','Uma partida atrás da outra, até perder.',icone('raj'))}${M2('cam','Campanha','15 fases e três taças até o título.',taca(34))}</div>
-  <h2 class="lt t1">${cm?'Toque no time e abra a campanha':'Toque no time e jogue'}</h2><div id="bl">${listaHome().replace('<h2 class="lt">Série A',`<label class="busca"><input id="bq" data-q="home" type="search" autocomplete="off" aria-label="Procurar clube" placeholder="Procurar outro time" value=""></label><h2 class="lt">Série A`)}</div></main>`}
+  <div class="mds" role="group" aria-label="Modo de jogo">${M2('rap','Jogo rápido','Uma partida atrás da outra, até perder.',icone('raj'))}${M2('cam','Campanha','15 fases e três taças até o título.',taca(34))}${M2('avu','Escolher o jogo','Escalação, palavra secreta, quem sou eu e mais.',icone('escal'))}</div>
+  <h2 class="lt t1">${cm?'Toque no time e abra a campanha':S.modo==='avu'?'Escolha o jogo':'Toque no time e jogue'}</h2><div id="bl">${listaHome().replace('<h2 class="lt">Série A',`<label class="busca"><input id="bq" data-q="home" type="search" autocomplete="off" aria-label="Procurar clube" placeholder="Procurar outro time" value=""></label><h2 class="lt">Série A`)}</div></main>`}
 function vMais(){tema(HOME);const hoje=S.dia.d===hojeISO()&&S.dia.ok!==null,h=clube(S.ult)||clube('Atlético-MG');
   return `${topo('Amigos e mais','home')}<main class="home"><button class="cartaz ami" data-a="amigos">${icone('gente')}<b>Jogar com amigos</b><span>Crie uma sala. Cada um responde no próprio celular.</span></button>
   <form class="hsf" id="hsf"><label for="hsc">Entrar numa sala</label><div><input id="hsc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código"><button class="bt vazio" type="submit">Entrar</button></div><p id="hsm" class="nota" role="status"></p></form>

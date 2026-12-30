@@ -43,32 +43,33 @@ function vFigs(c,X,F,nf){const e=estDe(c.n),m=maxDe(c.n);
   <div class="album">${F.map((f,i)=>i<nf?fig(c,f,i):`<div class="fig vaga"><b>${i+1}</b></div>`).join('')}</div>${X?'':`<p class="nota">O álbum maior, com ídolos e escalações, por enquanto é o do Atlético-MG.</p>`}`}
 const fig=(c,f,i,cls)=>`<div class="fig ${cls||''}"><div class="ff" style="background:${pano(c)}">${f.e?camisa(c,100):`<strong class="${String(f.b).length>3?'p':''}">${esc(f.b)}</strong>`}</div><b>${esc(f.t)}</b><span>${esc(f.d)}</span></div>`;
 function vJogo(){const g=JOGOS[J.k];if(J.x||J.k==='par')temaF(J.c,J.x?J.x.b:0);else tema(J.c);return `${topo((J.x?`${TACAS[J.x.b]} · fase ${J.fase+1}`:J.k==='par'?(J.sq?`${J.sq} ${J.sq===1?'vitória seguida':'vitórias seguidas'}`:'Jogo rápido'):g.n)+(J.rz?' · Raiz':''),'sai')}<main class="jogo j-${J.k}">${M?mTopo():J.fase!==undefined&&J.k!=='par'?`<p class="regra">${REGRA[J.k]}</p>`:''}${UI.como?`<div class="cartao como"><h2>${J.rz?'No nível Raiz':'Como joga'}</h2><p>${J.rz&&g.raiz||g.como}</p><button class="bt" data-a="vai" data-foco>Começar</button></div>`:g.tela()}</main>`}
-function vFim(){const f=UI.f,c=f.c;tema(c);return `${topo(JOGOS[f.k].n+(f.rz?' · Raiz':''),'clube',c.n)}<main class="fim">${f.e?`<div class="papel" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;--d:${(i*173)%1400}ms;background:${[c.c1,c.c2,'#fff'][i%3]}"></i>`).join('')}</div>`:''}
+function vFim(){const f=UI.f,c=f.c;tema(c);return `${topo(JOGOS[f.k].n+(f.rz?' · Raiz':''),UI.org?'home':'clube',c.n)}<main class="fim">${f.e?`<div class="papel" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;--d:${(i*173)%1400}ms;background:${[c.c1,c.c2,'#fff'][i%3]}"></i>`).join('')}</div>`:''}
   <div class="cartao">${f.cal?`<strong class="cpts">${f.cal.pts}</strong>`:`${golS(f.e)}<strong class="gnota">${NOTA[f.e]}</strong>`}<h1 class="${f.cal?'':'gt'}">${esc(f.tit)}</h1><p>${esc(f.txt)}</p>${f.ac?`<p><b>+${f.ac} ${f.ac===1?'acerto':'acertos'}</b> ${S.rk.tk?'no ranking':'guardados para o ranking'}</p>`:''}${f.cal&&f.cal.ant?`<p class="subiu">${f.cal.rec?`O anterior era ${f.cal.ant}.`:`Seu recorde: <b>${f.cal.ant}</b>`}</p>`:''}${f.rzt?`<p class="subiu"><b>Raiz ${doC(c)} completo!</b></p>`:''}${f.niv?`<p class="subiu">Novo nível: <b>${f.niv}</b></p>`:''}${f.completo?`<p class="subiu"><b>Álbum ${doC(c)} completo!</b></p>`:''}${f.extra}</div>
   ${f.novas.length?`<h2 class="lt">${f.novas.length>1?'Figurinhas novas':'Figurinha nova'}</h2><div class="album">${f.novas.map((x,i)=>fig(c,x,i,'nova')).join('')}</div>`:''}
-  <div class="acoes">${f.prox?`<button class="bt g" data-a="jogar" data-v="${f.prox}" data-foco>Próximo: ${JOGOS[f.prox].n}</button>`:''}${f.dia?'':`<button class="bt g ${f.prox?'vazio':''}" data-a="jogar" data-v="${f.k}" ${f.prox?'':'data-foco'}>Jogar de novo</button>`}<button class="bt vazio" data-a="rank">Ranking</button><button class="bt vazio" data-a="parte">Compartilhar</button><button class="bt vazio g" data-a="${f.dia?'home':'clube'}" data-v="${esc(c.n)}">${f.dia?'Voltar ao início':'Ver todos os jogos'}</button></div><p class="aviso centro" id="av" role="status"></p></main>`}
+  <div class="acoes">${f.prox?`<button class="bt g" data-a="jogar" data-v="${f.prox}" data-foco>Próximo: ${JOGOS[f.prox].n}</button>`:''}${f.dia?'':`<button class="bt g ${f.prox?'vazio':''}" data-a="jogar" data-v="${f.k}" ${f.prox?'':'data-foco'}>Jogar de novo</button>`}<button class="bt vazio" data-a="rank">Ranking</button><button class="bt vazio" data-a="parte">Compartilhar</button><button class="bt vazio g" data-a="${f.dia||UI.org?'home':'clube'}" data-v="${esc(c.n)}">${f.dia?'Voltar ao início':'Escolher outro jogo'}</button></div><p class="aviso centro" id="av" role="status"></p></main>`}
 let vAnt='';
 function render(){const k=UI.v+(UI.v==='clube'?UI.ct:'')+(UI.c?UI.c.n:'')+(J&&UI.v==='jogo'?J.k:''),y=scrollY,fo=document.activeElement,fa=fo&&fo.dataset&&fo.dataset.a?[fo.dataset.a,fo.dataset.v]:null;
   app.innerHTML={home:vHome,mais:vMais,camp:vCam,fimp:vFimP,clube:vClube,jogo:vJogo,fim:vFim,rank:vRank,live:()=>vLive(),plat:()=>vPlat(),passa:()=>vPassa()}[UI.v]();if(k!==vAnt){scrollTo(0,0);app.classList.remove('entra');void app.offsetWidth;app.classList.add('entra')}else scrollTo(0,y);
   const alvo=app.querySelector('[data-foco]')||(k===vAnt&&fa&&[...app.querySelectorAll(`[data-a="${fa[0]}"]`)].find(b=>(b.dataset.v||'')===(fa[1]||'')));if(alvo&&(fa||UI.v!=='home'))alvo.focus({preventScroll:true});vAnt=k;
   if(UI.v==='rank')rkCarrega();
-  if(UI.v==='jogo'&&!UI.como&&JOGOS[J.k].depois)JOGOS[J.k].depois();if(M)mLiga();if(UI.desce){UI.desce=0;const n=document.getElementById('noat');if(n)n.scrollIntoView({block:'center'})}}
+  if(UI.v==='jogo'&&!UI.como&&JOGOS[J.k].depois)JOGOS[J.k].depois();if(M)mLiga();if(UI.sobe){UI.sobe=0;const n=document.querySelector('.t1');if(n)n.scrollIntoView()}if(UI.desce){UI.desce=0;const n=document.getElementById('noat');if(n)n.scrollIntoView({block:'center'})}}
 
 /* ---------- ações ---------- */
 const AC_={
-  home(){M=null;UI.q='';UI.v='home';UI.c=null;J=null},som(){S.som=S.som?0:1;salva();SOM.tap()},canta(){SOM.galo()},
+  home(){M=null;UI.org=0;UI.q='';UI.v='home';UI.c=null;J=null},som(){S.som=S.som?0:1;salva();SOM.tap()},canta(){SOM.galo()},
   mais(){AC_.home();UI.v='mais';SOM.tap()},ct(k){UI.ct=k;SOM.tap()},
   modo(k){S.modo=k;salva();SOM.tap()},
-  time(n){S.ult=n;salva();SOM.tap();M=null;if(S.modo==='cam'){UI.c=clube(n);AC_.camv()}else pRapido(clube(n))},de(){SOM.tap();pRapido(UI.f.c)},
+  time(n){S.ult=n;salva();SOM.tap();M=null;if(S.modo==='avu'){UI.q='';UI.sobe=1}else if(S.modo==='cam'){UI.c=clube(n);AC_.camv()}else pRapido(clube(n))},de(){SOM.tap();pRapido(UI.f.c)},
   camv(){J=null;M=null;UI.v='camp';UI.desce=1},camj(){SOM.tap();camJoga(UI.c)},
-  clube(n){M=null;UI.ct='jogos';UI.v='clube';UI.c=clube(n);J=null;S.ult=n;salva();SOM.tap()},
+  clube(n){M=null;UI.org=0;UI.ct='jogos';UI.v='clube';UI.c=clube(n);J=null;S.ult=n;salva();SOM.tap()},
   jogar(v){const[k,op]=v.split(':'),c=k==='mist'||k==='mapa'||k==='duelo'?BR:UI.c||(UI.f&&UI.f.c)||BR;if(op==='dia'&&S.dia.d===hojeISO()&&S.dia.ok!==null){UI.v='clube';UI.c=BR;return}if(k==='mar'){mAbre(c);SOM.tap();return}M=null;
     UI.c=c;const p=prog(c.n),rz=k!=='cald'&&nivRz(c),L=rz?p.r||{}:p.j,ja=k==='cald'?p.cal:L[k]&&L[k].n;RZ=rz;J=Object.assign(JOGOS[k].ini(c,op),{k,c,rz});RZ=false;if(k==='mist'&&!J.dia)J.dia=false;UI.v='jogo';UI.como=!ja&&!DEV;SOM.tap()},
-  nivel(v){S.niv[UI.c.n]=+v;salva();SOM.tap()},
+  jg(k){UI.c=homeC();S.ult=UI.c.n;UI.org=1;AC_.jogar(k)},
+  nivel(v){S.niv[(UI.c||homeC()).n]=+v;salva();SOM.tap()},
   rank(n){rkU.cl=n||null;rkU.msg='';if(!n&&UI.v==='home')UI.c=null;UI.v='rank';J=null;SOM.tap()},rkSem(v){rkU.sem=+v;SOM.tap()},
   async rkSai(){if(rkInd){rkU.msg='Enviando seus acertos. Tente de novo em instantes.';return}rkInd=true;try{await rpc('bnf_fan_sai',{p_token:S.rk.tk});S.rk=novoSave().rk;salva();rkU.msg='Você saiu do ranking e seus acertos foram apagados.'}catch(e){rkU.msg=RKM.rede}rkInd=false;if(UI.v==='rank')render()},
   mVai(){if(M&&UI.v==='passa'){SOM.tap();mJoga()}},mZera(){if(M)mAbre(M.c,1)},
-  vai(){UI.como=null;J.ateI=undefined;if(J.t0)J.t0=Date.now()},sai(){paraRelogio();clearTimeout(mRel);if(M){AC_.clube(M.c.n);return}if(J.fase!==undefined){AC_.camv();return}const n=J.c.n,dia=J.dia;if(dia||J.k==='par')AC_.home();else AC_.clube(n)},
+  vai(){UI.como=null;J.ateI=undefined;if(J.t0)J.t0=Date.now()},sai(){paraRelogio();clearTimeout(mRel);if(UI.org){AC_.home();return}if(M){AC_.clube(M.c.n);return}if(J.fase!==undefined){AC_.camv();return}const n=J.c.n,dia=J.dia;if(dia||J.k==='par')AC_.home();else AC_.clube(n)},
   parte(){const f=UI.f,t=((UI.v==='fimp'?pParte(f):f.parte)||`Fanático · ${f.c.n} · ${JOGOS[f.k].n}${f.rz?' · Raiz':''}\n${NOTA[f.e]}\n${f.txt}`)+'\n'+location.href.split('#')[0],av=x=>{const a=document.getElementById('av');if(a)a.textContent=x};
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>av('Copiado.'),()=>av('Não foi possível copiar.'));else av('Este navegador não deixa copiar.')}
 };
