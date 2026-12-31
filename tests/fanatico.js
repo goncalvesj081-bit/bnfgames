@@ -2,12 +2,12 @@
    uso: node tests/fanatico.js [pasta para screenshots ou -] [a|b|c|d]   (a e b são os jogos, c e d são a campanha; dá para rodar cada uma num processo) */
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const RAIZ=path.join(__dirname,'..'),PASTA=process.argv[2]==='-'?'':process.argv[2],PARTE=process.argv[3];if(PASTA)fs.mkdirSync(PASTA,{recursive:true});
-const TP={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'};
+const TP={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const srv=http.createServer((q,r)=>{const f=path.join(RAIZ,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TP[path.extname(f)]||'text/plain'});fs.createReadStream(f).pipe(r)});
 const erros=[],erro=m=>{erros.push(m);console.log('ERRO',m)};
 (async()=>{await new Promise(r=>srv.listen(0,r));const U=`http://localhost:${srv.address().port}/fanatico.html#dev&seed=`,b=await chromium.launch({args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
 const abre=async(s,w)=>{const c=await b.newContext({viewport:{width:w||375,height:780},reducedMotion:w?'no-preference':'reduce'}),p=await c.newPage();await p.route(u=>u.hostname!=='localhost',r=>r.abort());p.on('pageerror',e=>erro('página: '+e.message));await p.goto(U+s);await p.waitForSelector('.home');return p};
-const foto=async(p,n)=>{const l=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(l>0)erro(`${n}: passa ${l}px da largura`);const t=await p.evaluate(()=>document.body.innerText);if(/undefined|NaN|\[object|null/.test(t))erro(n+': código na tela');if(PASTA)await p.screenshot({path:path.join(PASTA,n+'.png'),fullPage:true})};
+const foto=async(p,n)=>{const l=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(l>0)erro(`${n}: passa ${l}px da largura`);const t=await p.evaluate(()=>document.body.innerText);if(/undefined|NaN|\[object|null/.test(t))erro(n+': código na tela');if(await p.evaluate(async()=>{const l=[...document.images];await Promise.all(l.map(i=>i.decode().catch(()=>{})));return l.some(i=>i.isConnected&&!i.naturalWidth)}))erro(n+': imagem quebrada');if(PASTA)await p.screenshot({path:path.join(PASTA,n+'.png'),fullPage:true})};
 const J=(p,f)=>p.evaluate(f);
 const jogar=async(p,k,ganha,tag)=>{await p.click(`[data-a=jogar][data-v="${k}"]`);if(tag)await foto(p,tag+'-'+k);await lances(p,k,ganha,tag);const e=await J(p,()=>__fan.UI.f&&__fan.UI.f.e);if(e===null||e===undefined)return;
   if(ganha&&e!==3&&!(k==='caca'&&e))erro(`${k} jogado certo deu nota ${e}`);if(!ganha&&e!==0&&!(k==='tempo'||k==='pen'))erro(`${k} jogado errado deu ${e}`);if(tag)await foto(p,tag+'-'+k+'-fim')};
