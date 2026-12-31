@@ -77,4 +77,4 @@ document.addEventListener('submit',e=>{if(e.target.id==='plf'){e.preventDefault(
   else if(e.target.id==='hsf'){e.preventDefault();const c=limpaCod(document.getElementById('hsc').value);if(codOk(c)){pAbre(c);render()}else document.getElementById('hsm').textContent='O código tem 5 letras.'}});
 addEventListener('pagehide',()=>{if(SL.out)SL.out.manda({e:'x'})});
 /* entradas diretas: ?sala=CODIGO (público) e #live (streamer) */
-{const c=limpaCod(new URLSearchParams(location.search).get('sala'));if(codOk(c)){pAbre(c);render()}else if(/live/.test(location.hash)){AC_.live();render()}}
+{const c=limpaCod(new URLSearchParams(location.search).get('sala'));if(codOk(c)){pAbre(c);render()}}

@@ -38,7 +38,13 @@ const LQ={
   intruso(P,c){const sf=x=>!/-[A-Z]{2}$/.test(x.n),u=pick([...new Set(P.map(x=>x.uf))].filter(u=>u!==c.uf&&P.filter(x=>x.uf===u&&sf(x)).length>2));if(!u||!sf(c))return;return{k:'intruso',cl2:c,t:'Três são do mesmo estado. Qual é o intruso?',...alt(c.n,unicos(P.filter(x=>x.uf===u&&sf(x)),x=>x.n,3)),w:`${c.n}: ${UFN[c.uf]}. Os outros: ${UFN[u]}.`}},
   perg(P,c){const q=PG[pick(['ap','mas','est','ano','cid','viz','longe'])](c);return q&&{k:'perg',cl2:c,...q}}
 };
-function lvPerguntas(tema,n){if(tema==='Atlético-MG')return inedito(tema,'perg',COMPLETO[tema].perg,n).map(q=>({k:'perg',t:q[0],...alt(q[1],q[2]),w:q[3]}));
+/* tema é BR, A ou o nome de um clube. Clube completo: vários tipos de pergunta; os outros usam o gerador do Caldeirão */
+function lvClube(c,n){const X=COMPLETO[c.n],r=[],vis=[];
+  if(X){const P=inedito(c.n,'perg',X.perg,n).map(q=>({k:'perg',t:q[0],...alt(q[1],q[2]),w:q[3]})),Q=inedito(c.n,'lvq',X.quem,Math.ceil(n/4)),tp=['perg','quem','perg','onze','perg','fora'];
+    for(let i=0;i<n;i++){const k=tp[i%6];let q=null;if(k==='quem'){const x=Q.pop();q=x&&{k:'dica',t:'Quem sou eu?',d:x.p,...alt(x.n,mix(X.quem.filter(y=>y!==x&&!y.p.some(z=>x.p.includes(z))).map(y=>y.n)).slice(0,3)),w:`É ${x.n}.`}}
+      else if(k!=='perg'){let g=0;do q={k:'perg',...CQ[k](X,c,2)};while(++g<40&&(r.some(z=>z.w===q.w)||new Set(q.o).size!==4))}r.push(q||P.pop())}return r}
+  let g=0;while(r.length<n&&g++<600){const q=cPerg(c,6,vis);if(q&&q.o.length===4)r.push({k:'perg',cl2:c,...q})}return r}
+function lvPerguntas(tema,n){const tc=clube(tema);if(tc)return lvClube(tc,n);
   const P=CLUBES.filter(c=>(tema==='A'?'A':'AB').includes(c.d)),r=[],v=[];let ks=[],g=0;while(r.length<n&&g++<900){if(!ks.length)ks=mix(['camisa','perg','mapa','perg','antigo','camisa','dica','intruso']);const c=pick(P);if(v.includes(c.n))continue;const q=LQ[ks[0]](P,c);if(q){r.push(q);v.push(c.n);ks.shift()}}return r}
 
 /* ---------- partida ---------- */
@@ -57,7 +63,7 @@ function lvRevela(){const q=L.q[L.i],p=vale(),cont=q.o.map(()=>0),pt=x=>L.todos?
   for(const[id,x]of L.votos)if(x.v===q.c){const g=L.gente.get(id)||{id,p:0,s:0};g.n=x.n;g.p+=pt(x);g.s+=x.s;L.gente.set(id,g)}
   const cs=[...L.votos.values()].filter(x=>x.v===q.c).sort((a,b)=>a.s-b.s);
   L.r={cs:cs.length,rap:cs[0],cont,tot,okM,okC,ch:okC?q.c:tot?cont.indexOf(mx):-1};slManda();SOM[okM?'gol':'no']()}
-function lvSegue(){if(L.f!=='res')return;if(L.i<L.q.length-1){L.i++;lvAbre();return}clearInterval(lvT);L.f='fim';L.novo=1;slManda();const c=S.lv.tema==='Atlético-MG'?clube('Atlético-MG'):BR;prog(c.n);rkSoma(c,L.ac);if(L.todos||!L.chat||L.pts[0]>=L.pts[1])SOM.festa()}
+function lvSegue(){if(L.f!=='res')return;if(L.i<L.q.length-1){L.i++;lvAbre();return}clearInterval(lvT);L.f='fim';L.novo=1;slManda();const c=clube(S.lv.tema)||BR;prog(c.n);rkSoma(c,L.ac);if(L.todos||!L.chat||L.pts[0]>=L.pts[1])SOM.festa()}
 const lvTop=n=>[...L.gente.values()].sort((a,b)=>b.p-a.p||a.s/a.p-b.s/b.p).slice(0,n);
 
 /* ---------- telas ---------- */
@@ -72,7 +78,7 @@ function lvConf(){const on=lvC(),sl=slOn(),td=S.lv.modo==='todos',tw=`<form id="
   <section class="lvo"><div class="cpo"><b>Modo</b>${seg('modo',[['chat','Eu contra o chat'],['todos','Todos contra todos']])}</div>
   ${td?`<label class="cpo busca"><b>Seu nome no jogo</b><input id="lvnm" maxlength="16" autocomplete="off" placeholder="Você" value="${esc(S.lv.nome)}"></label>`:''}<div class="cpo"><b>${td?'Sala':'Sala para o público'}</b>${sl?'<div class="dupla"><button class="bt vazio" data-a="slNova">Trocar o código</button><button class="bt vazio" data-a="slFecha">Fechar a sala</button></div>':'<button class="bt cria" data-a="slAbre">Criar sala</button>'}<small>${sl?'O QR Code e o código também aparecem durante a partida.':td?'Os amigos entram pelo QR Code, pelo link ou pelo código.':'O público entra pelo QR Code ou pelo código e vota no celular.'}</small></div>
 ${td?'':tw}
-  <div class="cpo"><b>Tema</b>${seg('tema',[['BR','Brasil'],['A','Só Série A'],['Atlético-MG','Só Galo']])}</div>
+  <label class="cpo busca"><b>Time das perguntas</b><select id="lvtm">${[['BR','Brasil todo'],['A','Clubes da Série A']].map(([v,t])=>`<option value="${v}" ${S.lv.tema===v?'selected':''}>${t}</option>`).join('')}${'ABCD'.split('').map(d=>`<optgroup label="Série ${d}">${CLUBES.filter(c=>c.d===d).map(c=>`<option value="${esc(c.n)}" ${S.lv.tema===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
   <div class="cpo"><b>Perguntas</b>${seg('n',[[5,'5'],[10,'10'],[15,'15']])}</div>
   <div class="cpo"><b>Tempo para responder</b>${seg('t',[[15,'15 s'],[20,'20 s'],[30,'30 s']])}</div>
   ${td?`<details class="trn" ${UI.trn?'open':''}><summary>Opções para quem transmite</summary><div>${tw}${ac}</div></details>`:ac}
@@ -113,7 +119,7 @@ function lvFim(){if(L.todos)return lvFimT();const[a,b]=L.pts,max=L.q.length+1,g=
 /* ---------- ações ---------- */
 const lvLivre=()=>{clearInterval(lvT);L={f:'conf'};slManda()};
 Object.assign(AC_,{
-  /* atalho do Início: abre no modo que dá para jogar sem sala */
+  /* vem da tela da câmera: abre no modo que dá para jogar sem sala */
   aovivo(){S.lv.modo='chat';AC_.live()},
   live(){UI.v='live';UI.c=null;J=null;lvLivre();SOM.tap();if(S.lv.canal&&TW.st==='off')twEntra(S.lv.canal);if(S.lv.sala&&!slOn())slAbre()},
   amigos(){S.lv.modo='todos';S.lv.at=0;salva();AC_.live()},
@@ -131,3 +137,4 @@ document.addEventListener('input',e=>{if(e.target.id==='lvnm'){S.lv.nome=limpaN(
 document.addEventListener('keydown',e=>{if(UI.v!=='live'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(L.f==='perg'){const i='1234'.indexOf(e.key);if(i>=0&&i<L.q[L.i].o.length){e.preventDefault();act('lvR',i);return}}
   if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('button'))){const a=L.f==='res'?'lvSeg':L.f==='perg'||L.f==='espera'?'lvRev':0;if(a){e.preventDefault();act(a)}}});
 if(DEV)Object.defineProperties(window.__fan,{L:{get:()=>L},TW:{get:()=>TW},SL:{get:()=>SL},P:{get:()=>P}});
+document.addEventListener('change',e=>{if(e.target.id==='lvtm')act('lvOp','tema:'+e.target.value)});

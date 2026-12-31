@@ -4,7 +4,7 @@
    Para fazer outro clube completo: copie este arquivo, troque a chave de COMPLETO e inclua o script no fanatico.html.
    perg: [pergunta, certa, [erradas], explicação]; vf: [frase, verdadeira?, explicação]; pal: [palavra, dica];
    quem: {n, p:[5 pistas, da mais difícil à mais fácil]}; escal: s=[posição, nome, x, y], f=quem não começou o jogo;
-   ev: [ano, fato]; con: tabuleiros com 4 grupos de 4; mos: mosaicos 10x10; figs: figurinhas (b = número ou ano) */
+   ev: [ano, fato]; con: tabuleiros com 4 grupos de 4; mos: mosaicos (nomes em MOS); figs: figurinhas (b = número ou ano) */
 const COMPLETO={};
 COMPLETO['Atlético-MG']={
 grito:'Galo forte e vingador',lema:'Aqui a Massa joga junto.',rival:'Cruzeiro',

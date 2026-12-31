@@ -15,7 +15,7 @@ const MC={
   termo:{s:150,d:'Ache a palavra escondida.',r:'Cinco tentativas, com a dica só depois do terceiro erro.'},
   tempo:{s:75,d:'Quatro fatos para encaixar. Três erros derrubam.',r:'Fatos bem mais próximos.'},
   caca:{s:90,d:'Três palavras escondidas.',r:'Só as pistas, em qualquer direção.'},
-  mos:{s:140,d:'Parte do mosaico já subiu. Termine o desenho com no máximo dois erros.',r:'O segundo erro derruba.'},
+  mos:{s:160,d:'Parte do mosaico já subiu. Termine o desenho com no máximo dois erros.',r:'O segundo erro derruba.'},
   mist:{s:170,d:'Oito palpites para achar o clube.'},
   mapa:{s:60,d:'Cinco clubes. Aponte o estado de cada um.'},
   duelo:{s:60,d:'Com seis acertos é golaço. Dois erros encerram.'}
