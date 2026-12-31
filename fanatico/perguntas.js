@@ -11,7 +11,7 @@ const masOk=(c,m)=>{const a=letras(c.mas),b=letras(m);return a.includes(b)||b.in
 const alt=(certa,erradas)=>{const o=mix([certa,...erradas]);return{o,c:o.indexOf(certa)}};
 const unicos=(l,f,n)=>{const v=[],r=[];for(const x of mix(l)){const k=f(x);if(k&&!v.includes(k)){v.push(k);r.push(k);if(r.length===n)break}}return r};
 /* gênero do artigo do clube */
-const FEM=['Chapecoense','Ponte Preta','Ferroviária','Portuguesa','Portuguesa-RJ','Inter de Limeira','Juazeirense','Anapolina','Aparecidense','Jataiense','Tuna Luso','URT','Tombense','Desportiva Aracaju'];
+const FEM=['LDU Quito','Inter de Milão','Chapecoense','Ponte Preta','Ferroviária','Portuguesa','Portuguesa-RJ','Inter de Limeira','Juazeirense','Anapolina','Aparecidense','Jataiense','Tuna Luso','URT','Tombense','Desportiva Aracaju'];
 const oC=c=>(FEM.includes(c.n)?'a ':'o ')+c.n,doC=c=>'d'+oC(c),OC=c=>(FEM.includes(c.n)?'A ':'O ')+c.n;
 const PG={
   ano(c,dur){const o=[];while(o.length<3){const y=c.ano+pick(dur?[-4,-3,-2,-1,1,2,3,4]:[-18,-14,-11,-8,-6,-4,-3,3,4,6,8,11,14,18]);if(y<2026&&y>1885&&!o.includes(String(y)))o.push(String(y))}return{t:`Em que ano nasceu ${oC(c)}?`,...alt(String(c.ano),o),w:`${OC(c)} é de ${c.ano}.`}},
