@@ -5,22 +5,25 @@ const CJ={s:null,st:'',n:0,el:document.createElement('div')};
 CJ.el.id='cjc';CJ.el.innerHTML='<video muted playsinline autoplay></video><button type="button"></button>';document.body.appendChild(CJ.el);
 const CJM={pede:'Permita o uso da câmera no aviso do navegador.',nao:'A câmera está bloqueada. Libere no navegador e toque aqui.',sem:'Nenhuma câmera encontrada. Toque para tentar de novo.',uso:'A câmera está em uso por outro programa. Toque para tentar de novo.'};
 const cjVale=()=>S.cj.on&&UI.v!=='live'&&UI.v!=='plat';
+/* na partida contra o chat, a câmera vai para o lugar reservado na tela dela */
+const cjVaga=()=>{const e=S.cj.on&&S.cj.f&&UI.v==='live'&&app.querySelector('aside .cam'),r=e&&e.getBoundingClientRect();return r&&r.width?r:null};
 function cjPara(){CJ.n++;if(CJ.s)CJ.s.getTracks().forEach(t=>t.stop());CJ.s=null;CJ.st='';CJ.el.firstChild.srcObject=null}
 async function cjLiga(){const n=++CJ.n,md=navigator.mediaDevices;CJ.st='pede';cjPinta();let s=null,e=null;
   try{if(!md||!md.getUserMedia)throw{name:'NotFoundError'};s=await md.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}})}catch(x){e=x}
   if(n!==CJ.n){if(s)s.getTracks().forEach(t=>t.stop());return}
   if(s){CJ.s=s;CJ.st='ok';CJ.el.firstChild.srcObject=s;s.getVideoTracks()[0].onended=()=>{if(CJ.s===s){cjPara();CJ.st='uso';cjPinta()}}}
   else CJ.st=e.name==='NotAllowedError'?'nao':e.name==='NotReadableError'?'uso':'sem';cjPinta()}
-function cjPinta(){const v=cjVale(),h=document.documentElement;h.className=h.className.replace(/\bcj\S*/g,'').trim();if(v)h.classList.add('cj','cj-'+S.cj.p[0],'cj-'+S.cj.p[1]+'l','cj-t'+S.cj.t);
-  CJ.el.classList.toggle('vid',CJ.st==='ok');const b=CJ.el.lastChild,t=v&&S.cj.f?CJM[CJ.st]||'':'';b.textContent=t;b.hidden=!t;b.disabled=CJ.st==='pede'}
+function cjPinta(){const v=cjVale(),h=document.documentElement,g=cjVaga(),e=CJ.el.style;h.className=h.className.replace(/\bcj\S*/g,'').trim();if(v)h.classList.add('cj','cj-'+S.cj.p[0],'cj-'+S.cj.p[1]+'l','cj-t'+S.cj.t);
+  if(g)h.classList.add('cj-lv','cj-ve');e.left=g?g.left+'px':'';e.top=g?g.top+'px':'';e.width=g?g.width+'px':'';e.height=g?g.height+'px':'';e.right=e.bottom=g?'auto':'';
+  CJ.el.classList.toggle('vid',CJ.st==='ok');const b=CJ.el.lastChild,t=(v||g)&&S.cj.f?CJM[CJ.st]||'':'';b.textContent=t;b.hidden=!t;b.disabled=CJ.st==='pede'}
 /* no computador, com a câmera ligada, o jogo cresce ou encolhe para preencher a altura da tela sem rolagem.
    Dentro do mesmo jogo só encolhe, para nada pular quando aparece a explicação */
 let cjZ=0,cjK=null;
 function cjAjusta(){app.style.zoom='';if(!cjVale()||innerWidth<1000||!['jogo','passa','fim','fimp'].includes(UI.v))return;const m=app.querySelector('main'),k=UI.v==='jogo'&&!UI.como?J:UI.v+(UI.como?'c':'');if(!m)return;
   const z=Math.max(.6,Math.min(1.6,innerHeight/app.offsetHeight,app.offsetWidth/(m.offsetWidth+30)));if(k!==cjK){cjK=k;cjZ=z}else cjZ=Math.min(cjZ,z);app.style.zoom=cjZ.toFixed(3)}
-addEventListener('resize',()=>{cjK=null;cjAjusta()});
+addEventListener('resize',()=>{cjK=null;cjAjusta();cjPinta()});
 /* chamada depois de cada desenho da tela */
-function cjSinc(){const quer=cjVale()&&S.cj.f;if(quer&&!CJ.st)cjLiga();else if(!quer&&CJ.st)cjPara();cjPinta();cjAjusta()}
+function cjSinc(){const quer=(cjVale()||cjVaga())&&S.cj.f;if(quer&&!CJ.st)cjLiga();else if(!quer&&CJ.st)cjPara();cjPinta();cjAjusta()}
 CJ.el.lastChild.onclick=()=>{cjPara();cjLiga()};
 const cjSeg=(k,l)=>`<div class="seg" role="group">${l.map(([v,t])=>`<button data-a="cjOp" data-v="${k}:${v}" class="${String(S.cj[k])===String(v)?'on':''}" aria-pressed="${String(S.cj[k])===String(v)}">${t}</button>`).join('')}</div>`;
 function vCj(){tema(HOME);const o=S.cj;return `${topo('Modo Live','home')}<main class="home cjt"><div><h1>Jogue com a sua câmera</h1><p>Escolha qualquer um dos 160 times e qualquer jogo: Jogo rápido, Campanha, Escalação, Mosaico e os outros. A câmera fica sempre no canto.</p></div>
