@@ -13,8 +13,8 @@ async function cjLiga(){const n=++CJ.n,md=navigator.mediaDevices;CJ.st='pede';cj
   if(n!==CJ.n){if(s)s.getTracks().forEach(t=>t.stop());return}
   if(s){CJ.s=s;CJ.st='ok';CJ.el.firstChild.srcObject=s;s.getVideoTracks()[0].onended=()=>{if(CJ.s===s){cjPara();CJ.st='uso';cjPinta()}}}
   else CJ.st=e.name==='NotAllowedError'?'nao':e.name==='NotReadableError'?'uso':'sem';cjPinta()}
-function cjPinta(){const v=cjVale(),h=document.documentElement,g=cjVaga(),e=CJ.el.style;h.className=h.className.replace(/\bcj\S*/g,'').trim();if(v)h.classList.add('cj','cj-'+S.cj.p[0],'cj-'+S.cj.p[1]+'l','cj-t'+S.cj.t);
-  if(g)h.classList.add('cj-lv','cj-ve');e.left=g?g.left+'px':'';e.top=g?g.top+'px':'';e.width=g?g.width+'px':'';e.height=g?g.height+'px':'';e.right=e.bottom=g?'auto':'';
+function cjPinta(){const v=cjVale(),h=document.documentElement,e=CJ.el.style;h.className=h.className.replace(/\bcj\S*/g,'').trim();if(v)h.classList.add('cj','cj-'+S.cj.p[0],'cj-'+S.cj.p[1]+'l','cj-t'+S.cj.t);else app.style.zoom='';
+  /* mede só depois de tirar as classes: elas empurram a página */const g=cjVaga();if(g)h.classList.add('cj-lv','cj-ve');e.left=g?g.left+'px':'';e.top=g?g.top+'px':'';e.width=g?g.width+'px':'';e.height=g?g.height+'px':'';e.right=e.bottom=g?'auto':'';
   CJ.el.classList.toggle('vid',CJ.st==='ok');const b=CJ.el.lastChild,t=(v||g)&&S.cj.f?CJM[CJ.st]||'':'';b.textContent=t;b.hidden=!t;b.disabled=CJ.st==='pede'}
 /* no computador, com a câmera ligada, o jogo cresce ou encolhe para preencher a altura da tela sem rolagem.
    Dentro do mesmo jogo só encolhe, para nada pular quando aparece a explicação */
